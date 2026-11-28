@@ -313,6 +313,10 @@ themes.setDarkTheme(Theme.DARK.derive("contrast", App.class.getResource("contras
 themes.accentProperty().bind(Platform.getPreferences().accentColorProperty());
 ```
 
+The themes are stylesheets of the scene, which JavaFX applies over the values set from code: a property they style,
+such as the padding of a button or the text color of a table cell, is changed by a stylesheet of the application, a
+style class or `setStyle`, rather than by its setter.
+
 ### Style classes
 
 Lists, trees, tables and tree tables are framed as text fields are, unless they fill an island, which frames them

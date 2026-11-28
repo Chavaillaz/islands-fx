@@ -40,14 +40,13 @@ import com.chavaillaz.fx.islands.internal.Texts;
  * Applies the theme the user chose to the windows of the application, and applies it again when they choose another
  * one, or when the operating system switches between light and dark while they follow it.
  * <p>
- * A window is themed through its scene: the stylesheets of the theme and the base stylesheet come first among the
- * stylesheets of the scene, so that a stylesheet added after them can override them, and the color scheme of the scene
- * is the one of the theme, which the window decorations of the operating system follow. The light and the dark themes
- * are the ones of the library unless the application gives its own, and the accent color the one of the theme unless
- * the application chooses another, such as the accent color of the operating system. Popup windows, such as menus
- * and tooltips, take the stylesheets of the window owning them. The alerts of JavaFX show the icons of the library,
- * unless given a graphic of their own, and the texts of the style class {@code monospace} the monospaced font of the
- * operating system.
+ * A window is themed through its scene: the stylesheets of the theme and the base stylesheet come first, so that those
+ * the application adds after them override them, and the scene takes the color scheme of the theme, which the window
+ * decorations of the operating system follow. As any stylesheet of a scene, they take precedence over the values set
+ * from code: a property they style, such as the padding of a button, is changed by a stylesheet or an inline style.
+ * Popup windows, such as menus and tooltips, take the stylesheets of the window owning them. The alerts of JavaFX show
+ * the icons of the library, unless given a graphic of their own, and the texts of the style class {@code monospace} the
+ * monospaced font of the operating system.
  * <p>
  * It is used on the JavaFX application thread.
  */
