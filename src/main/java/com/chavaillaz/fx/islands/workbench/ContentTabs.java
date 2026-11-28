@@ -52,15 +52,15 @@ public final class ContentTabs extends TabPane {
     }
 
     /**
-     * Closes a tab as its close button does, such as from an action closing the item selected: the tab is asked
-     * first, through the handler of its close request, which can keep it open by consuming the event, then told once
-     * closed, through its handler of closing.
+     * Closes a tab as its close button does, such as from an action closing the item selected. A tab showing no close
+     * button, as the tab and the closing policy decide, stays open; another one is asked first, through its close
+     * request handler, which keeps it open by consuming the event, then told once closed, through its closed handler.
      *
      * @param tab the tab
      * @return {@code true} when the tab closed, {@code false} when kept open or not one of these tabs
      */
     public boolean close(Tab tab) {
-        if (!getTabs().contains(tab)) {
+        if (!getTabs().contains(tab) || !canClose(tab)) {
             return false;
         }
         Event request = new Event(tab, tab, Tab.TAB_CLOSE_REQUEST_EVENT);
@@ -78,5 +78,18 @@ public final class ContentTabs extends TabPane {
     @Override
     protected Skin<?> createDefaultSkin() {
         return new ContentTabsSkin(this);
+    }
+
+    /**
+     * Tells whether the user can close a tab, its close button showing: a tab closable and enabled, under a policy
+     * closing every tab, or the selected one only.
+     */
+    boolean canClose(Tab tab) {
+        boolean closable = tab.isClosable() && !tab.isDisabled();
+        return switch (getTabClosingPolicy()) {
+            case ALL_TABS -> closable;
+            case SELECTED_TAB -> closable && tab.isSelected();
+            case UNAVAILABLE -> false;
+        };
     }
 }

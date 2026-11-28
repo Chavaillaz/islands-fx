@@ -98,6 +98,27 @@ class ContentTabsTest {
     }
 
     @Test
+    @DisplayName("Leaves open a tab showing no close button, as the tab and the closing policy decide")
+    void leavesUnclosableTabsOpen() {
+        second.setClosable(false);
+        assertThat(tabs.close(second)).isFalse();
+        second.setClosable(true);
+        second.setDisable(true);
+        assertThat(tabs.close(second)).isFalse();
+        second.setDisable(false);
+
+        tabs.getSelectionModel().select(first);
+        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        assertThat(tabs.close(first)).isFalse();
+        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.SELECTED_TAB);
+        assertThat(tabs.close(second)).isFalse();
+        assertThat(tabs.getTabs()).containsExactly(first, second);
+
+        assertThat(tabs.close(first)).isTrue();
+        assertThat(tabs.getTabs()).containsExactly(second);
+    }
+
+    @Test
     @DisplayName("Closes the tab a click of the middle button lands on, unless it cannot be closed")
     void closesTabOnMiddleClick() {
         shown(600);

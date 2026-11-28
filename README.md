@@ -172,8 +172,8 @@ tabs.getActions().setAll(edit, copy, delete);
 workbench.setContent(tabs);
 ```
 
-`tabs.close(tab)` closes a tab as its button does, its close request handler able to keep it open, such as from an
-action closing the item selected.
+`tabs.close(tab)` closes a tab as its button does, such as from an action closing the item selected: a tab showing no
+close button stays open, and the close request handler of another one can keep it open.
 
 The workbench shows notifications in balloons over the bottom right corner of the window: they go away by
 themselves, or stay until closed for a warning or a danger, and offer links to their actions. Five show at most, the
