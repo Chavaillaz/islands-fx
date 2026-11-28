@@ -25,6 +25,9 @@ public final class Validation {
     /** The key keeping, in the properties of an input marked, the tooltip it had before. */
     private static final String TOOLTIP_KEY = Validation.class.getName() + ".tooltip";
 
+    /** The style class of the tooltips telling the problems, which a mark replacing another one reuses. */
+    private static final String TOOLTIP_STYLE_CLASS = "validation-tooltip";
+
     /** How long the mouse rests on an input before its problem shows, shorter than for other tooltips. */
     private static final Duration SHOW_DELAY = Duration.millis(200);
 
@@ -83,9 +86,16 @@ public final class Validation {
         }
         control.pseudoClassStateChanged(ERROR, state == ERROR);
         control.pseudoClassStateChanged(WARNING, state == WARNING);
-        Tooltip tooltip = new Tooltip(message);
-        tooltip.getStyleClass().addAll("validation-tooltip", state.getPseudoClassName());
-        tooltip.setShowDelay(SHOW_DELAY);
-        control.setTooltip(tooltip);
+        // Reused while marked, so that a tooltip showing follows the message rather than hiding at each change
+        Tooltip tooltip = control.getTooltip();
+        if (tooltip == null || !tooltip.getStyleClass().contains(TOOLTIP_STYLE_CLASS)) {
+            tooltip = new Tooltip();
+            tooltip.getStyleClass().add(TOOLTIP_STYLE_CLASS);
+            tooltip.setShowDelay(SHOW_DELAY);
+            control.setTooltip(tooltip);
+        }
+        tooltip.setText(message);
+        tooltip.getStyleClass().removeAll(ERROR.getPseudoClassName(), WARNING.getPseudoClassName());
+        tooltip.getStyleClass().add(state.getPseudoClassName());
     }
 }

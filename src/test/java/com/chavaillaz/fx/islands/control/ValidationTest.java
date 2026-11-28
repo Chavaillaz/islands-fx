@@ -46,4 +46,17 @@ class ValidationTest {
         Validation.clear(field);
         assertThat(field.getTooltip()).isSameAs(former);
     }
+
+    @Test
+    @DisplayName("Keeps the tooltip telling the problem while marked, so that it follows the message as it shows")
+    void keepsTooltipWhileMarked() {
+        TextField field = new TextField();
+        Validation.setError(field, "The name is required");
+        Tooltip tooltip = field.getTooltip();
+        Validation.setWarning(field, "The name is long");
+
+        assertThat(field.getTooltip()).isSameAs(tooltip);
+        assertThat(tooltip.getText()).isEqualTo("The name is long");
+        assertThat(tooltip.getStyleClass()).containsOnlyOnce("validation-tooltip", "warning").doesNotContain("error");
+    }
 }
