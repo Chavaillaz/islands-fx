@@ -95,8 +95,16 @@ public final class TitleWidget extends Control {
     static String initials(String title) {
         String[] words = title.strip().split("\\s+");
         String initials = words.length > 1
-                ? Arrays.stream(words).limit(2).map(word -> word.substring(0, 1)).collect(Collectors.joining())
-                : words[0].substring(0, Math.min(2, words[0].length()));
+                ? Arrays.stream(words).limit(2).map(word -> start(word, 1)).collect(Collectors.joining())
+                : start(words[0], 2);
         return initials.toUpperCase(Locale.ROOT);
+    }
+
+    /**
+     * Gives the first characters of a word, whole even when stored in two {@code char}, as many emojis are.
+     */
+    private static String start(String word, int characters) {
+        int count = Math.min(characters, word.codePointCount(0, word.length()));
+        return word.substring(0, word.offsetByCodePoints(0, count));
     }
 }

@@ -404,6 +404,8 @@ class WorkbenchTest {
         assertThat(TitleWidget.initials("Order Desk Viewer")).isEqualTo("OD");
         assertThat(TitleWidget.initials("explorer")).isEqualTo("EX");
         assertThat(TitleWidget.initials(" x ")).isEqualTo("X");
+        assertThat(TitleWidget.initials("🚀 Launcher")).isEqualTo("🚀L");
+        assertThat(TitleWidget.initials("🚀x")).isEqualTo("🚀X");
         assertThat(new TitleWidget("Record Explorer").getStyleClass()).contains("title-widget");
 
         TitleWidget widget = new TitleWidget();
