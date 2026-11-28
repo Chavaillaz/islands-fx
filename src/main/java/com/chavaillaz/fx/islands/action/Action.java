@@ -3,12 +3,17 @@ package com.chavaillaz.fx.islands.action;
 import static java.util.Objects.requireNonNull;
 import static java.util.Objects.requireNonNullElse;
 
+import java.util.Map;
+import java.util.function.Consumer;
+
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableBooleanValue;
 import javafx.beans.value.ObservableStringValue;
+import javafx.beans.value.WeakChangeListener;
 import javafx.scene.input.KeyCombination;
 import org.jspecify.annotations.Nullable;
 
@@ -26,6 +31,9 @@ import com.chavaillaz.fx.islands.icon.Icon;
  * the application renames, and so do the menu items, buttons and links showing it.
  */
 public final class Action implements ActionElement {
+
+    /** The key keeping, in the properties of what shows a toggle action, the listener following its state. */
+    private static final String SELECTION_KEY = Action.class.getName() + ".selection";
 
     private final String id;
     private final ReadOnlyStringWrapper text = new ReadOnlyStringWrapper(this, "text");
@@ -208,6 +216,20 @@ public final class Action implements ActionElement {
     @Override
     public String toString() {
         return "Action[" + id + "]";
+    }
+
+    /**
+     * Selects what shows the action as the action is selected, now and at each change, through a listener kept in the
+     * properties of what shows it: the action, which outlives its menu items and buttons, holds none of them.
+     *
+     * @param properties the properties of the menu item or button showing the action
+     * @param select     selects it or not
+     */
+    void followSelected(Map<Object, Object> properties, Consumer<Boolean> select) {
+        ChangeListener<Boolean> listener = (observable, previous, current) -> select.accept(current);
+        properties.put(SELECTION_KEY, listener);
+        selected.addListener(new WeakChangeListener<>(listener));
+        select.accept(isSelected());
     }
 
     /**

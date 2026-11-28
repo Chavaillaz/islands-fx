@@ -87,7 +87,7 @@ public final class ActionMenus {
         MenuItem item;
         if (action.isToggle()) {
             CheckMenuItem checkItem = new CheckMenuItem(action.getText());
-            action.selectedProperty().subscribe(checkItem::setSelected);
+            action.followSelected(checkItem.getProperties(), checkItem::setSelected);
             // The item checks itself when chosen: it is set back to what the action toggled once performed
             checkItem.setOnAction(event -> {
                 action.perform();

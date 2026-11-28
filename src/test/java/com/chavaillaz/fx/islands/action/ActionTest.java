@@ -3,6 +3,7 @@ package com.chavaillaz.fx.islands.action;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
+import java.lang.ref.WeakReference;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import javafx.beans.property.SimpleBooleanProperty;
@@ -100,6 +101,24 @@ class ActionTest {
                 .isEqualTo("Refresh  " + accelerator.getDisplayText() + "\nLoads the records again");
         assertThat(action.getIcon()).isEqualTo(Icons.REFRESH);
         assertThat(action.getAccelerator()).isEqualTo(accelerator);
+    }
+
+    @Test
+    @DisplayName("Holds none of the buttons and menu items showing a toggle action, which it outlives")
+    void holdsNothingShowingIt() throws InterruptedException {
+        SimpleBooleanProperty shown = new SimpleBooleanProperty();
+        Action action = Action.builder("test.toggle", "Orders").selected(shown).handler(() -> { }).build();
+        WeakReference<ButtonBase> button = new WeakReference<>(ActionButtons.create(action));
+        WeakReference<MenuItem> item = new WeakReference<>(ActionMenus.createItem(action));
+
+        for (int attempt = 0; attempt < 20 && (button.get() != null || item.get() != null); attempt++) {
+            System.gc();
+            Thread.sleep(20);
+        }
+        assertThat(button.get()).isNull();
+        assertThat(item.get()).isNull();
+        shown.set(true);
+        assertThat(action.isSelected()).isTrue();
     }
 
     @Test

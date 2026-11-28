@@ -47,7 +47,7 @@ public final class ActionButtons {
         ButtonBase button;
         if (action.isToggle()) {
             ToggleButton toggleButton = new ToggleButton();
-            action.selectedProperty().subscribe(toggleButton::setSelected);
+            action.followSelected(toggleButton.getProperties(), toggleButton::setSelected);
             // The button toggles itself when fired: it is set back to what the action toggled once performed
             toggleButton.setOnAction(event -> {
                 action.perform();
