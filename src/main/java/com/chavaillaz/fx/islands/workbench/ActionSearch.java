@@ -25,6 +25,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Subscription;
 import org.jspecify.annotations.Nullable;
 
 import com.chavaillaz.fx.islands.action.Action;
@@ -57,6 +58,7 @@ final class ActionSearch extends StackPane {
     private final TextField field = new TextField();
     private final ListView<Entry> list = new ListView<>();
     private @Nullable Node focusBefore;
+    private Subscription focusLeaving = Subscription.EMPTY;
 
     /**
      * Creates the search, closed.
@@ -100,6 +102,7 @@ final class ActionSearch extends StackPane {
 
     /**
      * Opens the search, listing every action, the focus in its field; or selects what was typed when open already.
+     * The search closes once the focus goes elsewhere, such as into a tool window a shortcut shows, leaving it there.
      */
     void open() {
         if (isVisible()) {
@@ -113,12 +116,22 @@ final class ActionSearch extends StackPane {
         show("");
         setVisible(true);
         field.requestFocus();
+        if (scene != null) {
+            focusLeaving = scene.focusOwnerProperty().subscribe((previous, owner) -> {
+                if (owner != null && !holds(owner)) {
+                    focusBefore = null;
+                    close();
+                }
+            });
+        }
     }
 
     /**
      * Closes the search, the focus going back where it was before it opened.
      */
     void close() {
+        focusLeaving.unsubscribe();
+        focusLeaving = Subscription.EMPTY;
         setVisible(false);
         Node previous = focusBefore;
         focusBefore = null;
@@ -209,11 +222,23 @@ final class ActionSearch extends StackPane {
             case DOWN -> move(1);
             case ENTER -> perform();
             case ESCAPE -> close();
+            case TAB -> {
+                // The focus stays in the field, the window under the search being out of reach while it is open
+            }
             default -> {
                 return;
             }
         }
         event.consume();
+    }
+
+    private boolean holds(Node node) {
+        for (Node each = node; each != null; each = each.getParent()) {
+            if (each == this) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void move(int offset) {

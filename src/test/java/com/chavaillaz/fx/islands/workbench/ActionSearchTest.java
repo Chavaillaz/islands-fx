@@ -103,6 +103,25 @@ class ActionSearchTest {
     }
 
     @Test
+    @DisplayName("Keeps the focus on the tab key, and closes once the focus goes elsewhere, leaving it there")
+    void closesOnceFocusLeaves() {
+        Workbench workbench = new Workbench(false);
+        TextField editor = new TextField();
+        workbench.setContent(editor);
+        show(workbench);
+        workbench.getSearchAction().perform();
+        TextField field = workbench.getSearch().getField();
+
+        press(field, KeyCode.TAB);
+        assertThat(workbench.getSearch().isOpen()).isTrue();
+        assertThat(field.isFocused()).isTrue();
+
+        editor.requestFocus();
+        assertThat(workbench.getSearch().isOpen()).isFalse();
+        assertThat(editor.isFocused()).isTrue();
+    }
+
+    @Test
     @DisplayName("Finds the items of the menus the application made, choosing them as a click does")
     void findsItemsOfApplication() {
         CheckMenuItem wrap = new CheckMenuItem("Word Wrap");
