@@ -1,5 +1,7 @@
 /**
- * Small controls: the badges telling how things stand, and what an area shows while it has nothing to show.
+ * Controls completing those of JavaFX: the badges and rows of tables telling how things stand after a
+ * {@link com.chavaillaz.fx.islands.control.Tone}, what an area shows while it has nothing to show, a search field, a
+ * popover, and the marks of the inputs failing validation.
  */
 @NullMarked
 package com.chavaillaz.fx.islands.control;

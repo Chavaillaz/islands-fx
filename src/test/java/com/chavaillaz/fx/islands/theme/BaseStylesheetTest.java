@@ -59,6 +59,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.chavaillaz.fx.islands.JavaFxExtension;
 import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.action.ActionButtons;
+import com.chavaillaz.fx.islands.control.Popover;
 import com.chavaillaz.fx.islands.control.Tone;
 import com.chavaillaz.fx.islands.control.ToneRows;
 import com.chavaillaz.fx.islands.control.Validation;
@@ -284,6 +285,27 @@ class BaseStylesheetTest {
                         .count())
                 .sum();
         assertThat(drawn).isGreaterThan(Math.round(pie.getWidth() * pie.getHeight() / 3));
+    }
+
+    @Test
+    @DisplayName("Frames a popover as a menu, in the stylesheets of the window of its owner")
+    void framesPopover() {
+        Button owner = new Button("Details");
+        Scene scene = themed(ThemeMode.DARK, owner);
+        Stage stage = new Stage();
+        stage.setScene(scene);
+        stage.show();
+        Popover popover = new Popover(new Label("Ada Lovelace"));
+        try {
+            popover.show(owner);
+            Region root = (Region) popover.getSkin().getNode();
+            root.applyCss();
+
+            assertThat(fills(root)).first().isEqualTo(color(scene, "-popup-border"));
+        } finally {
+            popover.hide();
+            stage.hide();
+        }
     }
 
     /**

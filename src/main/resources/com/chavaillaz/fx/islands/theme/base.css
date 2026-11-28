@@ -519,6 +519,19 @@
     -fx-padding: 4px 10px 4px 8px;
 }
 
+/* A panel floating next to a node, as a menu pops up (see Popover) */
+.popover {
+    -fx-background-color: -popup-border, -popup-bg;
+    -fx-background-insets: 0, 1px;
+    -fx-background-radius: 8px, 7px;
+    -fx-padding: 10px 12px 12px 12px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 16, 0, 0, 4);
+}
+
+.popover-title {
+    -fx-font-weight: bold;
+}
+
 .context-menu .menu-item:focused {
     -fx-background-color: -selection-active;
 }

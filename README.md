@@ -22,8 +22,8 @@ right corner](docs/screenshots/workbench-dark.png)
   application derives its own from them, and chooses their accent color.
 - **Actions**: what the user can do, described once and shown as menu items, toolbar buttons or tool window buttons
   that follow whether it is enabled or selected, its shortcut working wherever the focus stands in the window.
-- **Controls**: a badge, an empty state and a search field, the rows of tables tinted after a tone, the inputs failing
-  validation marked, and style classes for the texts.
+- **Controls**: a badge, an empty state, a search field and a popover, the rows of tables tinted after a tone, the
+  inputs failing validation marked, and style classes for the texts.
 - **Icons**: outlines drawn on a grid of 16 pixels and colored by the theme, to which an application adds its own.
 
 It is not a framework: an application keeps its own structure, controllers and FXML, and builds its main window from
@@ -253,11 +253,21 @@ An icon is stroked in the color of `-icon-default`, which its style class, `icon
 
 ### Controls
 
-A few controls complete those of JavaFX: a `Badge`, a short text tinted after its tone such as the status of a
-record, an `EmptyState`, what an area shows while it has nothing to show, with links to the actions filling it, and a
-`SearchField`, a text field between a magnifier and a button clearing it, as the escape key does. Like the widgets of
-the workbench, they are controls of JavaFX: an application changes them through their properties, their parts
-standing in a skin, which a stylesheet can replace (`-fx-skin`).
+A few controls complete those of JavaFX:
+
+- `Badge`: a short text tinted after its tone, such as the status of a record.
+- `EmptyState`: what an area shows while it has nothing to show, with links to the actions filling it.
+- `SearchField`: a text field between a magnifier and a button clearing it, as the escape key does.
+- `Popover`: a panel floating next to a node, below it or on the side the screen leaves room on.
+
+Like the widgets of the workbench, they are controls of JavaFX: an application changes them through their properties,
+their parts standing in a skin, which a stylesheet can replace (`-fx-skin`).
+
+```java
+Popover details = new Popover(customerCard);
+details.setTitle("Customer");
+details.show(customerLink);
+```
 
 The rows of a table are tinted after the tone of their item, the row under the mouse and the selection still showing
 over the tint:
