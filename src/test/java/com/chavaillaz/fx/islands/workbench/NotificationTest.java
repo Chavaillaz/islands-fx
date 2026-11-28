@@ -94,6 +94,18 @@ class NotificationTest {
         assertThat(Notification.builder(Tone.NEUTRAL, "Neutral").build().getText()).isEmpty();
     }
 
+    @Test
+    @DisplayName("Shows no text for a text missing, such as the message an exception lacks")
+    void showsNoTextMissing() {
+        workbench.showNotification(Notification.builder(Tone.DANGER, "Could not load the records")
+                .text(new IllegalStateException().getMessage())
+                .build());
+
+        NotificationLayer.Balloon balloon = (NotificationLayer.Balloon) layer.getChildren().getFirst();
+        assertThat(descendants(balloon).filter(Label.class::isInstance).map(node -> ((Label) node).getText()))
+                .containsExactly("Could not load the records");
+    }
+
     private static Stream<Node> descendants(Parent parent) {
         return parent.getChildrenUnmodifiable().stream()
                 .flatMap(child -> child instanceof Parent nested

@@ -1,10 +1,12 @@
 package com.chavaillaz.fx.islands.workbench;
 
 import static java.util.Objects.requireNonNull;
+import static java.util.Objects.requireNonNullElse;
 
 import java.util.List;
 
 import javafx.util.Duration;
+import org.jspecify.annotations.Nullable;
 
 import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.control.Tone;
@@ -111,11 +113,11 @@ public final class Notification {
         /**
          * Gives the notification a text under its title.
          *
-         * @param text the text, telling more
+         * @param text the text, telling more, or {@code null} for none, such as the message an exception may lack
          * @return this builder
          */
-        public Builder text(String text) {
-            this.text = requireNonNull(text, "text");
+        public Builder text(@Nullable String text) {
+            this.text = requireNonNullElse(text, "");
             return this;
         }
 
