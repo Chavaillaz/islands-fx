@@ -69,7 +69,10 @@ public final class ThemeManager {
     private final ObjectProperty<@Nullable Color> accent = new SimpleObjectProperty<>(this, "accent");
     private final ReadOnlyObjectWrapper<Theme> theme = new ReadOnlyObjectWrapper<>(this, "theme");
     private final Map<Window, Subscription> windowScenes = new HashMap<>();
-    /** The stylesheets this manager may have put first in a scene, which it takes out before putting the current ones. */
+    /**
+     * The stylesheets this manager may have put first in a scene, those of the themes and those it built, which it
+     * takes out before putting the current ones: the others, such as those of the application, stay.
+     */
     private final Set<String> managedStylesheets = new LinkedHashSet<>(List.of(
             Theme.LIGHT.stylesheets().getFirst(), Theme.DARK.stylesheets().getFirst(), Theme.BASE_STYLESHEET));
 
@@ -284,9 +287,9 @@ public final class ThemeManager {
         if (monospace != null) {
             themed.add(monospace);
         }
-        managedStylesheets.addAll(current.stylesheets());
+        managedStylesheets.addAll(themed);
         List<String> stylesheets = new ArrayList<>(scene.getStylesheets());
-        stylesheets.removeIf(url -> managedStylesheets.contains(url) || url.startsWith(GENERATED_PREFIX));
+        stylesheets.removeIf(managedStylesheets::contains);
         stylesheets.addAll(0, themed);
         if (!stylesheets.equals(scene.getStylesheets())) {
             scene.getStylesheets().setAll(stylesheets);

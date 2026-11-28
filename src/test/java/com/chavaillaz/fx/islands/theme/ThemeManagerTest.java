@@ -191,6 +191,25 @@ class ThemeManagerTest {
     }
 
     @Test
+    @DisplayName("Keeps the stylesheets the application gives as data, replacing only those it builds")
+    void keepsDataStylesheetsOfApplication() {
+        String larger = "data:text/css;charset=utf-8;base64,"
+                + Base64.getEncoder().encodeToString(".root { -fx-font-size: 15px; }".getBytes(StandardCharsets.UTF_8));
+        Scene scene = new Scene(new StackPane());
+        scene.getStylesheets().add(larger);
+        ThemeManager themes = new ThemeManager(ThemeMode.DARK, system);
+        themes.setAccent(Color.web("#3F9F6A"));
+        themes.apply(scene);
+        themes.setAccent(Color.web("#D2691E"));
+        themes.apply(scene);
+
+        assertThat(scene.getStylesheets())
+                .hasSize(themed(Theme.DARK.stylesheets().getFirst(), Theme.BASE_STYLESHEET).size() + 2)
+                .endsWith(larger);
+        assertThat(BaseStylesheetTest.color(scene, "-accent")).isEqualTo(Color.web("#D2691E"));
+    }
+
+    @Test
     @DisplayName("Names the first monospaced font of the systems installed, or none")
     void namesMonospacedFont() {
         String stylesheet = ThemeManager.monospaceStylesheet(List.of("Arial", "DejaVu Sans Mono", "Consolas"));
