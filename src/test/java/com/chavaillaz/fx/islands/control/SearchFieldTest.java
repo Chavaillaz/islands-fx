@@ -68,6 +68,16 @@ class SearchFieldTest {
     }
 
     @Test
+    @DisplayName("Leaves nothing of its skin behind once given another one")
+    void replacesItsSkin() {
+        field.setSkin(new SearchFieldSkin(field));
+
+        assertThat(field.getChildrenUnmodifiable()).filteredOn(IconView.class::isInstance).hasSize(1);
+        assertThat(field.getChildrenUnmodifiable())
+                .filteredOn(node -> node.getStyleClass().contains("search-field-clear")).hasSize(1);
+    }
+
+    @Test
     @DisplayName("Clears its text on the escape key, which goes on once the field is empty")
     void clearsOnEscape() {
         field.setText("SO-1");

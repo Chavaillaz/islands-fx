@@ -40,7 +40,22 @@ final class SearchFieldSkin extends TextFieldSkin {
             field.requestFocus();
             event.consume();
         });
+    }
+
+    @Override
+    public void install() {
+        super.install();
         getChildren().addAll(icon, clear);
+    }
+
+    @Override
+    public void dispose() {
+        if (getSkinnable() == null) {
+            return;
+        }
+        getChildren().removeAll(icon, clear);
+        clear.visibleProperty().unbind();
+        super.dispose();
     }
 
     /**
