@@ -40,4 +40,17 @@ class BadgeTest {
         status.set(Tone.DANGER);
         assertThat(badge.getPseudoClassStates()).containsExactly(Tone.DANGER.pseudoClass());
     }
+
+    @Test
+    @DisplayName("Shows a tone missing as neutral, such as the one of a binding to a value missing")
+    void showsMissingToneAsNeutral() {
+        SimpleObjectProperty<Tone> status = new SimpleObjectProperty<>(Tone.WARNING);
+        Badge badge = new Badge();
+        badge.toneProperty().bind(status);
+
+        status.set(null);
+        assertThat(badge.getPseudoClassStates()).containsExactly(Tone.NEUTRAL.pseudoClass());
+        status.set(Tone.DANGER);
+        assertThat(badge.getPseudoClassStates()).containsExactly(Tone.DANGER.pseudoClass());
+    }
 }

@@ -1,8 +1,11 @@
 package com.chavaillaz.fx.islands.control;
 
+import static java.util.Objects.requireNonNullElse;
+
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.control.Label;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A short text in a rounded label tinted after its {@link Tone}, such as the status of a record.
@@ -20,8 +23,11 @@ public final class Badge extends Label {
     public Badge() {
         getStyleClass().add("badge");
         setMinWidth(USE_PREF_SIZE);
-        tone.subscribe((previous, current) -> pseudoClassStateChanged(previous.pseudoClass(), false));
-        tone.subscribe(current -> pseudoClassStateChanged(current.pseudoClass(), true));
+        pseudoClassStateChanged(Tone.NEUTRAL.pseudoClass(), true);
+        tone.subscribe((previous, current) -> {
+            pseudoClassStateChanged(shown(previous).pseudoClass(), false);
+            pseudoClassStateChanged(shown(current).pseudoClass(), true);
+        });
     }
 
     /**
@@ -38,7 +44,7 @@ public final class Badge extends Label {
     /**
      * Gives the tone of the badge.
      *
-     * @return the property of the tone, neutral unless told otherwise
+     * @return the property of the tone, neutral unless told otherwise, or while {@code null}
      */
     public ObjectProperty<Tone> toneProperty() {
         return tone;
@@ -60,5 +66,9 @@ public final class Badge extends Label {
      */
     public void setTone(Tone tone) {
         this.tone.set(tone);
+    }
+
+    private static Tone shown(@Nullable Tone tone) {
+        return requireNonNullElse(tone, Tone.NEUTRAL);
     }
 }
