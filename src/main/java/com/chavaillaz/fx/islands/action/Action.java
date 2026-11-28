@@ -21,9 +21,9 @@ import com.chavaillaz.fx.islands.icon.Icon;
  * <p>
  * An action does not hold the state it shows: it follows the observable values it is given, which its handler
  * changes. A toggle action, given whether it is {@link Builder#selected(ObservableBooleanValue) selected}, is shown as
- * a check menu item or a toggle button reflecting that value, which choosing it does not change by itself, but
- * through the handler. Its text can follow a value as well, such as the title of a tool window the application renames
- * ({@link Builder#text(ObservableStringValue)}), which the menu items, buttons and links showing it follow too.
+ * a check menu item or a toggle button reflecting that value: choosing it runs the handler, which changes the value.
+ * Its text can follow a value as well ({@link Builder#text(ObservableStringValue)}), such as the title of a tool window
+ * the application renames, and so do the menu items, buttons and links showing it.
  */
 public final class Action implements ActionElement {
 
@@ -135,7 +135,7 @@ public final class Action implements ActionElement {
     }
 
     /**
-     * Tells whether the action toggles a state, which it is then shown as selected or not.
+     * Tells whether the action toggles a state, being then shown as selected or not.
      *
      * @return {@code true} for a toggle action
      */

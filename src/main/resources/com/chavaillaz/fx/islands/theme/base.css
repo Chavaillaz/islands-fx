@@ -1,7 +1,7 @@
 /*
- * The base stylesheet: styles the controls flat, with the colors the theme defines (dark.css,
- * light.css), whatever the theme. It stands on top of Modena, the stylesheet of JavaFX, whose own colors are mapped
- * to those of the theme below, so that a control styled no further here still matches the theme.
+ * The base stylesheet: styles the controls flat, with the colors the theme defines (dark.css, light.css), whatever the
+ * theme. It stands on top of Modena, the stylesheet of JavaFX, whose own colors are mapped to those of the theme below,
+ * so that a control styled no further here still matches the theme.
  */
 
 /* ------------------------------------------------------------------------------------------------------- Root */

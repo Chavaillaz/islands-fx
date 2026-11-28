@@ -180,7 +180,8 @@ public final class ThemeManager {
 
     /**
      * Gives the accent color of the controls, which the selections and the selected tabs are tinted with as well. It
-     * can be bound to the accent color of the operating system, {@code Platform.getPreferences().accentColorProperty()}.
+     * can be bound to the accent color of the operating system,
+     * {@code Platform.getPreferences().accentColorProperty()}.
      *
      * @return the property of the accent, holding {@code null} while the theme gives its own
      */

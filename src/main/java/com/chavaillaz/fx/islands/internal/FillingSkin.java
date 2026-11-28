@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The skin of a control showing a single node, which fills the control inside its padding: the sizes of the control
- * are those of the node, its padding added, which the skin of JavaFX leaves out once the node stands inside it.
+ * are those of the node plus the padding, which {@link SkinBase} leaves out once the node is laid out inside it.
  *
  * @param <C> the type of the control
  */

@@ -8,7 +8,7 @@
  *     buttons</li>
  *     <li>{@link com.chavaillaz.fx.islands.theme}: the themes, and the manager applying the one chosen to every
  *     window</li>
- *     <li>{@link com.chavaillaz.fx.islands.icon}: the icons, outlines the theme colors</li>
+ *     <li>{@link com.chavaillaz.fx.islands.icon}: the icons, outlines colored by the theme</li>
  *     <li>{@link com.chavaillaz.fx.islands.control}: small controls, such as badges and empty states</li>
  * </ul>
  * JavaFX, which the application provides, JSpecify, and the preferences of Java, where the state of the main window is

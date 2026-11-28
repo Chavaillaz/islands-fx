@@ -5,7 +5,6 @@ import static java.util.Objects.requireNonNull;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import javafx.application.ColorScheme;
 
@@ -15,8 +14,9 @@ import javafx.application.ColorScheme;
  * an application derives its own, overriding some of their colors, such as a theme of higher contrast or the colors of
  * its brand, which the {@link ThemeManager} then applies.
  * <p>
- * The stylesheets of a theme define every color the base stylesheet names, as the built-in ones do: a color added to
- * the base stylesheet is therefore defined by every theme.
+ * A theme derived from another one overrides the colors it wants, and gets the others from it. A theme made from
+ * scratch defines every color the base stylesheet names, as {@code light.css} and {@code dark.css} do: JavaFX warns of
+ * a color it cannot resolve, leaving unstyled what uses it.
  *
  * @param id          the identifier of the theme, such as {@code dark}
  * @param colorScheme the color scheme of the theme, which the window decorations of the operating system follow
@@ -66,7 +66,7 @@ public record Theme(String id, ColorScheme colorScheme, List<String> stylesheets
     }
 
     private static String resource(String name) {
-        URL url = Objects.requireNonNull(Theme.class.getResource(name), () -> "No stylesheet named " + name);
+        URL url = requireNonNull(Theme.class.getResource(name), () -> "No stylesheet named " + name);
         return url.toExternalForm();
     }
 }

@@ -15,8 +15,8 @@ import org.jspecify.annotations.Nullable;
  * row under the mouse and the selection still show over the tint.
  * <p>
  * A row tinted carries the pseudo-class of its tone, such as {@code :danger}, which the stylesheets turn into the
- * looked-up color {@code -row-tint} its background is painted with. A row is tinted again when its item changes, a
- * table refreshing its rows for a change within an item.
+ * looked-up color {@code -row-tint} its background is painted with. A row is tinted again when its item changes, and
+ * for a change within an item once the table is {@link javafx.scene.control.TableView#refresh() refreshed}.
  */
 public final class ToneRows {
 

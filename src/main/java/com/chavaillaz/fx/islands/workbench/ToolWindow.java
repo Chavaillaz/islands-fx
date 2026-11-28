@@ -208,8 +208,8 @@ public final class ToolWindow {
     }
 
     /**
-     * Shows or hides the tool window, leaving the focus where it stands: unlike its toggle action, which the user
-     * performs, such as when the application restores the tool windows the user left showing.
+     * Shows or hides the tool window, leaving the focus where it stands, such as when the application restores the tool
+     * windows the user left showing: the toggle action, which the user performs, moves the focus as well.
      *
      * @param visible {@code true} to show it
      */
