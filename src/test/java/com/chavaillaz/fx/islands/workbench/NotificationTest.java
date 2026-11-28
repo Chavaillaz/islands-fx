@@ -3,6 +3,8 @@ package com.chavaillaz.fx.islands.workbench;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Stream;
 
 import javafx.animation.Animation;
@@ -105,6 +107,26 @@ class NotificationTest {
         NotificationLayer.Balloon balloon = (NotificationLayer.Balloon) layer.getChildren().getFirst();
         assertThat(descendants(balloon).filter(Label.class::isInstance).map(node -> ((Label) node).getText()))
                 .containsExactly("Could not load the records");
+    }
+
+    @Test
+    @DisplayName("Shows five notifications at most, the next ones waiting for one of them to go")
+    void queuesNotificationsBeyondFive() {
+        List<Subscription> shown = new ArrayList<>();
+        for (int count = 0; count < NotificationLayer.MAX_SHOWN + 2; count++) {
+            shown.add(workbench.showNotification(Notification.builder(Tone.DANGER, "Failure " + count).build()));
+        }
+        assertThat(layer.getChildren()).hasSize(NotificationLayer.MAX_SHOWN);
+        assertThat(layer.getWaitingCount()).isEqualTo(2);
+
+        shown.getLast().unsubscribe();
+        assertThat(layer.getWaitingCount()).isEqualTo(1);
+        shown.getFirst().unsubscribe();
+        shown.getFirst().unsubscribe();
+        assertThat(layer.getChildren()).hasSize(NotificationLayer.MAX_SHOWN);
+        assertThat(layer.getWaitingCount()).isZero();
+        assertThat(descendants((Parent) layer.getChildren().getLast()).filter(Label.class::isInstance)
+                .map(node -> ((Label) node).getText())).contains("Failure " + NotificationLayer.MAX_SHOWN);
     }
 
     @Test

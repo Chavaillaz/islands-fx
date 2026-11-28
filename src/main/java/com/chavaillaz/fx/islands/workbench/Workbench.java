@@ -298,7 +298,7 @@ public final class Workbench {
 
     /**
      * Shows a notification in a balloon over the bottom right corner of the window, under the notifications showing,
-     * until it goes away by itself or is closed.
+     * until it goes away by itself or is closed: once five show, the next ones wait for one of them to go.
      *
      * @param notification the notification
      * @return the subscription, which closes the notification once unsubscribed

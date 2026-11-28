@@ -176,7 +176,8 @@ workbench.setContent(tabs);
 action closing the item selected.
 
 The workbench shows notifications in balloons over the bottom right corner of the window: they go away by
-themselves, or stay until closed for a warning or a danger, and offer links to their actions:
+themselves, or stay until closed for a warning or a danger, and offer links to their actions. Five show at most, the
+next ones waiting for one of them to go:
 
 ```java
 workbench.showNotification(Notification.builder(Tone.DANGER, "Could not load the records")

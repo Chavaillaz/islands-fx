@@ -1,5 +1,7 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.Map;
 
 import javafx.animation.PauseTransition;
@@ -27,7 +29,8 @@ import com.chavaillaz.fx.islands.internal.Texts;
 
 /**
  * The layer over the workbench showing its notifications, stacked in the bottom right corner of the window, the latest
- * at the bottom. It lets the mouse through where it shows none.
+ * at the bottom. It lets the mouse through where it shows none. While {@link #MAX_SHOWN} notifications show, the next
+ * ones wait for one of them to go.
  * <p>
  * It carries the style class {@code notification-layer}. A notification carries the style class {@code notification}
  * and the pseudo-class of its tone, its icon {@code notification-icon}, its title {@code notification-title}, its text
@@ -45,6 +48,11 @@ final class NotificationLayer extends VBox {
             Tone.WARNING, Icons.WARNING,
             Tone.DANGER, Icons.ERROR);
 
+    /** The most notifications showing at once, so that they never cover the window. */
+    static final int MAX_SHOWN = 5;
+
+    private final Deque<Balloon> waiting = new ArrayDeque<>();
+
     NotificationLayer() {
         getStyleClass().add("notification-layer");
         setAlignment(Pos.BOTTOM_RIGHT);
@@ -53,16 +61,31 @@ final class NotificationLayer extends VBox {
     }
 
     /**
-     * Shows a notification, under those showing.
+     * Shows a notification, under those showing, or once one of them goes while {@link #MAX_SHOWN} show.
      *
      * @param notification the notification
      * @return the subscription, which closes the notification once unsubscribed
      */
     Subscription show(Notification notification) {
         Balloon balloon = new Balloon(notification);
+        if (getChildren().size() < MAX_SHOWN) {
+            reveal(balloon);
+        } else {
+            waiting.add(balloon);
+        }
+        return balloon::close;
+    }
+
+    /**
+     * Gives the number of notifications waiting for one showing to go, for the tests to look into.
+     */
+    int getWaitingCount() {
+        return waiting.size();
+    }
+
+    private void reveal(Balloon balloon) {
         getChildren().add(balloon);
         balloon.start();
-        return balloon::close;
     }
 
     /**
@@ -140,7 +163,9 @@ final class NotificationLayer extends VBox {
             if (timer != null) {
                 timer.stop();
             }
-            NotificationLayer.this.getChildren().remove(this);
+            if (!waiting.remove(this) && NotificationLayer.this.getChildren().remove(this) && !waiting.isEmpty()) {
+                reveal(waiting.remove());
+            }
         }
 
         private ButtonBase link(Action action) {
