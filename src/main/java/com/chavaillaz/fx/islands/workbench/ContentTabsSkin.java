@@ -1,13 +1,8 @@
 package com.chavaillaz.fx.islands.workbench;
 
-import javafx.event.EventHandler;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
 import javafx.scene.control.skin.TabPaneSkin;
-import javafx.scene.input.MouseButton;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import org.jspecify.annotations.Nullable;
@@ -16,7 +11,7 @@ import com.chavaillaz.fx.islands.action.ActionButtons;
 
 /**
  * The skin of {@link ContentTabs}: the one of a tab pane, the area of its tab headers narrowed to leave the room of the
- * bar of its actions at its end, and closing the tab a click of the middle button lands on.
+ * bar of its actions at its end.
  */
 final class ContentTabsSkin extends TabPaneSkin {
 
@@ -24,7 +19,6 @@ final class ContentTabsSkin extends TabPaneSkin {
     static final double SPACING = 2;
 
     private final HBox actionBar = new HBox(SPACING);
-    private final EventHandler<MouseEvent> closeOnMiddleClick = this::closeOnMiddleClick;
 
     ContentTabsSkin(ContentTabs tabs) {
         super(tabs);
@@ -32,7 +26,6 @@ final class ContentTabsSkin extends TabPaneSkin {
         actionBar.setAlignment(Pos.CENTER_RIGHT);
         showActions();
         registerListChangeListener(tabs.getActions(), change -> showActions());
-        tabs.addEventHandler(MouseEvent.MOUSE_CLICKED, closeOnMiddleClick);
     }
 
     @Override
@@ -43,7 +36,9 @@ final class ContentTabsSkin extends TabPaneSkin {
 
     @Override
     public void dispose() {
-        getSkinnable().removeEventHandler(MouseEvent.MOUSE_CLICKED, closeOnMiddleClick);
+        if (getSkinnable() == null) {
+            return;
+        }
         getChildren().remove(actionBar);
         super.dispose();
     }
@@ -78,26 +73,5 @@ final class ContentTabsSkin extends TabPaneSkin {
         ((ContentTabs) getSkinnable()).getActions()
                 .forEach(action -> actionBar.getChildren().add(ActionButtons.create(action)));
         getSkinnable().requestLayout();
-    }
-
-    /**
-     * Closes the tab a click of the middle button lands on, unless it cannot be closed.
-     */
-    private void closeOnMiddleClick(MouseEvent event) {
-        TabPane tabs = getSkinnable();
-        if (event.getButton() != MouseButton.MIDDLE
-                || tabs.getTabClosingPolicy() == TabPane.TabClosingPolicy.UNAVAILABLE) {
-            return;
-        }
-        for (Node node = event.getTarget() instanceof Node target ? target : null; node != null && node != tabs;
-             node = node.getParent()) {
-            if (node.getProperties().get(Tab.class) instanceof Tab tab) {
-                if (tab.isClosable() && !tab.isDisabled()) {
-                    ((ContentTabs) tabs).close(tab);
-                    event.consume();
-                }
-                return;
-            }
-        }
     }
 }

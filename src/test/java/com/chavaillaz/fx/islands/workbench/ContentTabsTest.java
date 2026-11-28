@@ -2,7 +2,12 @@ package com.chavaillaz.fx.islands.workbench;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+
+import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.event.EventType;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -45,9 +50,26 @@ class ContentTabsTest {
         return Action.builder(id, text).icon(Icons.EDIT).handler(() -> { }).build();
     }
 
-    private static MouseEvent click(MouseButton button) {
-        return new MouseEvent(MouseEvent.MOUSE_CLICKED, 0, 0, 0, 0, button, 1, false, false, false, false,
-                button == MouseButton.PRIMARY, button == MouseButton.MIDDLE, false, false, false, true, null);
+    /**
+     * Gives the header of a tab, which the skin of the tab pane made.
+     */
+    private Node header(Tab tab) {
+        return tabs.lookupAll(".tab").stream()
+                .filter(node -> node.getProperties().get(Tab.class) == tab)
+                .findFirst()
+                .orElseThrow();
+    }
+
+    /**
+     * Presses, releases and clicks a button of the mouse on a node, as the user does.
+     */
+    private static void click(Node node, MouseButton button) {
+        for (EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
+            node.fireEvent(new MouseEvent(type, 0, 0, 0, 0, button, 1, false, false, false, false,
+                    button == MouseButton.PRIMARY && type == MouseEvent.MOUSE_PRESSED,
+                    button == MouseButton.MIDDLE && type == MouseEvent.MOUSE_PRESSED,
+                    false, false, false, true, null));
+        }
     }
 
     @Test
@@ -119,21 +141,24 @@ class ContentTabsTest {
     }
 
     @Test
-    @DisplayName("Closes the tab a click of the middle button lands on, unless it cannot be closed")
+    @DisplayName("Closes the tab the middle button clicks, asking it once, unless it cannot be closed")
     void closesTabOnMiddleClick() {
         shown(600);
-        Node firstHeader = tabs.lookupAll(".tab").stream()
-                .filter(node -> node.getProperties().get(Tab.class) == first).findFirst().orElseThrow();
-        Node secondHeader = tabs.lookupAll(".tab").stream()
-                .filter(node -> node.getProperties().get(Tab.class) == second).findFirst().orElseThrow();
+        IntegerProperty asked = new SimpleIntegerProperty();
+        first.setOnCloseRequest(event -> {
+            asked.set(asked.get() + 1);
+            event.consume();
+        });
 
-        firstHeader.fireEvent(click(MouseButton.PRIMARY));
+        click(header(first), MouseButton.MIDDLE);
+        assertThat(asked.get()).isEqualTo(1);
         assertThat(tabs.getTabs()).contains(first);
         second.setClosable(false);
-        secondHeader.fireEvent(click(MouseButton.MIDDLE));
+        click(header(second), MouseButton.MIDDLE);
         assertThat(tabs.getTabs()).contains(second);
-        firstHeader.fireEvent(click(MouseButton.MIDDLE));
-        assertThat(tabs.getTabs()).containsExactly(second);
+        second.setClosable(true);
+        click(header(second), MouseButton.MIDDLE);
+        assertThat(tabs.getTabs()).containsExactly(first);
     }
 
     @Test

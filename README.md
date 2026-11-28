@@ -163,8 +163,8 @@ loading.follow(loadTask);
 ```
 
 The items an application opens side by side show in `ContentTabs`, a tab pane whose tabs look as those of an editor:
-a tab closes by its button, showing on the tab under the mouse and the one selected, or by a click of the middle
-button, and moves by dragging, the buttons of the actions applying to the content standing at the end of the row:
+a tab closes by its button, showing on the tab under the mouse and the one selected, or by the middle button, and
+moves by dragging, the buttons of the actions applying to the content standing at the end of the row:
 
 ```java
 ContentTabs tabs = new ContentTabs(new Tab("SO-10042", detailsOf(order)));

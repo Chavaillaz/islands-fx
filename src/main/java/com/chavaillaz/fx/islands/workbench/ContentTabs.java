@@ -11,9 +11,9 @@ import com.chavaillaz.fx.islands.action.Action;
 
 /**
  * The tabs of the content of the window, as an editor shows the files it opened: a tab for each item open, closed by
- * its button, shown on the tab under the mouse and the one selected, or by a click of the middle button, and moved by
- * dragging it. The buttons of the actions applying to the content stand at the end of the row of tabs, which stands as
- * high as the header of a tool window.
+ * its button or the middle button of the mouse, and moved by dragging it. The close button shows on the tab under the
+ * mouse and on the selected one. The buttons of the actions applying to the content stand at the end of the row of
+ * tabs, which stands as high as the header of a tool window.
  * <p>
  * It is a {@link TabPane}, closing every tab and reordering them unless told otherwise, whose tabs are those of
  * JavaFX. It carries the style classes {@code tab-pane} and {@code content-tabs}, and the bar of its actions
