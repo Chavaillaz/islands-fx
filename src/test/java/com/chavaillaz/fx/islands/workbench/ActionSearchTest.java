@@ -50,6 +50,8 @@ class ActionSearchTest {
         assertThat(ActionSearch.filter(entries, "NODE")).containsExactly(expand);
         assertThat(ActionSearch.filter(entries, "view theme")).containsExactly(theme);
         assertThat(ActionSearch.filter(entries, "  ")).isEqualTo(entries);
+        // An accent typed alone counts for nothing, rather than for an empty word every text starts with
+        assertThat(ActionSearch.filter(entries, "\u0301 re")).containsExactly(formatting, refresh, areas, expand);
         assertThat(ActionSearch.filter(entries, "nothing")).isEmpty();
     }
 

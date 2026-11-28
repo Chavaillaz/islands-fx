@@ -173,7 +173,7 @@ final class ActionSearch extends StackPane {
      * @return the entries found, every entry for a blank query
      */
     static List<Entry> filter(List<Entry> entries, String query) {
-        String normalized = normalize(query.strip());
+        String normalized = normalize(query).strip();
         if (normalized.isEmpty()) {
             return List.copyOf(entries);
         }
