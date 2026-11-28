@@ -1,6 +1,7 @@
 package com.chavaillaz.fx.islands.theme;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
 import java.nio.charset.StandardCharsets;
@@ -15,6 +16,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.stage.Popup;
 import javafx.stage.Stage;
 import javafx.util.Subscription;
 import org.junit.jupiter.api.DisplayName;
@@ -117,6 +119,52 @@ class ThemeManagerTest {
             stage.hide();
         }
     }
+
+    @Test
+    @DisplayName("Themes again a popup window showing, which took the stylesheets of its owner when shown")
+    void themesPopupsShowing() {
+        ThemeManager themes = new ThemeManager(ThemeMode.LIGHT, system);
+        Subscription installation = themes.install();
+        Stage stage = new Stage();
+        stage.setScene(new Scene(new StackPane(), 200, 100));
+        stage.show();
+        Popup popup = new Popup();
+        popup.getContent().add(new Label("Popup"));
+        popup.show(stage);
+        try {
+            themes.setMode(ThemeMode.DARK);
+            themes.setAccent(Color.web("#3F9F6A"));
+
+            assertThat(popup.getScene().getStylesheets()).containsExactlyElementsOf(stage.getScene().getStylesheets())
+                    .startsWith(Theme.DARK.stylesheets().getFirst());
+        } finally {
+            popup.hide();
+            installation.unsubscribe();
+            stage.hide();
+        }
+    }
+
+    @Test
+    @DisplayName("Installs once until unsubscribed, a former subscription unsubscribed again changing nothing")
+    void installsOnce() {
+        ThemeManager themes = new ThemeManager(ThemeMode.LIGHT, system);
+        Subscription first = themes.install();
+        assertThatIllegalStateException().isThrownBy(themes::install);
+
+        first.unsubscribe();
+        Subscription second = themes.install();
+        first.unsubscribe();
+        Stage stage = new Stage();
+        stage.setScene(new Scene(new StackPane(), 200, 100));
+        stage.show();
+        try {
+            assertThat(stage.getScene().getStylesheets()).startsWith(Theme.LIGHT.stylesheets().getFirst());
+        } finally {
+            second.unsubscribe();
+            stage.hide();
+        }
+    }
+
 
     @Test
     @DisplayName("Does nothing to a window without scene")

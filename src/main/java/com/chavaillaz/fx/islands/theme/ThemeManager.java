@@ -69,6 +69,7 @@ public final class ThemeManager {
     private final ObjectProperty<@Nullable Color> accent = new SimpleObjectProperty<>(this, "accent");
     private final ReadOnlyObjectWrapper<Theme> theme = new ReadOnlyObjectWrapper<>(this, "theme");
     private final Map<Window, Subscription> windowScenes = new HashMap<>();
+    private boolean installed;
     /**
      * The stylesheets this manager may have put first in a scene, those of the themes and those it built, which it
      * takes out before putting the current ones: the others, such as those of the application, stay.
@@ -246,8 +247,13 @@ public final class ThemeManager {
      * theme changes, until unsubscribed. It is called once, before the first window shows.
      *
      * @return the subscription, which stops applying the theme to the windows once unsubscribed
+     * @throws IllegalStateException when the manager is installed already
      */
     public Subscription install() {
+        if (installed) {
+            throw new IllegalStateException("The theme manager is installed already");
+        }
+        installed = true;
         ListChangeListener<Window> windowsListener = change -> {
             while (change.next()) {
                 change.getRemoved().forEach(this::forget);
@@ -256,14 +262,22 @@ public final class ThemeManager {
         };
         Window.getWindows().addListener(windowsListener);
         Window.getWindows().forEach(this::follow);
-        Subscription themeSubscription = theme.subscribe((previous, current) ->
-                Window.getWindows().forEach(window -> apply(window.getScene())))
-                .and(accent.subscribe((previous, current) ->
-                        Window.getWindows().forEach(window -> apply(window.getScene()))));
-        return () -> {
-            Window.getWindows().removeListener(windowsListener);
-            themeSubscription.unsubscribe();
-            List.copyOf(windowScenes.keySet()).forEach(this::forget);
+        Subscription themeSubscription = theme.subscribe((previous, current) -> applyToWindows())
+                .and(accent.subscribe((previous, current) -> applyToWindows()));
+        return new Subscription() {
+
+            private boolean active = true;
+
+            @Override
+            public void unsubscribe() {
+                if (active) {
+                    active = false;
+                    installed = false;
+                    Window.getWindows().removeListener(windowsListener);
+                    themeSubscription.unsubscribe();
+                    List.copyOf(windowScenes.keySet()).forEach(ThemeManager.this::forget);
+                }
+            }
         };
     }
 
@@ -354,6 +368,14 @@ public final class ThemeManager {
                 .selected(mode.isEqualTo(choice))
                 .handler(() -> setMode(choice))
                 .build();
+    }
+
+    /**
+     * Applies the theme again to the windows showing, the popup windows included, which took the stylesheets of their
+     * owner when they showed.
+     */
+    private void applyToWindows() {
+        Window.getWindows().forEach(window -> apply(window.getScene()));
     }
 
     /**
