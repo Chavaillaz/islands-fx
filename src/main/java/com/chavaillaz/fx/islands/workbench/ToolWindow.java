@@ -367,7 +367,7 @@ public final class ToolWindow {
          * @return this builder
          */
         public Builder accelerator(KeyCombination accelerator) {
-            this.accelerator = accelerator;
+            this.accelerator = requireNonNull(accelerator, "accelerator");
             return this;
         }
 

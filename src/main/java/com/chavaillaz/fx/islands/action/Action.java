@@ -272,7 +272,7 @@ public final class Action implements ActionElement {
          * @return this builder
          */
         public Builder description(String description) {
-            this.description = description;
+            this.description = requireNonNull(description, "description");
             return this;
         }
 
@@ -294,7 +294,7 @@ public final class Action implements ActionElement {
          * @return this builder
          */
         public Builder icon(Icon icon) {
-            this.icon = icon;
+            this.icon = requireNonNull(icon, "icon");
             return this;
         }
 
@@ -305,7 +305,7 @@ public final class Action implements ActionElement {
          * @return this builder
          */
         public Builder accelerator(KeyCombination accelerator) {
-            this.accelerator = accelerator;
+            this.accelerator = requireNonNull(accelerator, "accelerator");
             return this;
         }
 
@@ -316,7 +316,7 @@ public final class Action implements ActionElement {
          * @return this builder
          */
         public Builder selected(ObservableBooleanValue selected) {
-            this.selected = selected;
+            this.selected = requireNonNull(selected, "selected");
             return this;
         }
 
@@ -327,7 +327,7 @@ public final class Action implements ActionElement {
          * @return this builder
          */
         public Builder disabled(ObservableBooleanValue disabled) {
-            this.disabled = disabled;
+            this.disabled = requireNonNull(disabled, "disabled");
             return this;
         }
 
@@ -338,7 +338,7 @@ public final class Action implements ActionElement {
          * @return this builder
          */
         public Builder handler(Runnable handler) {
-            this.handler = handler;
+            this.handler = requireNonNull(handler, "handler");
             return this;
         }
 
