@@ -96,7 +96,7 @@ public final class ThemeManager {
         this.mode = new SimpleObjectProperty<>(this, "mode", mode);
         theme.bind(Bindings.createObjectBinding(
                 () -> requireNonNullElse(this.mode.get(), ThemeMode.SYSTEM).resolve(systemColorScheme.getValue())
-                        == ColorScheme.DARK ? darkTheme.get() : lightTheme.get(),
+                        == ColorScheme.DARK ? getDarkTheme() : getLightTheme(),
                 this.mode, systemColorScheme, lightTheme, darkTheme));
     }
 
@@ -130,7 +130,8 @@ public final class ThemeManager {
     /**
      * Gives the theme applied while the light one is chosen, or followed in the appearance of the operating system.
      *
-     * @return the property of the light theme, the one of the library unless the application gives its own
+     * @return the property of the light theme, the one of the library unless the application gives its own, or while
+     *         {@code null}
      */
     public ObjectProperty<Theme> lightThemeProperty() {
         return lightTheme;
@@ -142,7 +143,7 @@ public final class ThemeManager {
      * @return the light theme
      */
     public Theme getLightTheme() {
-        return lightTheme.get();
+        return requireNonNullElse(lightTheme.get(), Theme.LIGHT);
     }
 
     /**
@@ -157,7 +158,8 @@ public final class ThemeManager {
     /**
      * Gives the theme applied while the dark one is chosen, or followed in the appearance of the operating system.
      *
-     * @return the property of the dark theme, the one of the library unless the application gives its own
+     * @return the property of the dark theme, the one of the library unless the application gives its own, or while
+     *         {@code null}
      */
     public ObjectProperty<Theme> darkThemeProperty() {
         return darkTheme;
@@ -169,7 +171,7 @@ public final class ThemeManager {
      * @return the dark theme
      */
     public Theme getDarkTheme() {
-        return darkTheme.get();
+        return requireNonNullElse(darkTheme.get(), Theme.DARK);
     }
 
     /**

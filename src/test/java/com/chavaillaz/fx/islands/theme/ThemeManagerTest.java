@@ -165,6 +165,19 @@ class ThemeManagerTest {
         }
     }
 
+    @Test
+    @DisplayName("Applies the themes of the library while the application gives none")
+    void appliesLibraryThemesForMissingOnes() {
+        ThemeManager themes = new ThemeManager(ThemeMode.DARK, system);
+        themes.darkThemeProperty().set(null);
+        themes.lightThemeProperty().set(null);
+
+        assertThat(themes.getTheme()).isSameAs(Theme.DARK);
+        assertThat(themes.getDarkTheme()).isSameAs(Theme.DARK);
+        themes.setMode(ThemeMode.LIGHT);
+        assertThat(themes.getTheme()).isSameAs(Theme.LIGHT);
+        assertThat(themes.getLightTheme()).isSameAs(Theme.LIGHT);
+    }
 
     @Test
     @DisplayName("Does nothing to a window without scene")
