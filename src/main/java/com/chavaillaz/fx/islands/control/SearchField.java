@@ -21,7 +21,7 @@ public final class SearchField extends TextField {
     public SearchField() {
         getStyleClass().add("search-field");
         addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-            if (event.getCode() == KeyCode.ESCAPE && !getText().isEmpty()) {
+            if (event.getCode() == KeyCode.ESCAPE && getLength() > 0) {
                 clear();
                 event.consume();
             }

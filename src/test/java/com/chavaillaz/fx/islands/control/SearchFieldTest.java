@@ -91,6 +91,17 @@ class SearchFieldTest {
         assertThat(reached[0]).isTrue();
     }
 
+    @Test
+    @DisplayName("Lets the escape key go on once its text is missing")
+    void letsEscapeGoOnWithoutText() {
+        field.setText(null);
+        boolean[] reached = new boolean[1];
+        field.getParent().addEventHandler(KeyEvent.KEY_PRESSED, event -> reached[0] = true);
+
+        field.fireEvent(escape());
+        assertThat(reached[0]).isTrue();
+    }
+
     private static KeyEvent escape() {
         return new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.ESCAPE, false, false, false, false);
     }
