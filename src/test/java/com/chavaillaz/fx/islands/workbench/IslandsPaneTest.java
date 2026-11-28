@@ -138,10 +138,11 @@ class IslandsPaneTest {
     }
 
     private static ToolWindow toolWindow(String id, ToolWindowAnchor anchor, double width) {
-        return ToolWindow.builder(id, id, Icons.RECORDS, new StackPane())
-                .anchor(anchor)
-                .width(width)
-                .build();
+        ToolWindow.Builder builder = ToolWindow.builder(id, id, Icons.RECORDS, new StackPane()).anchor(anchor);
+        if (width > 0) {
+            builder.width(width);
+        }
+        return builder.build();
     }
 
     private void layout(double width) {

@@ -343,9 +343,10 @@ public final class ToolWindow {
          *
          * @param width the width in pixels
          * @return this builder
+         * @throws IllegalArgumentException when the width is not a positive number
          */
         public Builder width(double width) {
-            this.width = width;
+            this.width = size(width);
             return this;
         }
 
@@ -354,9 +355,10 @@ public final class ToolWindow {
          *
          * @param height the height in pixels
          * @return this builder
+         * @throws IllegalArgumentException when the height is not a positive number
          */
         public Builder height(double height) {
-            this.height = height;
+            this.height = size(height);
             return this;
         }
 
@@ -389,6 +391,13 @@ public final class ToolWindow {
          */
         public ToolWindow build() {
             return new ToolWindow(this);
+        }
+
+        private static double size(double pixels) {
+            if (!Double.isFinite(pixels) || pixels <= 0) {
+                throw new IllegalArgumentException("A tool window cannot be " + pixels + " pixels large");
+            }
+            return pixels;
         }
     }
 }
