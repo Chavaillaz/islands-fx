@@ -138,9 +138,13 @@ public final class Notification {
          *
          * @param timeout the time, {@link Duration#INDEFINITE} to stay until closed
          * @return this builder
+         * @throws IllegalArgumentException when the time is negative or unknown
          */
         public Builder timeout(Duration timeout) {
-            this.timeout = requireNonNull(timeout, "timeout");
+            if (timeout.isUnknown() || timeout.lessThan(Duration.ZERO)) {
+                throw new IllegalArgumentException("A notification cannot show for " + timeout);
+            }
+            this.timeout = timeout;
             return this;
         }
 

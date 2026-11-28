@@ -1,6 +1,7 @@
 package com.chavaillaz.fx.islands.workbench;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import java.util.stream.Stream;
 
@@ -104,6 +105,16 @@ class NotificationTest {
         NotificationLayer.Balloon balloon = (NotificationLayer.Balloon) layer.getChildren().getFirst();
         assertThat(descendants(balloon).filter(Label.class::isInstance).map(node -> ((Label) node).getText()))
                 .containsExactly("Could not load the records");
+    }
+
+    @Test
+    @DisplayName("Refuses a timeout negative or unknown")
+    void refusesInvalidTimeout() {
+        Notification.Builder builder = Notification.builder(Tone.INFO, "Saved");
+
+        assertThatIllegalArgumentException().isThrownBy(() -> builder.timeout(Duration.seconds(-1)));
+        assertThatIllegalArgumentException().isThrownBy(() -> builder.timeout(Duration.UNKNOWN));
+        assertThat(builder.timeout(Duration.ZERO).build().getTimeout()).isEqualTo(Duration.ZERO);
     }
 
     private static Stream<Node> descendants(Parent parent) {
