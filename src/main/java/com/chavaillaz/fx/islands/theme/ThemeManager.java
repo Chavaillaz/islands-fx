@@ -244,7 +244,7 @@ public final class ThemeManager {
 
     /**
      * Creates the menu choosing the theme: light, dark, or following the appearance of the operating system, the
-     * choice of the user being checked.
+     * choice of the user being checked. A choice the application binds is left to its binding.
      *
      * @return the group of the actions choosing each theme, titled {@code Theme} in English
      */
@@ -388,7 +388,11 @@ public final class ThemeManager {
     private Action createChoice(ThemeMode choice) {
         return Action.builder("theme." + choice.name().toLowerCase(Locale.ROOT), choice.displayName())
                 .selected(createBooleanBinding(() -> getMode() == choice, mode))
-                .handler(() -> setMode(choice))
+                .handler(() -> {
+                    if (!mode.isBound()) {
+                        setMode(choice);
+                    }
+                })
                 .build();
     }
 

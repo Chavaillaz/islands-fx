@@ -210,6 +210,11 @@ class ThemeManagerTest {
         assertThat(themes.getMode()).isEqualTo(ThemeMode.SYSTEM);
         assertThat(themes.getTheme()).isSameAs(Theme.LIGHT);
         assertThat(choices).extracting(Action::isSelected).containsExactly(false, false, true);
+
+        // A choice the application binds is left to its binding
+        themes.modeProperty().bind(new SimpleObjectProperty<>(ThemeMode.LIGHT));
+        choices.get(1).perform();
+        assertThat(themes.getMode()).isEqualTo(ThemeMode.LIGHT);
     }
 
     @Test
