@@ -63,6 +63,16 @@ public final class ThemeManager {
     /** The beginning of the stylesheets built for an accent color, or for the monospaced font of the system. */
     private static final String GENERATED_PREFIX = "data:text/css;charset=utf-8;base64,";
 
+    /** The beginning of the rules of a stylesheet built for an accent color, whatever the color. */
+    private static final String ACCENT_RULES = ".root {\n    -accent: ";
+
+    /**
+     * The beginning of the URL of every stylesheet built for an accent color: the encoding of the rules they begin
+     * with, cut to whole groups of three characters, which Base64 encodes the same in each of them.
+     */
+    private static final String ACCENT_PREFIX =
+            stylesheet(ACCENT_RULES.substring(0, ACCENT_RULES.length() - ACCENT_RULES.length() % 3));
+
     private final ObjectProperty<ThemeMode> mode;
     private final ObjectProperty<Theme> lightTheme = new SimpleObjectProperty<>(this, "lightTheme", Theme.LIGHT);
     private final ObjectProperty<Theme> darkTheme = new SimpleObjectProperty<>(this, "darkTheme", Theme.DARK);
@@ -71,8 +81,9 @@ public final class ThemeManager {
     private final Map<Window, Subscription> windowScenes = new HashMap<>();
     private boolean installed;
     /**
-     * The stylesheets this manager may have put first in a scene, those of the themes and those it built, which it
-     * takes out before putting the current ones: the others, such as those of the application, stay.
+     * The stylesheets this manager may have put first in a scene, those of the themes and the one of the monospaced
+     * font, which it takes out before putting the current ones, along with the accents it built: the others, such as
+     * those of the application, stay.
      */
     private final Set<String> managedStylesheets = new LinkedHashSet<>(List.of(
             Theme.LIGHT.stylesheets().getFirst(), Theme.DARK.stylesheets().getFirst(), Theme.BASE_STYLESHEET));
@@ -303,9 +314,10 @@ public final class ThemeManager {
         if (monospace != null) {
             themed.add(monospace);
         }
-        managedStylesheets.addAll(themed);
+        // An accent is told by its beginning, rather than remembered for each color the application gives
+        themed.stream().filter(url -> !url.startsWith(ACCENT_PREFIX)).forEach(managedStylesheets::add);
         List<String> stylesheets = new ArrayList<>(scene.getStylesheets());
-        stylesheets.removeIf(managedStylesheets::contains);
+        stylesheets.removeIf(url -> managedStylesheets.contains(url) || url.startsWith(ACCENT_PREFIX));
         stylesheets.addAll(0, themed);
         if (!stylesheets.equals(scene.getStylesheets())) {
             scene.getStylesheets().setAll(stylesheets);
@@ -317,13 +329,20 @@ public final class ThemeManager {
     }
 
     /**
+     * Gives the stylesheets the manager takes out of a scene before putting its own, but those it built for an accent
+     * color, for the tests to look into.
+     */
+    Set<String> getManagedStylesheets() {
+        return Set.copyOf(managedStylesheets);
+    }
+
+    /**
      * Builds the stylesheet giving an accent color, and the colors tinted with it: the selection, as the text selected,
      * and the selected tabs, seen through over the islands, more so in the dark scheme.
      */
     static String accentStylesheet(Color accent, ColorScheme scheme) {
         boolean dark = scheme == ColorScheme.DARK;
-        String css = ".root {\n"
-                + "    -accent: " + rgba(accent, 1) + ";\n"
+        String css = ACCENT_RULES + rgba(accent, 1) + ";\n"
                 + "    -selection-active: " + rgba(accent, dark ? 0.48 : 0.23) + ";\n"
                 + "    -tab-selected-bg: " + rgba(accent, dark ? 0.31 : 0.14) + ";\n"
                 + "    -tab-selected-border: " + rgba(accent, dark ? 0.6 : 0.42) + ";\n"

@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThatNoException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Set;
 import javafx.application.ColorScheme;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.Scene;
@@ -249,6 +250,29 @@ class ThemeManagerTest {
         assertThat(scene.getStylesheets())
                 .containsExactlyElementsOf(themed(Theme.DARK.stylesheets().getFirst(), Theme.BASE_STYLESHEET));
         assertThat(BaseStylesheetTest.color(scene, "-accent")).isEqualTo(Color.web("#3871E1"));
+    }
+
+    @Test
+    @DisplayName("Replaces an accent built before, even in a scene given the stylesheets of another, keeping none")
+    void replacesAccentsBuiltBefore() {
+        ThemeManager themes = new ThemeManager(ThemeMode.LIGHT, system);
+        Scene scene = new Scene(new StackPane());
+        themes.setAccent(Color.web("#3F9F6A"));
+        themes.apply(scene);
+        // A popup takes the stylesheets of the window owning it
+        Scene popup = new Scene(new StackPane());
+        popup.getStylesheets().setAll(scene.getStylesheets());
+        Set<String> managed = themes.getManagedStylesheets();
+
+        for (int red = 0; red < 50; red++) {
+            themes.setAccent(Color.rgb(red, 120, 200));
+            themes.apply(scene);
+        }
+        themes.apply(popup);
+        assertThat(themes.getManagedStylesheets()).isEqualTo(managed);
+        assertThat(popup.getStylesheets()).isEqualTo(scene.getStylesheets())
+                .hasSize(themed(Theme.LIGHT.stylesheets().getFirst(), Theme.BASE_STYLESHEET).size() + 1);
+        assertThat(BaseStylesheetTest.color(popup, "-accent")).isEqualTo(Color.rgb(49, 120, 200));
     }
 
     @Test
