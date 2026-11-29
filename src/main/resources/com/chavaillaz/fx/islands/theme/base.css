@@ -1092,7 +1092,11 @@
 }
 
 /* The tabs of the content: their row as high as the header of a tool window, the button closing a tab shown on the
-   tab under the mouse and on the one selected */
+   tab under the mouse and on the one selected, a long title ending with an ellipsis */
+.content-tabs {
+    -fx-tab-max-width: 240px;
+}
+
 .content-tabs > .tab-header-area {
     -fx-padding: 6px 8px 6px 8px;
 }

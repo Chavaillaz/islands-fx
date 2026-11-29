@@ -19,6 +19,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
@@ -336,6 +337,24 @@ class ContentTabsTest {
 
         assertThat(first.getStyleClass()).doesNotContain("modified");
         assertThat(tabs.close(first)).isTrue();
+    }
+
+    @Test
+    @DisplayName("Gives a tab without tooltip one giving its title, taken back once the tab leaves")
+    void titlesTabs() {
+        Tooltip own = new Tooltip("The order of Ada");
+        Tab third = new Tab("SO-10044");
+        third.setTooltip(own);
+        tabs.getTabs().add(third);
+
+        assertThat(first.getTooltip().getText()).isEqualTo("SO-10042");
+        first.setText("SO-10042 (copy)");
+        assertThat(first.getTooltip().getText()).isEqualTo("SO-10042 (copy)");
+        assertThat(third.getTooltip()).isSameAs(own);
+
+        tabs.getTabs().removeAll(first, third);
+        assertThat(first.getTooltip()).isNull();
+        assertThat(third.getTooltip()).isSameAs(own);
     }
 
     @Test

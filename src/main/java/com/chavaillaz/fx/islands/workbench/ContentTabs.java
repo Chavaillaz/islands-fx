@@ -12,6 +12,7 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableBooleanValue;
 import javafx.beans.value.WeakChangeListener;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.Event;
 import javafx.event.EventHandler;
@@ -22,6 +23,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Skin;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
+import javafx.scene.control.Tooltip;
 
 import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.internal.Texts;
@@ -34,7 +36,8 @@ import com.chavaillaz.fx.islands.internal.Texts;
  * <p>
  * The menu of a tab closes it, the others, those on its right or all of them, and {@link #setPinned(Tab, boolean)
  * pins} it. A tab whose changes are {@link #trackChanges(Tab, ObservableBooleanValue, BooleanSupplier) tracked} asks
- * whether to save them before it closes.
+ * whether to save them before it closes. A long title ends with an ellipsis, the tooltip of the tab giving it whole
+ * unless the tab has a tooltip of its own.
  * <p>
  * It is a {@link TabPane}, closing every tab and reordering them unless told otherwise, whose tabs are those of
  * JavaFX. It carries the style classes {@code tab-pane} and {@code content-tabs}, the bar of its actions
@@ -49,6 +52,9 @@ public final class ContentTabs extends TabPane {
     /** The style class of a tab holding changes not saved. */
     static final String MODIFIED = "modified";
 
+    /** The key keeping, in the properties of a tab, the tooltip this class gave it. */
+    private static final String TOOLTIP_KEY = ContentTabs.class.getName() + ".tooltip";
+
     /** The key keeping, in the properties of a tab, how its changes are tracked. */
     private static final String CHANGES_KEY = ContentTabs.class.getName() + ".changes";
 
@@ -62,6 +68,12 @@ public final class ContentTabs extends TabPane {
         getStyleClass().add("content-tabs");
         setTabClosingPolicy(TabClosingPolicy.ALL_TABS);
         setTabDragPolicy(TabDragPolicy.REORDER);
+        getTabs().addListener((ListChangeListener<Tab>) change -> {
+            while (change.next()) {
+                change.getRemoved().stream().filter(tab -> !getTabs().contains(tab)).forEach(ContentTabs::untitle);
+                change.getAddedSubList().forEach(ContentTabs::title);
+            }
+        });
     }
 
     /**
@@ -282,6 +294,28 @@ public final class ContentTabs extends TabPane {
             tab.getStyleClass().remove(MODIFIED);
         } else if (!tab.getStyleClass().contains(MODIFIED)) {
             tab.getStyleClass().add(MODIFIED);
+        }
+    }
+
+    /**
+     * Gives a tab without tooltip one giving its title, which a long title ends with an ellipsis.
+     */
+    private static void title(Tab tab) {
+        if (tab.getTooltip() == null) {
+            Tooltip tooltip = new Tooltip();
+            tooltip.textProperty().bind(tab.textProperty());
+            tab.setTooltip(tooltip);
+            tab.getProperties().put(TOOLTIP_KEY, tooltip);
+        }
+    }
+
+    /**
+     * Takes back the tooltip given to a tab leaving, unless the application gave it another one.
+     */
+    private static void untitle(Tab tab) {
+        Object tooltip = tab.getProperties().remove(TOOLTIP_KEY);
+        if (tooltip != null && tab.getTooltip() == tooltip) {
+            tab.setTooltip(null);
         }
     }
 

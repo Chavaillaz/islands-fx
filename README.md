@@ -167,7 +167,8 @@ The items an application opens side by side show in `ContentTabs`, a tab pane wh
 a tab closes by its button, showing on the tab under the mouse and the one selected, or by the middle button, and
 moves by dragging, the buttons of the actions applying to the content standing at the end of the row. The menu of a
 tab closes it, the others, those on its right or all of them, and pins it: a pinned tab stands first, a pin standing
-for its close button, and stays open when the others close:
+for its close button, and stays open when the others close. A long title ends with an ellipsis, the tooltip of the
+tab giving it whole:
 
 ```java
 Tab tab = new Tab("SO-10042", editor.getNode());
