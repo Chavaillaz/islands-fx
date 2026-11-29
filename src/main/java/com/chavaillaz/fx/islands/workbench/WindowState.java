@@ -24,7 +24,9 @@ import com.chavaillaz.fx.islands.theme.ThemeMode;
  * <p>
  * It is plain data, which {@link WorkbenchState} captures and applies, and a {@link StateStore} keeps as text values
  * ({@link #toValues()}), so that a store can keep it anywhere. A part missing, or that could not be read, is
- * {@code null}, and leaves its part of the window as the application made it.
+ * {@code null}, and leaves its part of the window as the application made it. The values carry the version of their
+ * format ({@link #FORMAT}): values of a later format, written by a later release of the library, are left out rather
+ * than misread.
  *
  * @param bounds      the bounds of the window neither maximized, iconified nor in full screen, or {@code null}
  * @param maximized   whether the window was maximized
@@ -41,6 +43,10 @@ public record WindowState(@Nullable Rectangle2D bounds, boolean maximized, @Null
     /** The state of a window never saved, restoring nothing. */
     public static final WindowState EMPTY = new WindowState(null, false, null, List.of(), Map.of(), List.of());
 
+    /** The version of the format of the values, which a release changing what it saves raises. */
+    public static final int FORMAT = 1;
+
+    private static final String VERSION = "version";
     private static final String WINDOW = "window.";
     private static final String THEME = "theme";
     private static final String TOOL_WINDOW = "toolWindow.";
@@ -84,6 +90,7 @@ public record WindowState(@Nullable Rectangle2D bounds, boolean maximized, @Null
      */
     public Map<String, String> toValues() {
         Map<String, String> values = new TreeMap<>();
+        values.put(VERSION, Integer.toString(FORMAT));
         if (bounds != null) {
             values.put(WINDOW + "x", Double.toString(bounds.getMinX()));
             values.put(WINDOW + "y", Double.toString(bounds.getMinY()));
@@ -119,9 +126,12 @@ public record WindowState(@Nullable Rectangle2D bounds, boolean maximized, @Null
      * Reads the state from text values, as a store keeps them, leaving out a value that cannot be read.
      *
      * @param values the values, by their key
-     * @return the state
+     * @return the state, the one of a window never saved for values of a later format, or of a version damaged
      */
     public static WindowState fromValues(Map<String, String> values) {
+        if (!readable(values.get(VERSION))) {
+            return EMPTY;
+        }
         Double x = number(values.get(WINDOW + "x"));
         Double y = number(values.get(WINDOW + "y"));
         Double width = size(values.get(WINDOW + "width"));
@@ -131,6 +141,22 @@ public record WindowState(@Nullable Rectangle2D bounds, boolean maximized, @Null
                 : new Rectangle2D(x, y, width, height);
         return new WindowState(bounds, Boolean.TRUE.equals(bool(values.get(WINDOW + "maximized"))),
                 constant(ThemeMode::valueOf, values.get(THEME)), toolWindows(values), shortcuts(values), tabs(values));
+    }
+
+    /**
+     * Tells whether values of a version can be read: those of this format, or saved before the values carried their
+     * version, rather than those of a later format or of a version damaged.
+     */
+    private static boolean readable(@Nullable String version) {
+        if (version == null) {
+            return true;
+        }
+        try {
+            int format = Integer.parseInt(version.strip());
+            return format >= 1 && format <= FORMAT;
+        } catch (NumberFormatException damaged) {
+            return false;
+        }
     }
 
     private static List<ToolWindowState> toolWindows(Map<String, String> values) {

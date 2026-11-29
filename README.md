@@ -237,6 +237,8 @@ public void stop() {
 
 The state is plain data (`WindowState`), which a `StateStore` keeps as text values: in the preferences of the user,
 under a node of their own, in a file of properties (`StateStore.of(path)`), or anywhere an application implements.
+The values carry the version of their format, so that a state written by a later release of the library is left
+out rather than misread.
 
 ### Actions
 

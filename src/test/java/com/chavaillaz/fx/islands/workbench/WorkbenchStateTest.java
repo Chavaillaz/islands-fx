@@ -255,6 +255,7 @@ class WorkbenchStateTest {
 
         WindowState read = WindowState.fromValues(state.toValues());
         assertThat(read).isEqualTo(state);
+        assertThat(state.toValues()).containsEntry("version", Integer.toString(WindowState.FORMAT));
         assertThat(WindowState.fromValues(Map.of())).isEqualTo(WindowState.EMPTY);
         assertThat(WindowState.fromValues(Map.of("window.x", "10", "window.y", "20", "window.width", "-1",
                 "window.height", "600", "tab.x.id", "SO-1", "tab.99999999999.id", "SO-2", "shortcut.save",
@@ -264,6 +265,20 @@ class WorkbenchStateTest {
                     assertThat(damaged.tabs()).isEmpty();
                     assertThat(damaged.shortcuts()).isEmpty();
                 });
+    }
+
+    @Test
+    @DisplayName("Leaves out the values of a later format or of a version damaged, and reads those of no version")
+    void readsValuesOfItsFormat() {
+        Map<String, String> theme = Map.of("theme", "DARK", "window.maximized", "true");
+        Map<String, String> later = new HashMap<>(theme);
+        later.put("version", Integer.toString(WindowState.FORMAT + 1));
+        Map<String, String> damaged = new HashMap<>(theme);
+        damaged.put("version", "first");
+
+        assertThat(WindowState.fromValues(later)).isEqualTo(WindowState.EMPTY);
+        assertThat(WindowState.fromValues(damaged)).isEqualTo(WindowState.EMPTY);
+        assertThat(WindowState.fromValues(theme).theme()).isEqualTo(ThemeMode.DARK);
     }
 
     @Test
