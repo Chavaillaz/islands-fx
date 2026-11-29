@@ -149,7 +149,8 @@ public final class WorkbenchState {
     }
 
     /**
-     * Saves the window as it stands, such as from {@code Application.stop()}.
+     * Saves the window as it stands, such as from {@code Application.stop()}: a part the state was not told of, such as
+     * a window it did not restore, keeps what was saved of it.
      */
     public void save() {
         WindowState captured = capture();
@@ -162,17 +163,21 @@ public final class WorkbenchState {
     }
 
     /**
-     * Gives the state of the window as it stands, what was saved of the tool windows and actions it does not hold
-     * any more kept.
+     * Gives the state of the window as it stands, what was saved kept for the parts the state was not told of, and for
+     * the tool windows and actions the window does not hold any more.
      *
      * @return the state
      */
     public WindowState capture() {
+        if (!loaded) {
+            load();
+        }
         Rectangle2D bounds = normalBounds;
         if (bounds == null && stage != null) {
             bounds = bounds(stage);
         }
-        return new WindowState(bounds, stage != null && stage.isMaximized(),
+        return new WindowState(bounds == null ? state.bounds() : bounds,
+                stage == null ? state.maximized() : stage.isMaximized(),
                 themes == null ? state.theme() : themes.getMode(), captureToolWindows(), captureShortcuts(),
                 captureTabs());
     }

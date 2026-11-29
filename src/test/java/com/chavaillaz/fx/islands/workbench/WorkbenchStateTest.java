@@ -218,6 +218,21 @@ class WorkbenchStateTest {
     }
 
     @Test
+    @DisplayName("Keeps what was saved of the parts it was not told of, such as a window saved without restoring it")
+    void keepsStateNotRestored() {
+        store.values.putAll(Map.of("theme", "DARK", "window.x", "10", "window.y", "20", "window.width", "800",
+                "window.height", "600", "window.maximized", "true", "toolWindow.records.width", "420.0",
+                "tab.0.id", "SO-10042"));
+        new WorkbenchState(store).save();
+
+        assertThat(store.values).containsEntry("theme", "DARK")
+                .containsEntry("window.width", "800.0")
+                .containsEntry("window.maximized", "true")
+                .containsEntry("toolWindow.records.width", "420.0")
+                .containsEntry("tab.0.id", "SO-10042");
+    }
+
+    @Test
     @DisplayName("Keeps what was saved of a tool window the window no longer holds")
     void keepsToolWindowsGone() {
         store.values.put("toolWindow.problems.visible", "true");
