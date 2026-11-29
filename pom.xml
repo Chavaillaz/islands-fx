@@ -239,7 +239,7 @@
                     <argLine>
                         @{argLine}
                         --enable-native-access=javafx.graphics
-                        --add-opens com.chavaillaz.fx.islands/com.chavaillaz.fx.islands=ALL-UNNAMED
+                        --add-opens com.chavaillaz.javafx.islands/com.chavaillaz.javafx.islands=ALL-UNNAMED
                         -Duser.language=en
                         -Duser.country=US
                     </argLine>
@@ -430,7 +430,7 @@
                                 <argument>--enable-native-access=ALL-UNNAMED</argument>
                                 <argument>-classpath</argument>
                                 <classpath/>
-                                <argument>com.chavaillaz.fx.islands.showcase.Showcase</argument>
+                                <argument>com.chavaillaz.javafx.islands.showcase.Showcase</argument>
                             </arguments>
                         </configuration>
                     </plugin>
