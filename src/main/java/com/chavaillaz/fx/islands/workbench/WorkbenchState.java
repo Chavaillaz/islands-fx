@@ -115,7 +115,8 @@ public final class WorkbenchState {
      * without identifier is left out, and so is one the opener no longer opens.
      *
      * @param contentTabs the tabs of the content, into which the tabs open again
-     * @param opener      opens the tab of an identifier, or gives {@code null} when the item is gone
+     * @param opener      opens the tab of an identifier, added unless the opener added it already, or gives
+     *                    {@code null} when the item is gone
      */
     public void restoreTabs(ContentTabs contentTabs, Function<String, @Nullable Tab> opener) {
         tabs = contentTabs;
@@ -131,7 +132,9 @@ public final class WorkbenchState {
             if (tab.getId() == null) {
                 tab.setId(saved.id());
             }
-            contentTabs.getTabs().add(tab);
+            if (!contentTabs.getTabs().contains(tab)) {
+                contentTabs.getTabs().add(tab);
+            }
             contentTabs.setPinned(tab, saved.pinned());
             if (saved.selected()) {
                 selected = tab;

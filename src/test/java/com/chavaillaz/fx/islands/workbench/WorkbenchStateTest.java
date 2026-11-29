@@ -200,6 +200,23 @@ class WorkbenchStateTest {
     }
 
     @Test
+    @DisplayName("Opens again a tab the opener adds itself, such as one opening the items the user chooses, once")
+    void opensTabsAddedByOpenerOnce() {
+        store.values.putAll(Map.of("tab.0.id", "SO-10040", "tab.1.id", "SO-10042", "tab.1.selected", "true"));
+        ContentTabs tabs = new ContentTabs();
+        WorkbenchState state = new WorkbenchState(store);
+        state.restoreTabs(tabs, id -> {
+            Tab tab = new Tab(id);
+            tab.setId(id);
+            tabs.getTabs().add(tab);
+            return tab;
+        });
+
+        assertThat(tabs.getTabs()).extracting(Tab::getId).containsExactly("SO-10040", "SO-10042");
+        assertThat(tabs.getSelectionModel().getSelectedItem().getId()).isEqualTo("SO-10042");
+    }
+
+    @Test
     @DisplayName("Keeps what was saved of a tool window the window no longer holds")
     void keepsToolWindowsGone() {
         store.values.put("toolWindow.problems.visible", "true");
