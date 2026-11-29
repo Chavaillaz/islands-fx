@@ -2,7 +2,6 @@ package com.chavaillaz.fx.islands.workbench;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.Map;
 
 import javafx.animation.PauseTransition;
 import javafx.geometry.Pos;
@@ -21,8 +20,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.action.ActionButtons;
-import com.chavaillaz.fx.islands.control.Tone;
-import com.chavaillaz.fx.islands.icon.Icon;
 import com.chavaillaz.fx.islands.icon.IconView;
 import com.chavaillaz.fx.islands.icon.Icons;
 import com.chavaillaz.fx.islands.internal.Texts;
@@ -40,13 +37,6 @@ final class NotificationLayer extends VBox {
 
     /** The width of a notification, in pixels. */
     static final double WIDTH = 360;
-
-    private static final Map<Tone, Icon> ICONS = Map.of(
-            Tone.NEUTRAL, Icons.INFO,
-            Tone.INFO, Icons.INFO,
-            Tone.SUCCESS, Icons.CHECK,
-            Tone.WARNING, Icons.WARNING,
-            Tone.DANGER, Icons.ERROR);
 
     /** The most notifications showing at once, so that they never cover the window. */
     static final int MAX_SHOWN = 5;
@@ -101,7 +91,7 @@ final class NotificationLayer extends VBox {
             setPrefWidth(WIDTH);
             setMaxWidth(WIDTH);
 
-            IconView icon = new IconView(ICONS.get(notification.getTone()));
+            IconView icon = new IconView(notification.getTone().icon());
             icon.getStyleClass().add("notification-icon");
             Label title = new Label(notification.getTitle());
             title.getStyleClass().add("notification-title");
@@ -109,7 +99,7 @@ final class NotificationLayer extends VBox {
             title.setMnemonicParsing(false);
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);
-            Button close = new Button(Texts.get("notification.close"));
+            Button close = new Button(Texts.get("close"));
             ActionButtons.decorate(close, Icons.CLOSE);
             close.setOnAction(event -> close());
             HBox header = new HBox(8, icon, title, spacer, close);

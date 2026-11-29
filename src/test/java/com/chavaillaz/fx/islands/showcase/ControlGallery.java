@@ -52,6 +52,7 @@ import javafx.scene.paint.Color;
 
 import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.action.ActionButtons;
+import com.chavaillaz.fx.islands.control.Banner;
 import com.chavaillaz.fx.islands.control.EmptyState;
 import com.chavaillaz.fx.islands.control.SearchField;
 import com.chavaillaz.fx.islands.control.SegmentedButton;
@@ -105,6 +106,7 @@ final class ControlGallery {
         grid.add(section("Empty state", emptyState()), 3, 3);
         grid.add(section("Switches", switches()), 0, 4);
         grid.add(section("Segmented buttons", segmentedButtons()), 1, 4);
+        grid.add(section("Banners", banners()), 2, 4, 2, 1);
         for (int index = 0; index < COLUMNS; index++) {
             ColumnConstraints column = new ColumnConstraints();
             column.setPercentWidth(100.0 / COLUMNS);
@@ -351,6 +353,16 @@ final class ControlGallery {
         day.setSelected(true);
         return new VBox(10, new SegmentedButton(list, grid, table),
                 new SegmentedButton(day, new ToggleButton("Week"), new ToggleButton("Month")));
+    }
+
+    private static Node banners() {
+        Banner stale = new Banner(Tone.WARNING, "The orders are two hours old");
+        stale.getActions().add(action("Refresh", Icons.REFRESH));
+        stale.setClosable(true);
+        Banner failed = new Banner(Tone.DANGER, "The payment service did not answer");
+        failed.getActions().add(action("Retry", Icons.REFRESH));
+        return new VBox(8, new Banner(Tone.INFO, "Orders placed after 16:00 ship the next day"), stale, failed,
+                new Banner(Tone.SUCCESS, "Every order of November is paid"));
     }
 
     private static Action action(String text, Icon icon) {

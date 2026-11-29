@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -59,6 +60,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.chavaillaz.fx.islands.JavaFxExtension;
 import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.action.ActionButtons;
+import com.chavaillaz.fx.islands.control.Banner;
 import com.chavaillaz.fx.islands.control.Popover;
 import com.chavaillaz.fx.islands.control.SegmentedButton;
 import com.chavaillaz.fx.islands.control.ToggleSwitch;
@@ -315,6 +317,17 @@ class BaseStylesheetTest {
         assertThat(fills(segmented)).first().isEqualTo(color(scene, "-control-border"));
         assertThat(fills(grid)).first().isEqualTo(color(scene, "-tab-selected-border"));
         assertThat(fills(list)).containsOnly(Color.TRANSPARENT);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(Tone.class)
+    @DisplayName("Tints a banner after its tone, as a badge is")
+    void tintsBanner(Tone tone) {
+        Banner banner = new Banner(tone, "The records are two hours old");
+        Scene scene = themed(ThemeMode.LIGHT, banner);
+
+        assertThat(fills(banner))
+                .containsExactly(color(scene, "-badge-" + tone.name().toLowerCase(Locale.ROOT) + "-bg"));
     }
 
     @Test

@@ -42,6 +42,7 @@ import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.action.ActionButtons;
 import com.chavaillaz.fx.islands.action.ActionGroup;
 import com.chavaillaz.fx.islands.action.ActionMenus;
+import com.chavaillaz.fx.islands.control.Banner;
 import com.chavaillaz.fx.islands.control.EmptyState;
 import com.chavaillaz.fx.islands.control.SearchField;
 import com.chavaillaz.fx.islands.control.Tone;
@@ -417,6 +418,12 @@ public final class Showcase {
         VBox details = new VBox(10, title, placed, lines, totals, label("Delivery note"), note, label("History"),
                 history);
         details.setPadding(new Insets(10, 16, 16, 16));
+        if (order.status() == Order.Status.LATE) {
+            Banner overdue = new Banner(Tone.DANGER, "The payment of this order is overdue");
+            overdue.getActions().add(Action.builder("order.remind", "Send a Reminder").handler(() -> { }).build());
+            overdue.setClosable(true);
+            details.getChildren().addFirst(overdue);
+        }
         return details;
     }
 

@@ -233,23 +233,28 @@
     -fx-padding: 0 0 0 24px;
 }
 
-.notification:neutral .notification-icon .icon-shape {
+.notification:neutral .notification-icon .icon-shape,
+.banner:neutral .banner-icon .icon-shape {
     -fx-stroke: -icon-muted;
 }
 
-.notification:info .notification-icon .icon-shape {
+.notification:info .notification-icon .icon-shape,
+.banner:info .banner-icon .icon-shape {
     -fx-stroke: -icon-blue;
 }
 
-.notification:success .notification-icon .icon-shape {
+.notification:success .notification-icon .icon-shape,
+.banner:success .banner-icon .icon-shape {
     -fx-stroke: -badge-success-text;
 }
 
-.notification:warning .notification-icon .icon-shape {
+.notification:warning .notification-icon .icon-shape,
+.banner:warning .banner-icon .icon-shape {
     -fx-stroke: -icon-orange;
 }
 
-.notification:danger .notification-icon .icon-shape {
+.notification:danger .notification-icon .icon-shape,
+.banner:danger .banner-icon .icon-shape {
     -fx-stroke: -text-error;
 }
 
@@ -1404,7 +1409,8 @@
     -fx-text-fill: -text-default;
 }
 
-.toggle-switch:disabled {
+.toggle-switch:disabled,
+.banner:disabled {
     -fx-opacity: 0.4;
 }
 
@@ -1471,6 +1477,37 @@
 
 .segmented-button .toggle-button:selected:focus-visible {
     -fx-background-color: -accent, -tab-selected-bg;
+}
+
+/* A bar telling something about its view, tinted after its tone, square along the edge of an island (see Banner) */
+.banner {
+    -fx-background-color: -badge-info-bg;
+    -fx-background-radius: 6px;
+    -fx-padding: 6px 6px 6px 10px;
+}
+
+.banner.edge-to-edge {
+    -fx-background-radius: 0;
+}
+
+.banner:neutral {
+    -fx-background-color: -badge-neutral-bg;
+}
+
+.banner:success {
+    -fx-background-color: -badge-success-bg;
+}
+
+.banner:warning {
+    -fx-background-color: -badge-warning-bg;
+}
+
+.banner:danger {
+    -fx-background-color: -badge-danger-bg;
+}
+
+.banner-text {
+    -fx-text-fill: -text-default;
 }
 
 .empty-state {

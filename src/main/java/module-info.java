@@ -9,8 +9,8 @@
  *     <li>{@link com.chavaillaz.fx.islands.theme}: the themes, and the manager applying the one chosen to every
  *     window</li>
  *     <li>{@link com.chavaillaz.fx.islands.icon}: the icons, outlines colored by the theme</li>
- *     <li>{@link com.chavaillaz.fx.islands.control}: controls completing those of JavaFX, such as badges, switches,
- *     segmented buttons and popovers, and the marks of validation</li>
+ *     <li>{@link com.chavaillaz.fx.islands.control}: controls completing those of JavaFX, such as badges, banners,
+ *     switches, segmented buttons and popovers, and the marks of validation</li>
  * </ul>
  * JavaFX, which the application provides, JSpecify, and the preferences of Java, where the state of the main window is
  * kept, are required transitively, the API of this module exposing their types.

@@ -22,8 +22,8 @@ right corner](docs/screenshots/workbench-dark.png)
   application derives its own from them, and chooses their accent color.
 - **Actions**: what the user can do, described once and shown as menu items, toolbar buttons or tool window buttons
   that follow whether it is enabled or selected, its shortcut working wherever the focus stands in the window.
-- **Controls**: a badge, an empty state, a search field, a switch, segmented buttons and a popover, the rows of
-  tables tinted after a tone, the inputs failing validation marked, and style classes for the texts.
+- **Controls**: a badge, a banner, an empty state, a search field, a switch, segmented buttons and a popover, the
+  rows of tables tinted after a tone, the inputs failing validation marked, and style classes for the texts.
 - **Icons**: outlines drawn on a grid of 16 pixels and colored by the theme, to which an application adds its own.
 
 It is not a framework: an application keeps its own structure, controllers and FXML, and builds its main window from
@@ -256,6 +256,7 @@ An icon is stroked in the color of `-icon-default`, which its style class, `icon
 A few controls complete those of JavaFX:
 
 - `Badge`: a short text tinted after its tone, such as the status of a record.
+- `Banner`: a bar telling something about its view, tinted after its tone, with links to its actions, closable.
 - `EmptyState`: what an area shows while it has nothing to show, with links to the actions filling it.
 - `SearchField`: a text field between a magnifier and a button clearing it, as the escape key does.
 - `ToggleSwitch`: a switch turning something on or off, its text before its track.
@@ -266,6 +267,9 @@ Like the widgets of the workbench, they are controls of JavaFX: an application c
 their parts standing in a skin, which a stylesheet can replace (`-fx-skin`).
 
 ```java
+Banner stale = new Banner(Tone.WARNING, "The records are two hours old");
+stale.getActions().add(refresh);
+
 Popover details = new Popover(customerCard);
 details.setTitle("Customer");
 details.show(customerLink);
@@ -287,6 +291,7 @@ The controls of the library can be declared in FXML, an icon by the name of one 
 <TitleWidget title="Record Explorer"/>
 <IconView icon="SAVE" size="20"/>
 <Badge text="Paid" tone="SUCCESS"/>
+<Banner tone="WARNING" text="The records are two hours old"/>
 <ToggleSwitch text="Word wrap" selected="true"/>
 <SegmentedButton>
     <ToggleButton text="List"/>
