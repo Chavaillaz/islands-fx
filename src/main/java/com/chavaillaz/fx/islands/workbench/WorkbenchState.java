@@ -306,11 +306,14 @@ public final class WorkbenchState {
      * once restored.
      */
     private void rememberBounds() {
-        if (stage != null && !stage.isMaximized() && !stage.isIconified() && !stage.isFullScreen()) {
-            Rectangle2D bounds = bounds(stage);
-            if (bounds != null) {
-                normalBounds = bounds;
-            }
+        Stage window = stage;
+        if (window == null) {
+            return;
+        }
+        // Read at each change, so that their properties go on telling of the next ones
+        Rectangle2D bounds = bounds(window);
+        if (bounds != null && !window.isMaximized() && !window.isIconified() && !window.isFullScreen()) {
+            normalBounds = bounds;
         }
     }
 

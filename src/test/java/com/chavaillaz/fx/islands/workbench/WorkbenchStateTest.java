@@ -112,6 +112,26 @@ class WorkbenchStateTest {
     }
 
     @Test
+    @DisplayName("Keeps the bounds the window takes once no longer maximized, as the user resizes it from there")
+    void keepsBoundsOnceNoLongerMaximized() {
+        WorkbenchState state = new WorkbenchState(store);
+        state.restore(stage, workbench, themes);
+        stage.setX(40);
+        stage.setY(30);
+        stage.setWidth(800);
+        stage.setHeight(500);
+
+        stage.setMaximized(true);
+        stage.setX(0);
+        stage.setWidth(1200);
+        stage.setMaximized(false);
+        stage.setX(40);
+        stage.setWidth(800);
+        stage.setWidth(900);
+        assertThat(state.capture().bounds()).isEqualTo(new Rectangle2D(40, 30, 900, 500));
+    }
+
+    @Test
     @DisplayName("Leaves as they are the parts it cannot read, and the bounds standing on no screen")
     void leavesUnreadablePartsAlone() {
         store.values.putAll(Map.of(
