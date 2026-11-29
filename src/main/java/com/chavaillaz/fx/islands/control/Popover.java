@@ -152,8 +152,9 @@ public final class Popover extends PopupControl {
         if (scene == null || scene.getWindow() == null || !scene.getWindow().isShowing()) {
             throw new IllegalStateException("The owner of a popover stands in no window showing");
         }
-        // Styled as it will show, so that its size is known before it shows
+        // Styled as it will show, a content given while hidden included, so that its size is known before it shows
         getScene().getStylesheets().setAll(scene.getStylesheets());
+        getScene().getRoot().applyCss();
         Bounds bounds = owner.localToScreen(owner.getLayoutBounds());
         Point2D position = position(bounds, prefWidth(-1), prefHeight(-1), screen(bounds));
         show(owner, position.getX(), position.getY());

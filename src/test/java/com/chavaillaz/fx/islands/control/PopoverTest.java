@@ -1,8 +1,10 @@
 package com.chavaillaz.fx.islands.control;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
+import java.util.Base64;
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
@@ -75,6 +77,29 @@ class PopoverTest {
         popover.show(owner);
 
         assertThat(popover.getScene().getStylesheets()).containsExactly("feature.css");
+    }
+
+    @Test
+    @DisplayName("Measures a content given while hidden as it shows, styled, to stand above its owner")
+    void measuresContentGivenWhileHidden() {
+        Button owner = shownOwner();
+        stage.getScene().getStylesheets().add("data:text/css;base64," + Base64.getEncoder()
+                .encodeToString(".padded { -fx-padding: 40; }".getBytes(UTF_8)));
+        popover.setSide(Side.TOP);
+        popover.setContent(padded("First"));
+        popover.show(owner);
+        double above = popover.getAnchorY();
+        popover.hide();
+
+        popover.setContent(padded("Second"));
+        popover.show(owner);
+        assertThat(popover.getAnchorY()).isEqualTo(above);
+    }
+
+    private static Label padded(String text) {
+        Label label = new Label(text);
+        label.getStyleClass().add("padded");
+        return label;
     }
 
     @Test
