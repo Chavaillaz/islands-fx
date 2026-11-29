@@ -394,11 +394,12 @@ public final class ToolWindow {
     }
 
     /**
-     * Creates the content waiting to be created on first show, once the tool window shows in a workbench.
+     * Creates the content waiting to be created on first show, once the tool window shows in a workbench, unless the
+     * application binds the content.
      */
     void createContent() {
         Supplier<? extends Node> factory = contentFactory;
-        if (factory != null && content.get() == null) {
+        if (factory != null && content.get() == null && !content.isBound()) {
             contentFactory = null;
             content.set(requireNonNull(factory.get(), () -> "The tool window " + id + " was given no content"));
         }

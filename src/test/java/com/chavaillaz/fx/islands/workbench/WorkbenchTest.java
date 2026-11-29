@@ -267,6 +267,27 @@ class WorkbenchTest {
     }
 
     @Test
+    @DisplayName("Creates no content on first show for a tool window whose content the application binds")
+    void leavesBoundContentToItsBinding() {
+        ToolWindow log = ToolWindow.builder("log", "Log", Icons.LIST, () -> {
+            throw new AssertionError("The content bound is left to its binding");
+        }).build();
+        log.contentProperty().bind(new SimpleObjectProperty<>());
+        workbench.getToolWindows().add(log);
+        List<Throwable> failures = new ArrayList<>();
+        Thread thread = Thread.currentThread();
+        Thread.UncaughtExceptionHandler handler = thread.getUncaughtExceptionHandler();
+        thread.setUncaughtExceptionHandler((failed, failure) -> failures.add(failure));
+        try {
+            scene();
+        } finally {
+            thread.setUncaughtExceptionHandler(handler);
+        }
+        assertThat(failures).isEmpty();
+        assertThat(log.getContent()).isNull();
+    }
+
+    @Test
     @DisplayName("Moves the focus into a tool window the user shows, and back to the content once hidden or removed")
     void movesFocusIntoToolWindow() {
         ListView<String> list = new ListView<>();
