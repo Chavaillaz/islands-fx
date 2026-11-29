@@ -54,6 +54,7 @@ import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.action.ActionButtons;
 import com.chavaillaz.fx.islands.control.EmptyState;
 import com.chavaillaz.fx.islands.control.SearchField;
+import com.chavaillaz.fx.islands.control.ToggleSwitch;
 import com.chavaillaz.fx.islands.control.Tone;
 import com.chavaillaz.fx.islands.control.ToneRows;
 import com.chavaillaz.fx.islands.control.Validation;
@@ -69,7 +70,7 @@ import com.chavaillaz.fx.islands.workbench.Island;
 final class ControlGallery {
 
     /** The height of the window, in pixels, showing every section. */
-    static final double HEIGHT = 892;
+    static final double HEIGHT = 1100;
 
     /** The number of columns of sections. */
     static final int COLUMNS = 4;
@@ -101,6 +102,7 @@ final class ControlGallery {
         grid.add(section("Tabs", tabs()), 1, 3);
         grid.add(section("Pagination", pagination()), 2, 3);
         grid.add(section("Empty state", emptyState()), 3, 3);
+        grid.add(section("Switches", switches()), 0, 4);
         for (int index = 0; index < COLUMNS; index++) {
             ColumnConstraints column = new ColumnConstraints();
             column.setPercentWidth(100.0 / COLUMNS);
@@ -326,6 +328,16 @@ final class ControlGallery {
         empty.getActions().setAll(Action.builder("gallery.new-order", "New Order").icon(Icons.ADD)
                 .accelerator(KeyCombination.keyCombination("Shortcut+N")).handler(() -> { }).build());
         return empty;
+    }
+
+    private static Node switches() {
+        ToggleSwitch wrap = new ToggleSwitch("Word wrap");
+        wrap.setSelected(true);
+        ToggleSwitch lineNumbers = new ToggleSwitch("Line numbers");
+        ToggleSwitch locked = new ToggleSwitch("Read-only");
+        locked.setSelected(true);
+        locked.setDisable(true);
+        return new VBox(10, wrap, lineNumbers, locked);
     }
 
     private static Action action(String text, Icon icon) {

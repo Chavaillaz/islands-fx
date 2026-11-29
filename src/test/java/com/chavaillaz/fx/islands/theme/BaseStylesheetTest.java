@@ -60,6 +60,7 @@ import com.chavaillaz.fx.islands.JavaFxExtension;
 import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.action.ActionButtons;
 import com.chavaillaz.fx.islands.control.Popover;
+import com.chavaillaz.fx.islands.control.ToggleSwitch;
 import com.chavaillaz.fx.islands.control.Tone;
 import com.chavaillaz.fx.islands.control.ToneRows;
 import com.chavaillaz.fx.islands.control.Validation;
@@ -285,6 +286,20 @@ class BaseStylesheetTest {
                         .count())
                 .sum();
         assertThat(drawn).isGreaterThan(Math.round(pie.getWidth() * pie.getHeight() / 3));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(value = ThemeMode.class, names = {"LIGHT", "DARK"})
+    @DisplayName("Fills the track of a switch with the accent once on")
+    void fillsSwitchOnWithAccent(ThemeMode mode) {
+        ToggleSwitch off = new ToggleSwitch("Word Wrap");
+        ToggleSwitch on = new ToggleSwitch("Line Numbers");
+        on.setSelected(true);
+        Scene scene = themed(mode, off, on);
+
+        assertThat(fills((Region) off.lookup(".toggle-switch-track"))).containsExactly(color(scene, "-control-border"));
+        assertThat(fills((Region) on.lookup(".toggle-switch-track"))).containsExactly(color(scene, "-accent"));
+        assertThat(fills((Region) on.lookup(".toggle-switch-thumb"))).containsExactly(color(scene, "-text-over-accent"));
     }
 
     @Test

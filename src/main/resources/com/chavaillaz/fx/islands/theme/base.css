@@ -1399,6 +1399,41 @@
     -fx-text-fill: -badge-danger-text;
 }
 
+/* A switch, its track taking the accent once on, its thumb sliding to its end (see ToggleSwitch) */
+.toggle-switch {
+    -fx-text-fill: -text-default;
+}
+
+.toggle-switch:disabled {
+    -fx-opacity: 0.4;
+}
+
+/* Its sizes are given by its skin */
+.toggle-switch > .toggle-switch-track {
+    -fx-background-color: -control-border;
+    -fx-background-radius: 8px;
+}
+
+.toggle-switch:selected > .toggle-switch-track {
+    -fx-background-color: -accent;
+}
+
+/* Ringed when the focus comes from the keyboard, as a button is */
+.toggle-switch:focus-visible > .toggle-switch-track {
+    -fx-background-color: -accent, -island-bg, -control-border;
+    -fx-background-insets: -2px, -1px, 0;
+    -fx-background-radius: 10px, 9px, 8px;
+}
+
+.toggle-switch:selected:focus-visible > .toggle-switch-track {
+    -fx-background-color: -accent, -island-bg, -accent;
+}
+
+.toggle-switch > .toggle-switch-track > .toggle-switch-thumb {
+    -fx-background-color: -text-over-accent;
+    -fx-background-radius: 6px;
+}
+
 .empty-state {
     -fx-padding: 24px;
 }
