@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 
 import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
+import javafx.beans.value.ObservableValue;
 import javafx.geometry.Side;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
@@ -82,19 +83,19 @@ public final class ActionButtons {
     }
 
     /**
-     * Creates a button opening a menu below it, such as the settings of the main toolbar.
+     * Creates a button opening the menu of a group below it, such as the settings of the main toolbar: the menu
+     * follows the elements of the group, and the tooltip of the button its text.
      *
-     * @param text     the text of the button, which its tooltip shows
+     * @param group    the group, whose elements the menu shows
      * @param icon     the icon of the button
-     * @param elements the elements of the menu
      * @param iconSize the size of the icon in pixels
      * @return the button
      */
-    public static Button createMenuButton(String text, Icon icon, List<? extends ActionElement> elements,
-                                          double iconSize) {
-        ContextMenu menu = new ContextMenu();
-        menu.getItems().setAll(ActionMenus.createItems(elements));
-        return createMenuButton(text, icon, menu, iconSize);
+    public static Button createMenuButton(ActionGroup group, Icon icon, double iconSize) {
+        Button button = createMenuButton(group.getText(), icon, ActionMenus.createContextMenu(group), iconSize);
+        button.getTooltip().textProperty().bind(group.textProperty());
+        button.accessibleTextProperty().bind(group.textProperty());
+        return button;
     }
 
     /**
@@ -117,32 +118,32 @@ public final class ActionButtons {
     /**
      * Creates a toolbar button opening the menu of a group below it, such as the configurations an application runs:
      * it shows the text of the toggle action of the group selected, or else the text of the group, before a chevron.
+     * The button and its menu follow the group as it changes.
      *
      * @param group the group, whose elements the menu shows
      * @return the button, carrying the style classes {@code action-button} and {@code dropdown-button}
      */
     public static Button createDropdown(ActionGroup group) {
-        ContextMenu menu = new ContextMenu();
-        menu.getItems().setAll(ActionMenus.createItems(group.elements()));
-        List<Action> toggles = group.elements().stream()
+        ContextMenu menu = ActionMenus.createContextMenu(group);
+        ObservableValue<List<Action>> toggles = Bindings.createObjectBinding(() -> group.getElements().stream()
                 .filter(Action.class::isInstance)
                 .map(Action.class::cast)
                 .filter(Action::isToggle)
-                .toList();
-        Observable[] dependencies = toggles.stream()
-                .flatMap(toggle -> Stream.of(toggle.selectedProperty(), toggle.textProperty()))
-                .toArray(Observable[]::new);
+                .toList(), group.getElements());
         Button button = new Button();
         button.getStyleClass().setAll("action-button", "dropdown-button");
-        button.textProperty().bind(Bindings.createStringBinding(() -> toggles.stream()
+        // The text follows the toggle actions the group holds, and their state, as they change
+        button.textProperty().bind(toggles.flatMap(actions -> Bindings.createStringBinding(() -> actions.stream()
                 .filter(Action::isSelected)
                 .findFirst()
                 .map(Action::getText)
-                .orElse(group.text()), dependencies));
+                .orElse(group.getText()), dependencies(group, actions))));
         button.setGraphic(new IconView(Icons.CHEVRON_DOWN));
         button.setContentDisplay(ContentDisplay.RIGHT);
-        button.setTooltip(new Tooltip(group.text()));
-        button.setAccessibleText(group.text());
+        Tooltip tooltip = new Tooltip();
+        tooltip.textProperty().bind(group.textProperty());
+        button.setTooltip(tooltip);
+        button.accessibleTextProperty().bind(group.textProperty());
         button.setMnemonicParsing(false);
         button.setFocusTraversable(false);
         button.setOnAction(event -> menu.show(button, Side.BOTTOM, 0, 4));
@@ -172,6 +173,15 @@ public final class ActionButtons {
         button.setGraphic(new IconView(icon));
         button.setMnemonicParsing(false);
         button.setFocusTraversable(false);
+    }
+
+    /**
+     * Gives what the text of a dropdown depends on: the text of its group, and the state and text of its toggle actions.
+     */
+    private static Observable[] dependencies(ActionGroup group, List<Action> toggles) {
+        return Stream.concat(Stream.of(group.textProperty()), toggles.stream()
+                        .flatMap(toggle -> Stream.of(toggle.selectedProperty(), toggle.textProperty())))
+                .toArray(Observable[]::new);
     }
 
     private static void configure(ButtonBase button, String text, @Nullable Icon icon, String tooltip,

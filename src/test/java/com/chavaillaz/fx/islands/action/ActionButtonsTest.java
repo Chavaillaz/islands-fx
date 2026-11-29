@@ -2,8 +2,6 @@ package com.chavaillaz.fx.islands.action;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.List;
-
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.Scene;
@@ -88,7 +86,8 @@ class ActionButtonsTest {
     @DisplayName("Opens a menu of actions below a menu button")
     void opensMenuBelowButton() {
         Action action = Action.builder("test.run", "Run").handler(() -> { }).build();
-        Button button = ActionButtons.createMenuButton("Settings", Icons.SETTINGS, List.of(action), 20);
+        ActionGroup settings = ActionGroup.of("Settings", action);
+        Button button = ActionButtons.createMenuButton(settings, Icons.SETTINGS, 20);
         Stage stage = new Stage();
         stage.setScene(new Scene(new StackPane(button), 200, 100));
         stage.show();
@@ -101,9 +100,43 @@ class ActionButtonsTest {
                             .singleElement()
                             .satisfies(item -> assertThat(item.getText()).isEqualTo("Run")));
             assertThat(button.getTooltip().getText()).isEqualTo("Settings");
+
+            settings.setText("Preferences");
+            settings.getElements().add(ActionSeparator.INSTANCE);
+            assertThat(button.getTooltip().getText()).isEqualTo("Preferences");
+            assertThat(button.getAccessibleText()).isEqualTo("Preferences");
+            assertThat(Window.getWindows()).filteredOn(ContextMenu.class::isInstance)
+                    .singleElement()
+                    .satisfies(menu -> assertThat(((ContextMenu) menu).getItems()).hasSize(2));
         } finally {
             stage.hide();
         }
+    }
+
+    @Test
+    @DisplayName("Follows the group of a dropdown, its toggle actions and their state, as they change")
+    void followsGroupOfDropdown() {
+        SimpleObjectProperty<String> run = new SimpleObjectProperty<>("");
+        Action showcase = Action.builder("run.showcase", "Showcase").selected(run.isEqualTo("showcase"))
+                .handler(() -> run.set("showcase")).build();
+        Action tests = Action.builder("run.tests", "All Tests").selected(run.isEqualTo("tests"))
+                .handler(() -> run.set("tests")).build();
+        ActionGroup configurations = ActionGroup.of("Run", showcase);
+        Button button = ActionButtons.createDropdown(configurations);
+
+        configurations.setText("Configurations");
+        assertThat(button.getText()).isEqualTo("Configurations");
+        assertThat(button.getTooltip().getText()).isEqualTo("Configurations");
+        assertThat(button.getAccessibleText()).isEqualTo("Configurations");
+
+        configurations.getElements().add(tests);
+        tests.perform();
+        assertThat(button.getText()).isEqualTo("All Tests");
+
+        configurations.getElements().remove(tests);
+        assertThat(button.getText()).isEqualTo("Configurations");
+        showcase.perform();
+        assertThat(button.getText()).isEqualTo("Showcase");
     }
 
     @Test

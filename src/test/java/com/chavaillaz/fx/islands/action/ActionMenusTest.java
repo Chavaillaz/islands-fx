@@ -1,11 +1,15 @@
 package com.chavaillaz.fx.islands.action;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
+import java.lang.ref.WeakReference;
+import java.util.Comparator;
 import java.util.List;
 
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.control.CheckMenuItem;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
@@ -97,5 +101,67 @@ class ActionMenusTest {
             assertThat(menu.getItems().get(1)).isInstanceOf(SeparatorMenuItem.class);
             assertThat(menu.getItems().get(2).getText()).isEqualTo("Refresh");
         });
+    }
+
+    @Test
+    @DisplayName("Follows the text and elements of a group as they change")
+    void followsGroupChanging() {
+        Action open = Action.builder("test.open", "Open").handler(() -> { }).build();
+        Action close = Action.builder("test.close", "Close").handler(() -> { }).build();
+        ActionGroup recent = ActionGroup.of("Recent", open);
+        Menu menu = ActionMenus.createMenu(recent);
+        MenuItem openItem = menu.getItems().getFirst();
+
+        recent.setText("Recent Files");
+        recent.getElements().addAll(ActionSeparator.INSTANCE, refresh);
+        assertThat(menu.getText()).isEqualTo("Recent Files");
+        assertThat(menu.getItems()).extracting(ActionMenus::getAction).containsExactly(open, null, refresh);
+
+        recent.getElements().set(2, close);
+        recent.getElements().remove(ActionSeparator.INSTANCE);
+        assertThat(menu.getItems()).extracting(ActionMenus::getAction).containsExactly(open, close);
+
+        assertThat(menu.getItems().getFirst()).isSameAs(openItem);
+
+        recent.getElements().sort(Comparator.comparing(element -> element == close ? 0 : 1));
+        assertThat(menu.getItems()).extracting(ActionMenus::getAction).containsExactly(close, open);
+    }
+
+    @Test
+    @DisplayName("Follows a group in a submenu and in a context menu")
+    void followsGroupInSubmenuAndContextMenu() {
+        ActionGroup recent = ActionGroup.of("Recent");
+        Menu file = ActionMenus.createMenu(ActionGroup.of("File", recent));
+        ContextMenu context = ActionMenus.createContextMenu(recent);
+
+        recent.getElements().add(refresh);
+        assertThat(((Menu) file.getItems().getFirst()).getItems()).extracting(ActionMenus::getAction)
+                .containsExactly(refresh);
+        assertThat(context.getItems()).extracting(ActionMenus::getAction).containsExactly(refresh);
+    }
+
+    @Test
+    @DisplayName("Lets a menu go while its group lives on")
+    void letsMenuGo() throws InterruptedException {
+        ActionGroup recent = ActionGroup.of("Recent", refresh);
+        WeakReference<Menu> menu = new WeakReference<>(ActionMenus.createMenu(recent));
+
+        for (int attempt = 0; attempt < 20 && menu.get() != null; attempt++) {
+            System.gc();
+            Thread.sleep(10);
+        }
+        assertThat(menu.get()).isNull();
+        recent.getElements().add(toggle);
+    }
+
+    @Test
+    @DisplayName("Refuses a group holding nothing for an element")
+    void refusesNullElement() {
+        ActionGroup group = ActionGroup.of("View");
+
+        assertThatNullPointerException().isThrownBy(() -> group.getElements().add(null));
+        assertThatNullPointerException().isThrownBy(() -> ActionGroup.of("View", refresh, null));
+        assertThat(group.getElements()).isEmpty();
+        assertThat(group).hasToString("ActionGroup[View]");
     }
 }

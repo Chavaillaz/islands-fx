@@ -259,6 +259,15 @@ A toggle action is given the state it shows with `selected(...)`, its handler ch
 check menu item or a toggle button. Its text and description can follow values as well (`text(...)`,
 `description(...)`), which the menu items, buttons and links showing it follow.
 
+An `ActionGroup` holds actions, separators and other groups, shown as a menu, a submenu, a context menu or the menu
+of a dropdown button. They follow its text and elements as they change, such as the files opened lately:
+
+```java
+ActionGroup recent = ActionGroup.of("Open Recent");
+workbench.getMainMenu().setAll(ActionMenus.createMenus(List.of(ActionGroup.of("File", open, recent))));
+recent.getElements().setAll(history.stream().map(this::reopen).toList());
+```
+
 The shortcut of an action works wherever the focus stands in the window once the registry of the window knows the
 action: those of its tool windows and of its main menu, and those the application registers, such as the actions of
 its own toolbars, each of an identifier no other action of the window has:

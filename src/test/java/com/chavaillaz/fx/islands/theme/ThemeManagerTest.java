@@ -191,12 +191,12 @@ class ThemeManagerTest {
     void choosesThemeFromMenu() {
         ThemeManager themes = new ThemeManager(ThemeMode.SYSTEM, system);
         ActionGroup menu = themes.createMenu();
-        List<Action> choices = menu.elements().stream()
+        List<Action> choices = menu.getElements().stream()
                 .filter(Action.class::isInstance)
                 .map(Action.class::cast)
                 .toList();
 
-        assertThat(menu.text()).isEqualTo("Theme");
+        assertThat(menu.getText()).isEqualTo("Theme");
         assertThat(choices).extracting(Action::getText).containsExactly("Light", "Dark", "Sync with OS");
         assertThat(choices).extracting(Action::isSelected).containsExactly(false, false, true);
 
