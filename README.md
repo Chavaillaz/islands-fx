@@ -165,7 +165,8 @@ loading.follow(loadTask);
 
 The items an application opens side by side show in `ContentTabs`, a tab pane whose tabs look as those of an editor:
 a tab closes by its button, showing on the tab under the mouse and the one selected, or by the middle button, and
-moves by dragging, the buttons of the actions applying to the content standing at the end of the row:
+moves by dragging, the buttons of the actions applying to the content standing at the end of the row. The menu of a
+tab closes it, the others, those on its right or all of them:
 
 ```java
 ContentTabs tabs = new ContentTabs(new Tab("SO-10042", detailsOf(order)));
@@ -174,7 +175,8 @@ workbench.setContent(tabs);
 ```
 
 `tabs.close(tab)` closes a tab as its button does, such as from an action closing the item selected: a tab showing no
-close button stays open, and the close request handler of another one can keep it open.
+close button stays open, and the close request handler of another one can keep it open. `closeOthers`,
+`closeToTheRight` and `closeAll` close several.
 
 The workbench shows notifications in balloons over the bottom right corner of the window: they go away by
 themselves, or stay until closed for a warning or a danger, and offer links to their actions. Five show at most, the

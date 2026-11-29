@@ -1,5 +1,7 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import java.util.List;
+
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.Event;
@@ -14,6 +16,8 @@ import com.chavaillaz.fx.islands.action.Action;
  * its button or the middle button of the mouse, and moved by dragging it. The close button shows on the tab under the
  * mouse and on the selected one. The buttons of the actions applying to the content stand at the end of the row of
  * tabs, which stands as high as the header of a tool window.
+ * <p>
+ * The menu of a tab closes it, the others, those on its right or all of them.
  * <p>
  * It is a {@link TabPane}, closing every tab and reordering them unless told otherwise, whose tabs are those of
  * JavaFX. It carries the style classes {@code tab-pane} and {@code content-tabs}, and the bar of its actions
@@ -75,6 +79,34 @@ public final class ContentTabs extends TabPane {
         return true;
     }
 
+    /**
+     * Closes the tabs but one, each as {@link #close(Tab)} does.
+     *
+     * @param kept the tab staying open
+     */
+    public void closeOthers(Tab kept) {
+        closeEach(getTabs().stream().filter(tab -> tab != kept).toList());
+    }
+
+    /**
+     * Closes the tabs on the right of one, each as {@link #close(Tab)} does.
+     *
+     * @param tab the tab staying open, with those on its left
+     */
+    public void closeToTheRight(Tab tab) {
+        int index = getTabs().indexOf(tab);
+        if (index >= 0) {
+            closeEach(List.copyOf(getTabs().subList(index + 1, getTabs().size())));
+        }
+    }
+
+    /**
+     * Closes every tab, each as {@link #close(Tab)} does.
+     */
+    public void closeAll() {
+        closeEach(List.copyOf(getTabs()));
+    }
+
     @Override
     protected Skin<?> createDefaultSkin() {
         return new ContentTabsSkin(this);
@@ -91,5 +123,12 @@ public final class ContentTabs extends TabPane {
             case SELECTED_TAB -> closable && tab.isSelected();
             case UNAVAILABLE -> false;
         };
+    }
+
+    /**
+     * Closes some tabs, each asked first, a tab kept open leaving the others to close.
+     */
+    private void closeEach(List<Tab> tabs) {
+        tabs.forEach(this::close);
     }
 }

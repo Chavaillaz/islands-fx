@@ -12,12 +12,16 @@ import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.ButtonBase;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
+import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Region;
+import javafx.stage.Stage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -61,10 +65,19 @@ class ContentTabsTest {
     }
 
     /**
+     * Requests the menu of a node, as a click of the secondary button does.
+     */
+    private static void requestMenu(Node node) {
+        node.fireEvent(new ContextMenuEvent(ContextMenuEvent.CONTEXT_MENU_REQUESTED, 0, 0, 100, 100, false, null));
+    }
+
+    /**
      * Presses, releases and clicks a button of the mouse on a node, as the user does.
      */
     private static void click(Node node, MouseButton button) {
-        for (EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
+        List<EventType<MouseEvent>> types = List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED,
+                MouseEvent.MOUSE_CLICKED);
+        for (EventType<MouseEvent> type : types) {
             node.fireEvent(new MouseEvent(type, 0, 0, 0, 0, button, 1, false, false, false, false,
                     button == MouseButton.PRIMARY && type == MouseEvent.MOUSE_PRESSED,
                     button == MouseButton.MIDDLE && type == MouseEvent.MOUSE_PRESSED,
@@ -159,6 +172,40 @@ class ContentTabsTest {
         second.setClosable(true);
         click(header(second), MouseButton.MIDDLE);
         assertThat(tabs.getTabs()).containsExactly(first);
+    }
+
+    @Test
+    @DisplayName("Opens the menu of a tab without one of its own, closing it, the others, those on its right or all")
+    void opensMenuOfTab() {
+        Tab third = new Tab("SO-10044", new Label("Grace Hopper"));
+        tabs.getTabs().add(third);
+        Scene scene = shown(600);
+        Stage stage = new Stage();
+        stage.setScene(scene);
+        stage.show();
+        try {
+            ContentTabsSkin skin = (ContentTabsSkin) tabs.getSkin();
+            requestMenu(header(second));
+            assertThat(skin.getMenu().isShowing()).isTrue();
+            assertThat(skin.getMenu().getItems()).extracting(MenuItem::getText)
+                    .containsExactly("Close", "Close Other Tabs", "Close Tabs to the Right", "Close All Tabs");
+
+            skin.getMenu().getItems().get(2).fire();
+            assertThat(tabs.getTabs()).containsExactly(first, second);
+            skin.fillMenu(second);
+            assertThat(skin.getMenu().getItems().get(2).isDisable()).isTrue();
+            skin.getMenu().getItems().get(1).fire();
+            assertThat(tabs.getTabs()).containsExactly(second);
+
+            ContextMenu own = new ContextMenu(new MenuItem("Rename"));
+            second.setContextMenu(own);
+            skin.getMenu().hide();
+            requestMenu(header(second));
+            assertThat(skin.getMenu().isShowing()).isFalse();
+            own.hide();
+        } finally {
+            stage.hide();
+        }
     }
 
     @Test
