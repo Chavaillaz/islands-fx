@@ -60,6 +60,7 @@ import com.chavaillaz.fx.islands.JavaFxExtension;
 import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.action.ActionButtons;
 import com.chavaillaz.fx.islands.control.Popover;
+import com.chavaillaz.fx.islands.control.SegmentedButton;
 import com.chavaillaz.fx.islands.control.ToggleSwitch;
 import com.chavaillaz.fx.islands.control.Tone;
 import com.chavaillaz.fx.islands.control.ToneRows;
@@ -300,6 +301,20 @@ class BaseStylesheetTest {
         assertThat(fills((Region) off.lookup(".toggle-switch-track"))).containsExactly(color(scene, "-control-border"));
         assertThat(fills((Region) on.lookup(".toggle-switch-track"))).containsExactly(color(scene, "-accent"));
         assertThat(fills((Region) on.lookup(".toggle-switch-thumb"))).containsExactly(color(scene, "-text-over-accent"));
+    }
+
+    @Test
+    @DisplayName("Marks the button selected of a segmented button as a selected tab, the others flat")
+    void marksSegmentSelected() {
+        ToggleButton list = new ToggleButton("List");
+        ToggleButton grid = new ToggleButton("Grid");
+        grid.setSelected(true);
+        SegmentedButton segmented = new SegmentedButton(list, grid);
+        Scene scene = themed(ThemeMode.DARK, segmented);
+
+        assertThat(fills(segmented)).first().isEqualTo(color(scene, "-control-border"));
+        assertThat(fills(grid)).first().isEqualTo(color(scene, "-tab-selected-border"));
+        assertThat(fills(list)).containsOnly(Color.TRANSPARENT);
     }
 
     @Test

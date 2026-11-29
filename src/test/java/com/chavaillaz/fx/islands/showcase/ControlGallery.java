@@ -54,6 +54,7 @@ import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.action.ActionButtons;
 import com.chavaillaz.fx.islands.control.EmptyState;
 import com.chavaillaz.fx.islands.control.SearchField;
+import com.chavaillaz.fx.islands.control.SegmentedButton;
 import com.chavaillaz.fx.islands.control.ToggleSwitch;
 import com.chavaillaz.fx.islands.control.Tone;
 import com.chavaillaz.fx.islands.control.ToneRows;
@@ -103,6 +104,7 @@ final class ControlGallery {
         grid.add(section("Pagination", pagination()), 2, 3);
         grid.add(section("Empty state", emptyState()), 3, 3);
         grid.add(section("Switches", switches()), 0, 4);
+        grid.add(section("Segmented buttons", segmentedButtons()), 1, 4);
         for (int index = 0; index < COLUMNS; index++) {
             ColumnConstraints column = new ColumnConstraints();
             column.setPercentWidth(100.0 / COLUMNS);
@@ -338,6 +340,17 @@ final class ControlGallery {
         locked.setSelected(true);
         locked.setDisable(true);
         return new VBox(10, wrap, lineNumbers, locked);
+    }
+
+    private static Node segmentedButtons() {
+        ToggleButton list = new ToggleButton("List");
+        ToggleButton grid = new ToggleButton("Grid");
+        ToggleButton table = new ToggleButton("Table");
+        table.setSelected(true);
+        ToggleButton day = new ToggleButton("Day");
+        day.setSelected(true);
+        return new VBox(10, new SegmentedButton(list, grid, table),
+                new SegmentedButton(day, new ToggleButton("Week"), new ToggleButton("Month")));
     }
 
     private static Action action(String text, Icon icon) {

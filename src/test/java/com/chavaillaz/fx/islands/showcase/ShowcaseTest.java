@@ -155,7 +155,7 @@ class ShowcaseTest {
                         "RadioButton", "TextField", "PasswordField", "SearchField", "TextArea", "ComboBox",
                         "ChoiceBox", "Spinner", "DatePicker", "ColorPicker", "ProgressBar", "ProgressIndicator",
                         "Slider", "ListView", "TreeView", "TableView", "Badge", "IconView", "Accordion",
-                        "TitledPane", "TabPane", "Pagination", "EmptyState", "ToggleSwitch");
+                        "TitledPane", "TabPane", "Pagination", "EmptyState", "ToggleSwitch", "SegmentedButton");
         save(image, "controls", mode);
     }
 }

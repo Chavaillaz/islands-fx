@@ -22,8 +22,8 @@ right corner](docs/screenshots/workbench-dark.png)
   application derives its own from them, and chooses their accent color.
 - **Actions**: what the user can do, described once and shown as menu items, toolbar buttons or tool window buttons
   that follow whether it is enabled or selected, its shortcut working wherever the focus stands in the window.
-- **Controls**: a badge, an empty state, a search field, a switch and a popover, the rows of tables tinted after a
-  tone, the inputs failing validation marked, and style classes for the texts.
+- **Controls**: a badge, an empty state, a search field, a switch, segmented buttons and a popover, the rows of
+  tables tinted after a tone, the inputs failing validation marked, and style classes for the texts.
 - **Icons**: outlines drawn on a grid of 16 pixels and colored by the theme, to which an application adds its own.
 
 It is not a framework: an application keeps its own structure, controllers and FXML, and builds its main window from
@@ -259,6 +259,7 @@ A few controls complete those of JavaFX:
 - `EmptyState`: what an area shows while it has nothing to show, with links to the actions filling it.
 - `SearchField`: a text field between a magnifier and a button clearing it, as the escape key does.
 - `ToggleSwitch`: a switch turning something on or off, its text before its track.
+- `SegmentedButton`: toggle buttons joined in a row, one of them selected.
 - `Popover`: a panel floating next to a node, below it or on the side the screen leaves room on.
 
 Like the widgets of the workbench, they are controls of JavaFX: an application changes them through their properties,
@@ -287,6 +288,10 @@ The controls of the library can be declared in FXML, an icon by the name of one 
 <IconView icon="SAVE" size="20"/>
 <Badge text="Paid" tone="SUCCESS"/>
 <ToggleSwitch text="Word wrap" selected="true"/>
+<SegmentedButton>
+    <ToggleButton text="List"/>
+    <ToggleButton text="Grid"/>
+</SegmentedButton>
 <EmptyState title="No record selected" text="Select a record to see its details here"/>
 <Button fx:id="saveButton" text="Save"/>
 ```
