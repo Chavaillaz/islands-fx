@@ -781,6 +781,10 @@ class WorkbenchTest {
         assertThat(((Label) widget.lookup(".title-badge")).getText()).isEqualTo("OD");
         assertThat(((Label) widget.lookup(".title-name")).getText()).isEqualTo("Order Desk");
         assertThat(widget.getTitle()).isEqualTo("Order Desk");
+        widget.titleProperty().set(null);
+        assertThat(widget.getTitle()).isEmpty();
+        assertThat(widget.lookup(".title-badge").isVisible()).isFalse();
+        widget.setTitle("Order Desk");
 
         widget.setSkin(new TitleWidgetSkin(widget));
         assertThat(widget.lookupAll(".title-name")).hasSize(1);

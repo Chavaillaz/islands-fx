@@ -94,6 +94,11 @@ class ToolWindowTest {
         assertThat(toolWindow.titleProperty().get()).isEqualTo("Problems (3)");
         assertThat(toolWindow.getToggleAction().getText()).isEqualTo("Problems (3)");
         assertThat(toolWindow.getToggleAction().getDescription()).contains("Problems (3)");
+
+        // Such as when bound to a value missing
+        toolWindow.titleProperty().set(null);
+        assertThat(toolWindow.getTitle()).isEmpty();
+        assertThat(toolWindow.getToggleAction().getDescription()).doesNotContain("null");
     }
 
     @Test

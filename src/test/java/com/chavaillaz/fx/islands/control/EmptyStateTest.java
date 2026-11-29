@@ -48,6 +48,12 @@ class EmptyStateTest {
         assertThat(emptyState.getTitle()).isEqualTo("No record selected");
         assertThat(title.isManaged()).isTrue();
         assertThat(((Label) title).getText()).isEqualTo("No record selected");
+
+        emptyState.titleProperty().set(null);
+        emptyState.textProperty().set(null);
+        assertThat(emptyState.getTitle()).isEmpty();
+        assertThat(emptyState.getText()).isEmpty();
+        assertThat(title.isManaged()).isFalse();
     }
 
     @Test

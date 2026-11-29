@@ -58,6 +58,8 @@ class BannerTest {
         banner.setTone(null);
         assertThat(banner.getTone()).isEqualTo(Tone.INFO);
         assertThat(banner.getPseudoClassStates()).contains(PseudoClass.getPseudoClass("info"));
+        banner.textProperty().set(null);
+        assertThat(banner.getText()).isEmpty();
     }
 
     @Test

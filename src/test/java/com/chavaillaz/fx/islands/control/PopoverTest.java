@@ -63,6 +63,8 @@ class PopoverTest {
         assertThat(content.getParent()).isSameAs(root);
         assertThat(popover.getContent()).isSameAs(content);
         assertThat(popover.getTitle()).isEqualTo("Customer");
+        popover.titleProperty().set(null);
+        assertThat(popover.getTitle()).isEmpty();
     }
 
     @Test

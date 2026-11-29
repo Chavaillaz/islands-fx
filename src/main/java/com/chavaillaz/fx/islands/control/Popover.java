@@ -101,7 +101,7 @@ public final class Popover extends PopupControl {
      * @return the title, empty for none
      */
     public String getTitle() {
-        return title.get();
+        return requireNonNullElse(title.get(), "");
     }
 
     /**

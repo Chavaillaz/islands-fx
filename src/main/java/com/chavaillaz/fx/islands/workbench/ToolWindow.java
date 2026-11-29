@@ -166,7 +166,7 @@ public final class ToolWindow {
      * @return the title
      */
     public String getTitle() {
-        return title.get();
+        return requireNonNullElse(title.get(), "");
     }
 
     /**

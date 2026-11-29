@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static java.util.Objects.requireNonNullElse;
 import static java.util.stream.Collectors.joining;
 
 import java.util.Arrays;
@@ -61,7 +62,7 @@ public final class TitleWidget extends Control {
      * @return the title, empty for none
      */
     public String getTitle() {
-        return title.get();
+        return requireNonNullElse(title.get(), "");
     }
 
     /**

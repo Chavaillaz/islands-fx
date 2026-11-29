@@ -107,7 +107,7 @@ public final class Banner extends Control {
      * @return the text
      */
     public String getText() {
-        return text.get();
+        return requireNonNullElse(text.get(), "");
     }
 
     /**

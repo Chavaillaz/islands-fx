@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.control;
 
+import static java.util.Objects.requireNonNullElse;
 import static javafx.collections.FXCollections.observableArrayList;
 
 import javafx.beans.property.SimpleStringProperty;
@@ -51,7 +52,7 @@ public final class EmptyState extends Control {
      * @return the title, empty for none
      */
     public String getTitle() {
-        return title.get();
+        return requireNonNullElse(title.get(), "");
     }
 
     /**
@@ -78,7 +79,7 @@ public final class EmptyState extends Control {
      * @return the text, empty for none
      */
     public String getText() {
-        return text.get();
+        return requireNonNullElse(text.get(), "");
     }
 
     /**

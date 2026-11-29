@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static java.util.Objects.requireNonNullElse;
 import static javafx.collections.FXCollections.observableArrayList;
 
 import javafx.beans.NamedArg;
@@ -69,7 +70,7 @@ public final class ContentHeader extends Control {
      * @return the title, empty for none
      */
     public String getTitle() {
-        return title.get();
+        return requireNonNullElse(title.get(), "");
     }
 
     /**

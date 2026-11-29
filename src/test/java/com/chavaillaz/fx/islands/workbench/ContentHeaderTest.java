@@ -67,6 +67,9 @@ class ContentHeaderTest {
 
         header.setIcon(null);
         assertThat(tab.getGraphic()).isNull();
+        header.titleProperty().set(null);
+        assertThat(header.getTitle()).isEmpty();
+        assertThat(tab.isManaged()).isFalse();
     }
 
     @Test
