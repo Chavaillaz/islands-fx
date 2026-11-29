@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static java.util.Comparator.comparing;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.lang.ref.WeakReference;
@@ -291,6 +292,21 @@ class ContentTabsTest {
         runLater();
         assertThat(tabs.getTabs()).containsExactly(first, fourth, third, second);
         assertThat(tabs.getSelectionModel().getSelectedItem()).isSameAs(second);
+    }
+
+    @Test
+    @DisplayName("Moves the tabs back right after they were dragged out of place, the pinned tabs standing first")
+    void placesTabsDragged() {
+        EditorTab third = new EditorTab("SO-10044");
+        tabs.getTabs().add(third);
+        first.setPinned(true);
+        tabs.getSelectionModel().select(third);
+
+        // Sorted as a drag reorders them
+        tabs.getTabs().sort(comparing(Tab::getText).reversed());
+        runLater();
+        assertThat(tabs.getTabs()).containsExactly(first, third, second);
+        assertThat(tabs.getSelectionModel().getSelectedItem()).isSameAs(third);
     }
 
     /**

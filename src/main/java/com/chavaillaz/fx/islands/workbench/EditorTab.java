@@ -65,7 +65,7 @@ public final class EditorTab extends Tab {
 
     /**
      * Gives whether the tab is pinned, which moves it among the tabs of {@link ContentTabs} once changed, or once added
-     * out of place.
+     * or dragged out of place.
      *
      * @return the property, {@code false} unless told otherwise
      */

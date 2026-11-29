@@ -34,8 +34,8 @@ import com.chavaillaz.fx.islands.internal.Texts;
  * tabs, which stands as high as the header of a tool window.
  * <p>
  * The menu of a tab closes it, the others, those on its right or all of them, and pins an {@link EditorTab}, which
- * moves among the tabs as it is pinned or unpinned. The pinned tabs stand before the others: a tab added out of place
- * moves there right after its addition. An editor tab holding changes not saved asks whether to save them before it
+ * moves among the tabs as it is pinned or unpinned. The pinned tabs stand before the others: a tab added or dragged
+ * out of place moves back right after. An editor tab holding changes not saved asks whether to save them before it
  * closes. A long title ends with an ellipsis, the tooltip of the tab giving it whole unless the tab has a tooltip of
  * its own.
  * <p>
@@ -60,14 +60,12 @@ public final class ContentTabs extends TabPane {
         setTabClosingPolicy(TabClosingPolicy.ALL_TABS);
         setTabDragPolicy(TabDragPolicy.REORDER);
         getTabs().addListener((ListChangeListener<Tab>) change -> {
-            boolean added = false;
             while (change.next()) {
                 change.getRemoved().stream().filter(tab -> !getTabs().contains(tab)).forEach(this::forget);
                 change.getAddedSubList().forEach(this::follow);
-                added |= change.wasAdded();
             }
-            if (added && !pinnedFirst().equals(getTabs())) {
-                // The tabs cannot move while the list tells of their addition
+            if (!pinnedFirst().equals(getTabs())) {
+                // The tabs cannot move while the list tells of a change
                 Platform.runLater(() -> reorder(pinnedFirst()));
             }
         });
