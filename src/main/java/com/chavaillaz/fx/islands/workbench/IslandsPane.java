@@ -90,6 +90,7 @@ final class IslandsPane extends Region {
             each.island().visibleProperty().unbind();
             each.island().managedProperty().unbind();
             getChildren().removeAll(each.island(), each.split());
+            docked.values().forEach(other -> other.split().forget(toolWindow));
         }
     }
 
@@ -328,6 +329,15 @@ final class IslandsPane extends Region {
                 pressedNext = next == null ? 0 : stackLength(docked.get(next).island(), vertical);
             }
             event.consume();
+        }
+
+        /**
+         * Forgets a tool window undocked, which a gap dragged last holds as the one after it.
+         */
+        private void forget(ToolWindow toolWindow) {
+            if (next == toolWindow) {
+                next = null;
+            }
         }
 
         private void drag(MouseEvent event) {

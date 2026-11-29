@@ -2,6 +2,7 @@ package com.chavaillaz.fx.islands.workbench;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.event.EventType;
@@ -228,6 +229,30 @@ class IslandsPaneTest {
         assertThat(pane.getChildrenUnmodifiable()).doesNotContain(leftIsland, split);
         assertThat(pane.getSplit(left)).isNull();
         assertThat(leftIsland.visibleProperty().isBound()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Lets a tool window undocked go, though the gap before it was dragged last")
+    void letsToolWindowsUndockedGo() {
+        ToolWindow structure = toolWindow("structure", ToolWindowAnchor.LEFT, 300);
+        dock(left, leftIsland);
+        dock(structure, new StackPane());
+        layout(1000);
+        Node split = pane.getSplit(left);
+        double top = leftIsland.getBoundsInParent().getHeight();
+        dragVertically(split, top, top + 50);
+
+        WeakReference<ToolWindow> undocked = new WeakReference<>(structure);
+        order.remove(structure);
+        pane.undock(structure);
+        structure = null;
+        for (int attempt = 0; attempt < 10 && undocked.get() != null; attempt++) {
+            System.gc();
+        }
+        assertThat(undocked.get()).isNull();
+        double weight = left.getWeight();
+        split.fireEvent(mouseEvent(MouseEvent.MOUSE_DRAGGED, 0, top));
+        assertThat(left.getWeight()).isEqualTo(weight);
     }
 
     private static ToolWindow toolWindow(String id, ToolWindowAnchor anchor, double width) {
