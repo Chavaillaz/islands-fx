@@ -13,6 +13,7 @@ import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
@@ -168,6 +169,7 @@ public final class Showcase {
         orderTabs.getTabs().sort((first, second) -> first.getText().compareTo(second.getText()));
 
         orderTabs.setPinned(orderTabs.getTabs().getFirst(), true);
+        ContentTabs.trackChanges(orderTabs.getTabs().getLast(), new SimpleBooleanProperty(true), () -> true);
 
         workbench.getMainToolbar().getLeftItems().addAll(List.of(new TitleWidget("Order Desk"),
                 ActionButtons.createDropdown(shown), ActionButtons.create(newOrder), ActionButtons.create(refresh),

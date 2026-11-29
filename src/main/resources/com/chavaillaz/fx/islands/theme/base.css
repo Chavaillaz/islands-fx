@@ -1114,7 +1114,17 @@
     -fx-opacity: 1;
 }
 
-/* A pinned tab: a pin stands for its close button, which unpins it */
+/* A tab holding changes not saved: a dot stands for its close button until the mouse rests on the tab */
+.content-tabs > .tab-header-area > .headers-region > .tab.modified > .tab-container > .tab-close-button {
+    -fx-shape: "M 1,4 A 3,3 0 1 1 7,4 A 3,3 0 1 1 1,4 Z";
+    -fx-opacity: 1;
+}
+
+.content-tabs > .tab-header-area > .headers-region > .tab.modified:hover > .tab-container > .tab-close-button {
+    -fx-shape: "M 0,0 H1 L 4,3 7,0 H8 V1 L 5,4 8,7 V8 H7 L 4,5 1,8 H0 V7 L 3,4 0,1 Z";
+}
+
+/* A pinned tab: a pin stands for its close button, which unpins it, whether its changes are saved or not */
 .content-tabs > .tab-header-area > .headers-region > .tab.pinned > .tab-container > .tab-close-button,
 .content-tabs > .tab-header-area > .headers-region > .tab.pinned:hover > .tab-container > .tab-close-button {
     -fx-shape: "M 2,0 H 6 V 1 H 5.5 V 3.5 L 7,5 V 6 H 4.5 V 8.5 H 3.5 V 6 H 1 V 5 L 2.5,3.5 V 1 H 2 Z";

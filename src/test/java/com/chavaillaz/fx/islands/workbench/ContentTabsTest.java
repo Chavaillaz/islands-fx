@@ -2,6 +2,8 @@ package com.chavaillaz.fx.islands.workbench;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.List;
 
 import javafx.beans.property.IntegerProperty;
@@ -269,6 +271,71 @@ class ContentTabsTest {
         } finally {
             stage.hide();
         }
+    }
+
+    @Test
+    @DisplayName("Marks a tab holding changes not saved, asking before it closes whether to save them")
+    void asksToSaveChanges() {
+        SimpleBooleanProperty modified = new SimpleBooleanProperty(true);
+        IntegerProperty saved = new SimpleIntegerProperty();
+        SimpleBooleanProperty saving = new SimpleBooleanProperty(true);
+        ContentTabs.trackChanges(first, modified, () -> {
+            saved.set(saved.get() + 1);
+            return saving.get();
+        });
+        assertThat(first.getStyleClass()).contains("modified");
+        List<ContentTabs.SaveChoice> answers = new ArrayList<>(List.of(ContentTabs.SaveChoice.CANCEL,
+                ContentTabs.SaveChoice.SAVE, ContentTabs.SaveChoice.DISCARD, ContentTabs.SaveChoice.SAVE));
+        List<Tab> asked = new ArrayList<>();
+        tabs.setSavePrompt(tab -> {
+            asked.add(tab);
+            return answers.removeFirst();
+        });
+
+        assertThat(tabs.close(first)).isFalse();
+        saving.set(false);
+        assertThat(tabs.close(first)).isFalse();
+        assertThat(saved.get()).isEqualTo(1);
+        assertThat(asked).containsExactly(first, first);
+
+        modified.set(false);
+        assertThat(first.getStyleClass()).doesNotContain("modified");
+        assertThat(tabs.close(first)).isTrue();
+        assertThat(asked).hasSize(2);
+
+        ContentTabs.trackChanges(second, modified, () -> true);
+        modified.set(true);
+        assertThat(tabs.close(second)).isTrue();
+        assertThat(asked).hasSize(3);
+    }
+
+    @Test
+    @DisplayName("Lets a tab closed go though the value of its changes outlives it")
+    void releasesTabsClosed() {
+        SimpleBooleanProperty modified = new SimpleBooleanProperty();
+        Tab tab = new Tab("SO-10044");
+        tabs.getTabs().add(tab);
+        ContentTabs.trackChanges(tab, modified, () -> true);
+        WeakReference<Tab> closed = new WeakReference<>(tab);
+        tabs.close(tab);
+        tab = null;
+
+        for (int attempt = 0; attempt < 10 && closed.get() != null; attempt++) {
+            System.gc();
+        }
+        assertThat(closed.get()).isNull();
+        modified.set(true);
+    }
+
+    @Test
+    @DisplayName("Closes a tab without asking once its changes are no longer tracked")
+    void closesUntracked() {
+        ContentTabs.trackChanges(first, new SimpleBooleanProperty(true), () -> true);
+        tabs.setSavePrompt(tab -> ContentTabs.SaveChoice.CANCEL);
+        ContentTabs.untrackChanges(first);
+
+        assertThat(first.getStyleClass()).doesNotContain("modified");
+        assertThat(tabs.close(first)).isTrue();
     }
 
     @Test
