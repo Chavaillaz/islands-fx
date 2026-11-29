@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import javafx.beans.property.SimpleStringProperty;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
@@ -161,6 +162,27 @@ class ActionRegistryTest {
         pressControl(scene, KeyCode.U);
         assertThat(performed.get()).isEqualTo("records.refresh");
         assertThat(refresh.getDefaultAccelerator()).isEqualTo(KeyCombination.keyCombination("Ctrl+R"));
+    }
+
+    @Test
+    @DisplayName("Changes the shortcut of an item of the main menu the application made through the action of the item")
+    void changesShortcutsOfMenuItems() {
+        CheckMenuItem wrap = new CheckMenuItem("Word Wrap");
+        wrap.setAccelerator(KeyCombination.keyCombination("Ctrl+W"));
+        workbench.getMainMenu().add(new Menu("View", null, wrap));
+        Scene scene = shown();
+        Action action = registry.getAction("menu.View.Word Wrap");
+
+        action.setAccelerator(KeyCombination.keyCombination("Ctrl+J"));
+        assertThat(wrap.getAccelerator()).isEqualTo(KeyCombination.keyCombination("Ctrl+J"));
+        assertThat(action.getDefaultAccelerator()).isEqualTo(KeyCombination.keyCombination("Ctrl+W"));
+        pressControl(scene, KeyCode.W);
+        assertThat(wrap.isSelected()).isFalse();
+        pressControl(scene, KeyCode.J);
+        assertThat(wrap.isSelected()).isTrue();
+
+        wrap.setAccelerator(KeyCombination.keyCombination("Ctrl+K"));
+        assertThat(action.getAccelerator()).isEqualTo(KeyCombination.keyCombination("Ctrl+K"));
     }
 
     @Test

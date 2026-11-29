@@ -209,7 +209,7 @@ public final class ActionRegistry {
 
     /**
      * Gives the action an item of a menu shows, or the one standing for an item the application made itself, which
-     * chooses it as a click does.
+     * chooses it as a click does and shares its shortcut.
      */
     private static Action action(MenuItem item, String path) {
         Action shown = ActionMenus.getAction(item);
@@ -232,7 +232,10 @@ public final class ActionRegistry {
         } else if (item instanceof RadioMenuItem radio) {
             builder.selected(radio.selectedProperty());
         }
-        return builder.build();
+        Action action = builder.build();
+        // The item and the action keep the same shortcut, whichever of them is given another one
+        action.acceleratorProperty().bindBidirectional(item.acceleratorProperty());
+        return action;
     }
 
     /**
