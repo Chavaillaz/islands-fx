@@ -188,7 +188,8 @@ class ContentTabsTest {
             requestMenu(header(second));
             assertThat(skin.getMenu().isShowing()).isTrue();
             assertThat(skin.getMenu().getItems()).extracting(MenuItem::getText)
-                    .containsExactly("Close", "Close Other Tabs", "Close Tabs to the Right", "Close All Tabs");
+                    .containsExactly("Close", "Close Other Tabs", "Close Tabs to the Right", "Close All Tabs", null,
+                            "Pin Tab");
 
             skin.getMenu().getItems().get(2).fire();
             assertThat(tabs.getTabs()).containsExactly(first, second);
@@ -203,6 +204,68 @@ class ContentTabsTest {
             requestMenu(header(second));
             assertThat(skin.getMenu().isShowing()).isFalse();
             own.hide();
+        } finally {
+            stage.hide();
+        }
+    }
+
+    @Test
+    @DisplayName("Pins a tab after those pinned, keeping it open when the others close and its selection as it was")
+    void pinsTab() {
+        Tab third = new Tab("SO-10044", new Label("Grace Hopper"));
+        tabs.getTabs().add(third);
+        tabs.getSelectionModel().select(third);
+
+        tabs.setPinned(third, true);
+        assertThat(tabs.getTabs()).containsExactly(third, first, second);
+        assertThat(tabs.isPinned(third)).isTrue();
+        assertThat(third.getStyleClass()).contains("pinned");
+        assertThat(tabs.getSelectionModel().getSelectedItem()).isSameAs(third);
+        tabs.setPinned(second, true);
+        assertThat(tabs.getTabs()).containsExactly(third, second, first);
+
+        tabs.closeAll();
+        assertThat(tabs.getTabs()).containsExactly(third, second);
+        tabs.setPinned(third, false);
+        assertThat(tabs.getTabs()).containsExactly(second, third);
+        assertThat(third.getStyleClass()).doesNotContain("pinned");
+        tabs.closeOthers(second);
+        assertThat(tabs.getTabs()).containsExactly(second);
+    }
+
+    @Test
+    @DisplayName("Unpins a pinned tab from the pin standing for its close button, leaving it open")
+    void unpinsFromPin() {
+        shown(600);
+        tabs.setPinned(second, true);
+        tabs.layout();
+        Node closeButton = header(second).lookup(".tab-close-button");
+
+        closeButton.fireEvent(new MouseEvent(MouseEvent.MOUSE_PRESSED, 0, 0, 0, 0, MouseButton.PRIMARY, 1, false,
+                false, false, false, true, false, false, false, false, true, null));
+        assertThat(tabs.getTabs()).containsExactly(second, first);
+        assertThat(tabs.isPinned(second)).isFalse();
+    }
+
+    @Test
+    @DisplayName("Leaves the close button of a tab not pinned closing it, and shows no menu out of the tabs")
+    void leavesCloseButtonOfUnpinnedTabs() {
+        Scene scene = shown(600);
+        Stage stage = new Stage();
+        stage.setScene(scene);
+        stage.show();
+        try {
+            ContentTabsSkin skin = (ContentTabsSkin) tabs.getSkin();
+            requestMenu(first.getContent());
+            assertThat(skin.getMenu().isShowing()).isFalse();
+
+            Node closeButton = header(first).lookup(".tab-close-button");
+            closeButton.fireEvent(new MouseEvent(MouseEvent.MOUSE_PRESSED, 0, 0, 0, 0, MouseButton.SECONDARY, 1,
+                    false, false, false, false, false, false, true, false, false, true, null));
+            assertThat(tabs.getTabs()).contains(first);
+            closeButton.fireEvent(new MouseEvent(MouseEvent.MOUSE_PRESSED, 0, 0, 0, 0, MouseButton.PRIMARY, 1,
+                    false, false, false, false, true, false, false, false, false, true, null));
+            assertThat(tabs.getTabs()).containsExactly(second);
         } finally {
             stage.hide();
         }

@@ -167,6 +167,8 @@ public final class Showcase {
         }
         orderTabs.getTabs().sort((first, second) -> first.getText().compareTo(second.getText()));
 
+        orderTabs.setPinned(orderTabs.getTabs().getFirst(), true);
+
         workbench.getMainToolbar().getLeftItems().addAll(List.of(new TitleWidget("Order Desk"),
                 ActionButtons.createDropdown(shown), ActionButtons.create(newOrder), ActionButtons.create(refresh),
                 ActionButtons.create(export)));

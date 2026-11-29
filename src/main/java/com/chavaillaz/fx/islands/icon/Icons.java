@@ -83,6 +83,9 @@ public enum Icons implements Icon {
     /** An open folder, opening a file. */
     OPEN("M1.5 12.5v-8A1.5 1.5 0 0 1 3 3h3l1.5 1.5h5A1.5 1.5 0 0 1 14 6v1M1.5 12.5l2-5.5h11l-2 5.5z"),
 
+    /** A pin, keeping a tab open and first. */
+    PIN("M5.5 2.5h5M6.5 2.5v4l-2 3h7l-2-3v-4M8 9.5v4"),
+
     /** A dot, standing for a single value. */
     PROPERTY("M10.5 8a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0z"),
 

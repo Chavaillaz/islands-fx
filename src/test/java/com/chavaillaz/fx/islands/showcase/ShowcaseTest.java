@@ -126,6 +126,7 @@ class ShowcaseTest {
             assertThat(scene.getRoot().lookupAll(".stripe-button")).hasSize(5);
             assertThat(scene.getRoot().lookupAll(".tool-window").stream().filter(Node::isVisible)).hasSize(3);
             assertThat(texts(scene, ".content-tabs > .tab-header-area")).contains("SO-10040", "SO-10042", "SO-10043");
+            assertThat(scene.getRoot().lookupAll(".content-tabs .tab.pinned")).hasSize(1);
             assertThat(texts(scene, ".banner")).contains("The payment of this order is overdue");
             assertThat(showcase.getOrderTabs().getSelectionModel().getSelectedItem().getText()).isEqualTo("SO-10042");
             assertThat(showcase.getWorkbench().getStatusBar().getPath()).containsExactly("Orders", "SO-10042");

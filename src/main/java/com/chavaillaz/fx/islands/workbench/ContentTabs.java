@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javafx.collections.FXCollections;
@@ -17,13 +18,18 @@ import com.chavaillaz.fx.islands.action.Action;
  * mouse and on the selected one. The buttons of the actions applying to the content stand at the end of the row of
  * tabs, which stands as high as the header of a tool window.
  * <p>
- * The menu of a tab closes it, the others, those on its right or all of them.
+ * The menu of a tab closes it, the others, those on its right or all of them, and {@link #setPinned(Tab, boolean)
+ * pins} it.
  * <p>
  * It is a {@link TabPane}, closing every tab and reordering them unless told otherwise, whose tabs are those of
- * JavaFX. It carries the style classes {@code tab-pane} and {@code content-tabs}, and the bar of its actions
- * {@code content-tabs-actions}. Lists, tables and trees filling a tab are left without a frame, as in an island.
+ * JavaFX. It carries the style classes {@code tab-pane} and {@code content-tabs}, the bar of its actions
+ * {@code content-tabs-actions}, and its tabs {@code pinned}. Lists, tables and trees filling a tab are left without
+ * a frame, as in an island.
  */
 public final class ContentTabs extends TabPane {
+
+    /** The style class of a pinned tab. */
+    static final String PINNED = "pinned";
 
     private final ObservableList<Action> actions = FXCollections.observableArrayList();
 
@@ -80,7 +86,7 @@ public final class ContentTabs extends TabPane {
     }
 
     /**
-     * Closes the tabs but one, each as {@link #close(Tab)} does.
+     * Closes the tabs but one and those pinned, each as {@link #close(Tab)} does.
      *
      * @param kept the tab staying open
      */
@@ -89,7 +95,7 @@ public final class ContentTabs extends TabPane {
     }
 
     /**
-     * Closes the tabs on the right of one, each as {@link #close(Tab)} does.
+     * Closes the tabs on the right of one, but those pinned, each as {@link #close(Tab)} does.
      *
      * @param tab the tab staying open, with those on its left
      */
@@ -101,10 +107,47 @@ public final class ContentTabs extends TabPane {
     }
 
     /**
-     * Closes every tab, each as {@link #close(Tab)} does.
+     * Closes every tab but those pinned, each as {@link #close(Tab)} does.
      */
     public void closeAll() {
         closeEach(List.copyOf(getTabs()));
+    }
+
+    /**
+     * Pins or unpins a tab: pinned, it stands after the tabs pinned before it, a pin standing for its close button,
+     * and stays open when the others close; unpinned, it stands first among the tabs not pinned.
+     *
+     * @param tab    one of these tabs
+     * @param pinned {@code true} to pin it
+     */
+    public void setPinned(Tab tab, boolean pinned) {
+        if (!getTabs().contains(tab) || pinned(tab) == pinned) {
+            return;
+        }
+        if (pinned) {
+            tab.getStyleClass().add(PINNED);
+        } else {
+            tab.getStyleClass().remove(PINNED);
+        }
+        List<Tab> order = new ArrayList<>(getTabs());
+        order.remove(tab);
+        order.add((int) order.stream().filter(ContentTabs::pinned).count(), tab);
+        if (!order.equals(getTabs())) {
+            Tab selected = getSelectionModel().getSelectedItem();
+            // Set all at once, so that the tab moves rather than closing and opening again
+            getTabs().setAll(order);
+            getSelectionModel().select(selected);
+        }
+    }
+
+    /**
+     * Tells whether a tab is pinned.
+     *
+     * @param tab the tab
+     * @return {@code true} when pinned
+     */
+    public boolean isPinned(Tab tab) {
+        return pinned(tab);
     }
 
     @Override
@@ -126,9 +169,13 @@ public final class ContentTabs extends TabPane {
     }
 
     /**
-     * Closes some tabs, each asked first, a tab kept open leaving the others to close.
+     * Closes some tabs, but those pinned, each asked first, a tab kept open leaving the others to close.
      */
     private void closeEach(List<Tab> tabs) {
-        tabs.forEach(this::close);
+        tabs.stream().filter(tab -> !pinned(tab)).forEach(this::close);
+    }
+
+    private static boolean pinned(Tab tab) {
+        return tab.getStyleClass().contains(PINNED);
     }
 }

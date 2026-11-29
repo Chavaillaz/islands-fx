@@ -1114,6 +1114,13 @@
     -fx-opacity: 1;
 }
 
+/* A pinned tab: a pin stands for its close button, which unpins it */
+.content-tabs > .tab-header-area > .headers-region > .tab.pinned > .tab-container > .tab-close-button,
+.content-tabs > .tab-header-area > .headers-region > .tab.pinned:hover > .tab-container > .tab-close-button {
+    -fx-shape: "M 2,0 H 6 V 1 H 5.5 V 3.5 L 7,5 V 6 H 4.5 V 8.5 H 3.5 V 6 H 1 V 5 L 2.5,3.5 V 1 H 2 Z";
+    -fx-opacity: 1;
+}
+
 .content-tabs > .tab-content-area {
     -fx-background-color: transparent;
     -fx-padding: 0;

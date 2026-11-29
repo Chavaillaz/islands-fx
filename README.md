@@ -15,8 +15,8 @@ right corner](docs/screenshots/workbench-dark.png)
 - **Workbench**: the main toolbar standing in the title bar of the window, beside the buttons of the operating system,
   the tool windows docked in rounded islands beside the content or under it, their buttons on stripes along the sides,
   and the status bar with its breadcrumbs. The main menu stands in the menu bar of macOS, and elsewhere in a menu
-  opened by the first button of the main toolbar. Notifications show over the window, a search finds any action, and
-  the window opens as the user left it.
+  opened by the first button of the main toolbar. The tabs of the content pin. Notifications show over the window, a
+  search finds any action, and the window opens as the user left it.
 - **Themes**: a light and a dark one, or the one following the appearance of the operating system, applied to every
   window of the application, its dialogs included, with the standard controls of JavaFX styled flat to match. An
   application derives its own from them, and chooses their accent color.
@@ -166,7 +166,8 @@ loading.follow(loadTask);
 The items an application opens side by side show in `ContentTabs`, a tab pane whose tabs look as those of an editor:
 a tab closes by its button, showing on the tab under the mouse and the one selected, or by the middle button, and
 moves by dragging, the buttons of the actions applying to the content standing at the end of the row. The menu of a
-tab closes it, the others, those on its right or all of them:
+tab closes it, the others, those on its right or all of them, and pins it: a pinned tab stands first, a pin standing
+for its close button, and stays open when the others close:
 
 ```java
 ContentTabs tabs = new ContentTabs(new Tab("SO-10042", detailsOf(order)));
@@ -176,7 +177,7 @@ workbench.setContent(tabs);
 
 `tabs.close(tab)` closes a tab as its button does, such as from an action closing the item selected: a tab showing no
 close button stays open, and the close request handler of another one can keep it open. `closeOthers`,
-`closeToTheRight` and `closeAll` close several.
+`closeToTheRight` and `closeAll` close several, those pinned left open.
 
 The workbench shows notifications in balloons over the bottom right corner of the window: they go away by
 themselves, or stay until closed for a warning or a danger, and offer links to their actions. Five show at most, the

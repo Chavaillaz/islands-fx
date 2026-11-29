@@ -7,9 +7,12 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.Tab;
 import javafx.scene.control.skin.TabPaneSkin;
 import javafx.scene.input.ContextMenuEvent;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import org.jspecify.annotations.Nullable;
@@ -19,7 +22,8 @@ import com.chavaillaz.fx.islands.internal.Texts;
 
 /**
  * The skin of {@link ContentTabs}: the one of a tab pane, the area of its tab headers narrowed to leave the room of the
- * bar of its actions at its end. A tab without a menu of its own gets the one closing tabs.
+ * bar of its actions at its end. A tab without a menu of its own gets the one closing and pinning tabs, and the pin
+ * standing for the close button of a pinned tab unpins it.
  */
 final class ContentTabsSkin extends TabPaneSkin {
 
@@ -29,6 +33,7 @@ final class ContentTabsSkin extends TabPaneSkin {
     private final HBox actionBar = new HBox(SPACING);
     private final ContextMenu menu = new ContextMenu();
     private final EventHandler<ContextMenuEvent> onMenuRequested = this::showMenu;
+    private final EventHandler<MouseEvent> onPinPressed = this::unpinOnPress;
 
     ContentTabsSkin(ContentTabs tabs) {
         super(tabs);
@@ -43,6 +48,7 @@ final class ContentTabsSkin extends TabPaneSkin {
         super.install();
         getChildren().add(actionBar);
         getSkinnable().addEventHandler(ContextMenuEvent.CONTEXT_MENU_REQUESTED, onMenuRequested);
+        getSkinnable().addEventFilter(MouseEvent.MOUSE_PRESSED, onPinPressed);
     }
 
     @Override
@@ -52,6 +58,7 @@ final class ContentTabsSkin extends TabPaneSkin {
         }
         menu.hide();
         getSkinnable().removeEventHandler(ContextMenuEvent.CONTEXT_MENU_REQUESTED, onMenuRequested);
+        getSkinnable().removeEventFilter(MouseEvent.MOUSE_PRESSED, onPinPressed);
         getChildren().remove(actionBar);
         super.dispose();
     }
@@ -80,7 +87,7 @@ final class ContentTabsSkin extends TabPaneSkin {
     }
 
     /**
-     * Fills the menu for a tab: closing it, the others, those on its right or all of them.
+     * Fills the menu for a tab: closing it, the others, those on its right or all of them, then pinning it.
      */
     void fillMenu(Tab tab) {
         ContentTabs tabs = (ContentTabs) getSkinnable();
@@ -88,11 +95,18 @@ final class ContentTabsSkin extends TabPaneSkin {
         List<Tab> right = all.subList(all.indexOf(tab) + 1, all.size());
         MenuItem close = item("close", () -> tabs.close(tab), !tabs.canClose(tab));
         MenuItem closeOthers = item("tabs.closeOthers", () -> tabs.closeOthers(tab),
-                all.stream().noneMatch(other -> other != tab && tabs.canClose(other)));
+                all.stream().noneMatch(other -> other != tab && closableUnpinned(tabs, other)));
         MenuItem closeRight = item("tabs.closeRight", () -> tabs.closeToTheRight(tab),
-                right.stream().noneMatch(tabs::canClose));
-        MenuItem closeAll = item("tabs.closeAll", tabs::closeAll, all.stream().noneMatch(tabs::canClose));
-        menu.getItems().setAll(close, closeOthers, closeRight, closeAll);
+                right.stream().noneMatch(other -> closableUnpinned(tabs, other)));
+        MenuItem closeAll = item("tabs.closeAll", tabs::closeAll,
+                all.stream().noneMatch(other -> closableUnpinned(tabs, other)));
+        boolean pinned = tabs.isPinned(tab);
+        MenuItem pin = item(pinned ? "tabs.unpin" : "tabs.pin", () -> tabs.setPinned(tab, !pinned), false);
+        menu.getItems().setAll(close, closeOthers, closeRight, closeAll, new SeparatorMenuItem(), pin);
+    }
+
+    private static boolean closableUnpinned(ContentTabs tabs, Tab tab) {
+        return tabs.canClose(tab) && !tabs.isPinned(tab);
     }
 
     private static MenuItem item(String key, Runnable action, boolean disabled) {
@@ -112,6 +126,27 @@ final class ContentTabsSkin extends TabPaneSkin {
             fillMenu(tab);
             menu.show(getSkinnable(), event.getScreenX(), event.getScreenY());
             event.consume();
+        }
+    }
+
+    /**
+     * Unpins a pinned tab when its pin is pressed, rather than letting the button under the pin close it.
+     */
+    private void unpinOnPress(MouseEvent event) {
+        if (event.getButton() != MouseButton.PRIMARY) {
+            return;
+        }
+        for (Node node = event.getTarget() instanceof Node target ? target : null; node != null;
+             node = node.getParent()) {
+            if (node.getStyleClass().contains("tab-close-button")) {
+                Tab tab = tabAt(node);
+                ContentTabs tabs = (ContentTabs) getSkinnable();
+                if (tab != null && tabs.isPinned(tab)) {
+                    tabs.setPinned(tab, false);
+                    event.consume();
+                }
+                return;
+            }
         }
     }
 
