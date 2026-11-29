@@ -491,7 +491,7 @@ class WorkbenchTest {
     }
 
     @Test
-    @DisplayName("Moves a tool window dropped on another stripe, its button left unfired, both stripes showing meanwhile")
+    @DisplayName("Moves a tool window dropped on another stripe, its button unfired, both stripes showing meanwhile")
     void movesToolWindowDropped() {
         ToolWindow orders = toolWindow("orders", ToolWindowAnchor.LEFT);
         workbench.getToolWindows().add(orders);

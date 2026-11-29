@@ -302,7 +302,8 @@ class BaseStylesheetTest {
 
         assertThat(fills((Region) off.lookup(".toggle-switch-track"))).containsExactly(color(scene, "-control-border"));
         assertThat(fills((Region) on.lookup(".toggle-switch-track"))).containsExactly(color(scene, "-accent"));
-        assertThat(fills((Region) on.lookup(".toggle-switch-thumb"))).containsExactly(color(scene, "-text-over-accent"));
+        assertThat(fills((Region) on.lookup(".toggle-switch-thumb")))
+                .containsExactly(color(scene, "-text-over-accent"));
     }
 
     @Test

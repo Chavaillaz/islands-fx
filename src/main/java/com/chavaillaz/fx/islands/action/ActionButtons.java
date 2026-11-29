@@ -213,7 +213,8 @@ public final class ActionButtons {
     }
 
     /**
-     * Gives what the text of a dropdown depends on: the text of its group, and the state and text of its toggle actions.
+     * Gives what the text of a dropdown depends on: the text of its group, and the state and text of its toggle
+     * actions.
      */
     private static Observable[] dependencies(ActionGroup group, List<Action> toggles) {
         return Stream.concat(Stream.of(group.textProperty()), toggles.stream()

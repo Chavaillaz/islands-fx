@@ -29,8 +29,8 @@ public enum ThemeMode {
     }
 
     /**
-     * Gives the color scheme this choice stands for, whose theme the {@link ThemeManager} applies: the light or the dark
-     * one.
+     * Gives the color scheme this choice stands for, whose theme the {@link ThemeManager} applies: the light or the
+     * dark one.
      *
      * @param systemColorScheme the color scheme of the operating system, which {@link #SYSTEM} follows
      * @return the color scheme of the theme to apply
