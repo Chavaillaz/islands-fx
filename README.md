@@ -407,18 +407,10 @@ an application take, change how the themes style them:
 
 ### Colors
 
-The stylesheets of an application can use the colors of the themes, which every theme defines under the same names:
-
-| Color                                                           | Stands for                                           |
-|-----------------------------------------------------------------|------------------------------------------------------|
-| `-main-window-bg`, `-island-bg`, `-island-border`               | the window behind the islands, an island, its lines  |
-| `-text-default`, `-text-muted`, `-text-secondary`, `-text-link` | text, from the most to the least prominent           |
-| `-text-error`, `-text-warning`, `-text-success`                 | text telling an error, a warning, or a success       |
-| `-text-disabled`, `-text-over-accent`                           | text disabled, or over the accent                    |
-| `-accent`, `-selection-active`, `-selection-inactive`           | the accent, the selection of a focused list or not   |
-| `-icon-default`, `-icon-muted`, `-icon-blue`, `-icon-orange`    | the strokes of icons                                 |
-| `-tone-success-bg`, `-tone-danger-bg`, and their `-text`        | the tints of the tones, such as the rows of a status |
-| `-control-error-border`, `-control-warning-border`              | the outline of an input failing validation           |
+The stylesheets of an application can use the colors of the themes, which every theme defines under the same names,
+such as `-accent`, `-island-bg`, `-text-secondary` or `-tone-danger-bg`. A row of a table is painted with `-row-tint`,
+which a stylesheet changes rather than its background, so that the row under the mouse and the selection still show
+over it:
 
 ```css
 .table-row-cell:invalid {
@@ -426,8 +418,8 @@ The stylesheets of an application can use the colors of the themes, which every 
 }
 ```
 
-A row is painted with `-row-tint`, which a stylesheet changes rather than its background, so that the row under the
-mouse and the selection still show over it.
+The [styling reference](docs/css-reference.md) lists every color, style class and pseudo-class the stylesheets can
+rely on, which stay the same within a major version.
 
 ### Languages
 
