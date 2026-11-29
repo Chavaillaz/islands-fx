@@ -148,8 +148,7 @@ public final class ActionButtons {
         configure(button, icon, iconSize);
         button.setTooltip(new Tooltip(text));
         button.setAccessibleText(text);
-        // A click on the button while the menu shows only hides it, the menu consuming the clicks hiding it
-        button.setOnAction(event -> menu.show(button, Side.BOTTOM, 0, 4));
+        button.setOnAction(event -> toggle(menu, button));
         return button;
     }
 
@@ -184,7 +183,7 @@ public final class ActionButtons {
         button.accessibleTextProperty().bind(group.textProperty());
         button.setMnemonicParsing(false);
         button.setFocusTraversable(false);
-        button.setOnAction(event -> menu.show(button, Side.BOTTOM, 0, 4));
+        button.setOnAction(event -> toggle(menu, button));
         return button;
     }
 
@@ -220,6 +219,17 @@ public final class ActionButtons {
         return Stream.concat(Stream.of(group.textProperty()), toggles.stream()
                         .flatMap(toggle -> Stream.of(toggle.selectedProperty(), toggle.textProperty())))
                 .toArray(Observable[]::new);
+    }
+
+    /**
+     * Opens a menu below its button, or hides it when it shows: a click on the button owning a menu leaves it showing.
+     */
+    private static void toggle(ContextMenu menu, ButtonBase button) {
+        if (menu.isShowing()) {
+            menu.hide();
+        } else {
+            menu.show(button, Side.BOTTOM, 0, 4);
+        }
     }
 
     private static void configure(ButtonBase button, @Nullable Icon icon, double iconSize) {

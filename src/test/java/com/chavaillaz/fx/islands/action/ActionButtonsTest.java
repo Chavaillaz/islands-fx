@@ -110,6 +110,12 @@ class ActionButtonsTest {
             assertThat(Window.getWindows()).filteredOn(ContextMenu.class::isInstance)
                     .singleElement()
                     .satisfies(menu -> assertThat(((ContextMenu) menu).getItems()).hasSize(2));
+
+            // A click on the button, which owns the menu, does not hide the menu by itself
+            button.fire();
+            assertThat(Window.getWindows()).noneMatch(ContextMenu.class::isInstance);
+            button.fire();
+            assertThat(Window.getWindows()).filteredOn(ContextMenu.class::isInstance).hasSize(1);
         } finally {
             stage.hide();
         }
@@ -168,6 +174,8 @@ class ActionButtonsTest {
             assertThat(Window.getWindows()).filteredOn(ContextMenu.class::isInstance)
                     .singleElement()
                     .satisfies(menu -> assertThat(((ContextMenu) menu).getItems()).hasSize(3));
+            button.fire();
+            assertThat(Window.getWindows()).noneMatch(ContextMenu.class::isInstance);
         } finally {
             stage.hide();
         }
