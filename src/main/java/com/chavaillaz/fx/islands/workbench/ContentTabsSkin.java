@@ -109,11 +109,12 @@ final class ContentTabsSkin extends TabPaneSkin {
         List<MenuItem> items = new ArrayList<>(List.of(close, closeOthers, closeRight, closeAll));
         if (tab instanceof EditorTab editor) {
             items.add(new SeparatorMenuItem());
+            // A pin the application binds is left to its binding
             items.add(item(editor.isPinned() ? "tabs.unpin" : "tabs.pin", shown -> {
                 if (shown instanceof EditorTab pinnable) {
                     pinnable.setPinned(!pinnable.isPinned());
                 }
-            }, false));
+            }, editor.pinnedProperty().isBound()));
         }
         menu.getItems().setAll(items);
     }
@@ -157,7 +158,8 @@ final class ContentTabsSkin extends TabPaneSkin {
     }
 
     /**
-     * Unpins a pinned tab when its pin is pressed, rather than letting the button under the pin close it.
+     * Unpins a pinned tab when its pin is pressed, unless the application binds its pin, rather than letting the button
+     * under the pin close it.
      */
     private void unpinOnPress(MouseEvent event) {
         if (event.getButton() != MouseButton.PRIMARY) {
@@ -167,7 +169,9 @@ final class ContentTabsSkin extends TabPaneSkin {
              node != null && node != getSkinnable(); node = node.getParent()) {
             if (node.getStyleClass().contains("tab-close-button")) {
                 if (tabAt(node) instanceof EditorTab editor && editor.isPinned()) {
-                    editor.setPinned(false);
+                    if (!editor.pinnedProperty().isBound()) {
+                        editor.setPinned(false);
+                    }
                     event.consume();
                 }
                 return;

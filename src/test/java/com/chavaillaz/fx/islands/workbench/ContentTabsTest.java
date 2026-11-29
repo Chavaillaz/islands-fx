@@ -333,6 +333,25 @@ class ContentTabsTest {
     }
 
     @Test
+    @DisplayName("Leaves a pin the application binds to its binding, the tab staying open from its pin and its menu")
+    void leavesBoundPinToItsBinding() {
+        shown(600);
+        second.pinnedProperty().bind(new SimpleBooleanProperty(true));
+        tabs.layout();
+        Node closeButton = header(second).lookup(".tab-close-button");
+
+        closeButton.fireEvent(new MouseEvent(MouseEvent.MOUSE_PRESSED, 0, 0, 0, 0, MouseButton.PRIMARY, 1, false,
+                false, false, false, true, false, false, false, false, true, null));
+        assertThat(tabs.getTabs()).containsExactly(second, first);
+        assertThat(second.isPinned()).isTrue();
+        ContentTabsSkin skin = (ContentTabsSkin) tabs.getSkin();
+        skin.fillMenu(second);
+        assertThat(skin.getMenu().getItems().getLast().isDisable()).isTrue();
+        skin.fillMenu(first);
+        assertThat(skin.getMenu().getItems().getLast().isDisable()).isFalse();
+    }
+
+    @Test
     @DisplayName("Leaves the close button of a tab not pinned closing it, and shows no menu out of the tabs")
     void leavesCloseButtonOfUnpinnedTabs() {
         Scene scene = shown(600);
