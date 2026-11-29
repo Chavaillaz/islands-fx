@@ -54,10 +54,10 @@ public final class Badge extends Label {
     /**
      * Gives the tone of the badge.
      *
-     * @return the tone
+     * @return the tone, neutral while the property holds {@code null}
      */
     public Tone getTone() {
-        return tone.get();
+        return shown(tone.get());
     }
 
     /**

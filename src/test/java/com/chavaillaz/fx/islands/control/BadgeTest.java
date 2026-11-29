@@ -51,6 +51,7 @@ class BadgeTest {
 
         status.set(null);
         assertThat(badge.getPseudoClassStates()).containsExactly(Tone.NEUTRAL.pseudoClass());
+        assertThat(badge.getTone()).isEqualTo(Tone.NEUTRAL);
         status.set(Tone.DANGER);
         assertThat(badge.getPseudoClassStates()).containsExactly(Tone.DANGER.pseudoClass());
     }
