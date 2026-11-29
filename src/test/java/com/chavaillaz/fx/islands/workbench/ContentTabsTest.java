@@ -9,6 +9,7 @@ import java.util.List;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleIntegerProperty;
+import javafx.event.Event;
 import javafx.event.EventType;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
@@ -37,8 +38,8 @@ import com.chavaillaz.fx.islands.icon.Icons;
 @DisplayName("ContentTabs")
 class ContentTabsTest {
 
-    private final Tab first = new Tab("SO-10042", new Label("Ada Lovelace"));
-    private final Tab second = new Tab("SO-10043", new Label("Edsger Dijkstra"));
+    private final EditorTab first = new EditorTab("SO-10042", new Label("Ada Lovelace"));
+    private final EditorTab second = new EditorTab("SO-10043", new Label("Edsger Dijkstra"));
     private final ContentTabs tabs = new ContentTabs(first, second);
 
     /**
@@ -178,7 +179,7 @@ class ContentTabsTest {
     }
 
     @Test
-    @DisplayName("Opens the menu of a tab without one of its own, closing it, the others, those on its right or all")
+    @DisplayName("Opens the menu of a tab without one of its own, closing tabs, and pinning an editor tab")
     void opensMenuOfTab() {
         Tab third = new Tab("SO-10044", new Label("Grace Hopper"));
         tabs.getTabs().add(third);
@@ -201,6 +202,12 @@ class ContentTabsTest {
             skin.getMenu().getItems().get(1).fire();
             assertThat(tabs.getTabs()).containsExactly(second);
 
+            Tab plain = new Tab("Untitled");
+            tabs.getTabs().add(plain);
+            skin.fillMenu(plain);
+            assertThat(skin.getMenu().getItems()).extracting(MenuItem::getText)
+                    .containsExactly("Close", "Close Other Tabs", "Close Tabs to the Right", "Close All Tabs");
+
             ContextMenu own = new ContextMenu(new MenuItem("Rename"));
             second.setContextMenu(own);
             skin.getMenu().hide();
@@ -213,41 +220,45 @@ class ContentTabsTest {
     }
 
     @Test
-    @DisplayName("Pins a tab after those pinned, keeping it open when the others close and its selection as it was")
+    @DisplayName("Moves a tab pinned after those pinned, keeping it open when the others close and its selection")
     void pinsTab() {
-        Tab third = new Tab("SO-10044", new Label("Grace Hopper"));
+        EditorTab third = new EditorTab("SO-10044", new Label("Grace Hopper"));
         tabs.getTabs().add(third);
         tabs.getSelectionModel().select(third);
 
-        tabs.setPinned(third, true);
+        third.setPinned(true);
         assertThat(tabs.getTabs()).containsExactly(third, first, second);
-        assertThat(tabs.isPinned(third)).isTrue();
         assertThat(third.getStyleClass()).contains("pinned");
         assertThat(tabs.getSelectionModel().getSelectedItem()).isSameAs(third);
-        tabs.setPinned(second, true);
+        second.pinnedProperty().bind(new SimpleBooleanProperty(true));
         assertThat(tabs.getTabs()).containsExactly(third, second, first);
 
         tabs.closeAll();
         assertThat(tabs.getTabs()).containsExactly(third, second);
-        tabs.setPinned(third, false);
+        third.setPinned(false);
         assertThat(tabs.getTabs()).containsExactly(second, third);
         assertThat(third.getStyleClass()).doesNotContain("pinned");
         tabs.closeOthers(second);
         assertThat(tabs.getTabs()).containsExactly(second);
+
+        second.pinnedProperty().unbind();
+        tabs.getTabs().remove(second);
+        second.setPinned(false);
+        assertThat(tabs.getTabs()).isEmpty();
     }
 
     @Test
     @DisplayName("Unpins a pinned tab from the pin standing for its close button, leaving it open")
     void unpinsFromPin() {
         shown(600);
-        tabs.setPinned(second, true);
+        second.setPinned(true);
         tabs.layout();
         Node closeButton = header(second).lookup(".tab-close-button");
 
         closeButton.fireEvent(new MouseEvent(MouseEvent.MOUSE_PRESSED, 0, 0, 0, 0, MouseButton.PRIMARY, 1, false,
                 false, false, false, true, false, false, false, false, true, null));
         assertThat(tabs.getTabs()).containsExactly(second, first);
-        assertThat(tabs.isPinned(second)).isFalse();
+        assertThat(second.isPinned()).isFalse();
     }
 
     @Test
@@ -280,7 +291,8 @@ class ContentTabsTest {
         SimpleBooleanProperty modified = new SimpleBooleanProperty(true);
         IntegerProperty saved = new SimpleIntegerProperty();
         SimpleBooleanProperty saving = new SimpleBooleanProperty(true);
-        ContentTabs.trackChanges(first, modified, () -> {
+        first.modifiedProperty().bind(modified);
+        first.setSaver(() -> {
             saved.set(saved.get() + 1);
             return saving.get();
         });
@@ -304,19 +316,34 @@ class ContentTabsTest {
         assertThat(tabs.close(first)).isTrue();
         assertThat(asked).hasSize(2);
 
-        ContentTabs.trackChanges(second, modified, () -> true);
-        modified.set(true);
+        second.setModified(true);
         assertThat(tabs.close(second)).isTrue();
         assertThat(asked).hasSize(3);
+    }
+
+    @Test
+    @DisplayName("Keeps open a tab told to save its changes without a saver, and asks nothing out of content tabs")
+    void keepsTabWithoutSaverOpen() {
+        first.setModified(true);
+        tabs.setSavePrompt(tab -> ContentTabs.SaveChoice.SAVE);
+        assertThat(tabs.close(first)).isFalse();
+
+        EditorTab elsewhere = new EditorTab("SO-10044");
+        elsewhere.setModified(true);
+        new TabPane(elsewhere);
+        Event request = new Event(elsewhere, elsewhere, Tab.TAB_CLOSE_REQUEST_EVENT);
+        Event.fireEvent(elsewhere, request);
+        assertThat(request.isConsumed()).isFalse();
     }
 
     @Test
     @DisplayName("Lets a tab closed go though the value of its changes outlives it")
     void releasesTabsClosed() {
         SimpleBooleanProperty modified = new SimpleBooleanProperty();
-        Tab tab = new Tab("SO-10044");
+        EditorTab tab = new EditorTab("SO-10044");
+        tab.modifiedProperty().bind(modified);
+        tab.setPinned(true);
         tabs.getTabs().add(tab);
-        ContentTabs.trackChanges(tab, modified, () -> true);
         WeakReference<Tab> closed = new WeakReference<>(tab);
         tabs.close(tab);
         tab = null;
@@ -329,12 +356,13 @@ class ContentTabsTest {
     }
 
     @Test
-    @DisplayName("Closes a tab without asking once its changes are no longer tracked")
-    void closesUntracked() {
-        ContentTabs.trackChanges(first, new SimpleBooleanProperty(true), () -> true);
+    @DisplayName("Closes a tab without asking once its changes are saved")
+    void closesTabsSaved() {
+        first.setModified(true);
         tabs.setSavePrompt(tab -> ContentTabs.SaveChoice.CANCEL);
-        ContentTabs.untrackChanges(first);
+        assertThat(tabs.close(first)).isFalse();
 
+        first.setModified(false);
         assertThat(first.getStyleClass()).doesNotContain("modified");
         assertThat(tabs.close(first)).isTrue();
     }

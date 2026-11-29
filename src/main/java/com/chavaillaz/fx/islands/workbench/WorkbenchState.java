@@ -110,9 +110,10 @@ public final class WorkbenchState {
     }
 
     /**
-     * Opens again the tabs the user left open, in their order, pinned or selected as they were, then saves them along
-     * with the window. A tab is kept through its identifier ({@link Tab#getId()}), which the opener opens again: a tab
-     * without identifier is left out, and so is one the opener no longer opens.
+     * Opens again the tabs the user left open, in their order, selected as they were and pinned for an
+     * {@link EditorTab}, then saves them along with the window. A tab is kept through its identifier
+     * ({@link Tab#getId()}), which the opener opens again: a tab without identifier is left out, and so is one the
+     * opener no longer opens.
      *
      * @param contentTabs the tabs of the content, into which the tabs open again
      * @param opener      opens the tab of an identifier, added unless the opener added it already, or gives
@@ -135,7 +136,9 @@ public final class WorkbenchState {
             if (!contentTabs.getTabs().contains(tab)) {
                 contentTabs.getTabs().add(tab);
             }
-            contentTabs.setPinned(tab, saved.pinned());
+            if (tab instanceof EditorTab editor) {
+                editor.setPinned(saved.pinned());
+            }
             if (saved.selected()) {
                 selected = tab;
             }
@@ -211,7 +214,7 @@ public final class WorkbenchState {
         List<WindowState.TabState> captured = new ArrayList<>();
         for (Tab tab : tabs.getTabs()) {
             if (tab.getId() != null && !tab.getId().isEmpty()) {
-                captured.add(new WindowState.TabState(tab.getId(), tabs.isPinned(tab), tab.isSelected()));
+                captured.add(new WindowState.TabState(tab.getId(), ContentTabs.isPinned(tab), tab.isSelected()));
             }
         }
         return captured;

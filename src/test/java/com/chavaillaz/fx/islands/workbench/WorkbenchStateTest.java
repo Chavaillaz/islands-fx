@@ -188,10 +188,11 @@ class WorkbenchStateTest {
         ContentTabs tabs = new ContentTabs();
         WorkbenchState state = new WorkbenchState(store);
         state.restore(stage, workbench, themes);
-        state.restoreTabs(tabs, id -> id.equals("SO-10041") ? null : new Tab(id));
+        state.restoreTabs(tabs, id -> id.equals("SO-10041") ? null : new EditorTab(id));
 
         assertThat(tabs.getTabs()).extracting(Tab::getId).containsExactly("SO-10040", "SO-10042");
-        assertThat(tabs.isPinned(tabs.getTabs().getFirst())).isTrue();
+        assertThat(tabs.getTabs().getFirst()).isInstanceOfSatisfying(EditorTab.class,
+                tab -> assertThat(tab.isPinned()).isTrue());
         assertThat(tabs.getSelectionModel().getSelectedItem().getId()).isEqualTo("SO-10042");
 
         tabs.getTabs().add(new Tab("Untitled"));

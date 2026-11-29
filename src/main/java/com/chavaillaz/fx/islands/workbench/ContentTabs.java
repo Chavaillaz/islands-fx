@@ -1,21 +1,17 @@
 package com.chavaillaz.fx.islands.workbench;
 
-import static java.util.Objects.requireNonNull;
-
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableBooleanValue;
-import javafx.beans.value.WeakChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.Event;
-import javafx.event.EventHandler;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar.ButtonData;
@@ -24,6 +20,7 @@ import javafx.scene.control.Skin;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.Tooltip;
+import javafx.util.Subscription;
 
 import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.internal.Texts;
@@ -34,32 +31,23 @@ import com.chavaillaz.fx.islands.internal.Texts;
  * mouse and on the selected one. The buttons of the actions applying to the content stand at the end of the row of
  * tabs, which stands as high as the header of a tool window.
  * <p>
- * The menu of a tab closes it, the others, those on its right or all of them, and {@link #setPinned(Tab, boolean)
- * pins} it. A tab whose changes are {@link #trackChanges(Tab, ObservableBooleanValue, BooleanSupplier) tracked} asks
- * whether to save them before it closes. A long title ends with an ellipsis, the tooltip of the tab giving it whole
- * unless the tab has a tooltip of its own.
+ * The menu of a tab closes it, the others, those on its right or all of them, and pins an {@link EditorTab}, which
+ * moves among the tabs as it is pinned or unpinned. An editor tab holding changes not saved asks whether to save them
+ * before it closes. A long title ends with an ellipsis, the tooltip of the tab giving it whole unless the tab has a
+ * tooltip of its own.
  * <p>
- * It is a {@link TabPane}, closing every tab and reordering them unless told otherwise, whose tabs are those of
- * JavaFX. It carries the style classes {@code tab-pane} and {@code content-tabs}, the bar of its actions
- * {@code content-tabs-actions}, and its tabs {@code pinned} and {@code modified}. Lists, tables and trees filling a tab
- * are left without a frame, as in an island.
+ * It is a {@link TabPane}, closing every tab and reordering them unless told otherwise, holding editor tabs or the tabs
+ * of JavaFX. It carries the style classes {@code tab-pane} and {@code content-tabs}, and the bar of its actions
+ * {@code content-tabs-actions}. Lists, tables and trees filling a tab are left without a frame, as in an island.
  */
 public final class ContentTabs extends TabPane {
-
-    /** The style class of a pinned tab. */
-    static final String PINNED = "pinned";
-
-    /** The style class of a tab holding changes not saved. */
-    static final String MODIFIED = "modified";
 
     /** The key keeping, in the properties of a tab, the tooltip this class gave it. */
     private static final String TOOLTIP_KEY = ContentTabs.class.getName() + ".tooltip";
 
-    /** The key keeping, in the properties of a tab, how its changes are tracked. */
-    private static final String CHANGES_KEY = ContentTabs.class.getName() + ".changes";
-
     private final ObservableList<Action> actions = FXCollections.observableArrayList();
-    private Function<Tab, SaveChoice> savePrompt = this::askToSave;
+    private final Map<EditorTab, Subscription> pinning = new HashMap<>();
+    private Function<EditorTab, SaveChoice> savePrompt = this::askToSave;
 
     /**
      * Creates the tabs of no item open yet.
@@ -70,8 +58,8 @@ public final class ContentTabs extends TabPane {
         setTabDragPolicy(TabDragPolicy.REORDER);
         getTabs().addListener((ListChangeListener<Tab>) change -> {
             while (change.next()) {
-                change.getRemoved().stream().filter(tab -> !getTabs().contains(tab)).forEach(ContentTabs::untitle);
-                change.getAddedSubList().forEach(ContentTabs::title);
+                change.getRemoved().stream().filter(tab -> !getTabs().contains(tab)).forEach(this::forget);
+                change.getAddedSubList().forEach(this::follow);
             }
         });
     }
@@ -147,82 +135,6 @@ public final class ContentTabs extends TabPane {
         closeEach(List.copyOf(getTabs()));
     }
 
-    /**
-     * Pins or unpins a tab: pinned, it stands after the tabs pinned before it, a pin standing for its close button,
-     * and stays open when the others close; unpinned, it stands first among the tabs not pinned.
-     *
-     * @param tab    one of these tabs
-     * @param pinned {@code true} to pin it
-     */
-    public void setPinned(Tab tab, boolean pinned) {
-        if (!getTabs().contains(tab) || pinned(tab) == pinned) {
-            return;
-        }
-        if (pinned) {
-            tab.getStyleClass().add(PINNED);
-        } else {
-            tab.getStyleClass().remove(PINNED);
-        }
-        List<Tab> order = new ArrayList<>(getTabs());
-        order.remove(tab);
-        order.add((int) order.stream().filter(ContentTabs::pinned).count(), tab);
-        if (!order.equals(getTabs())) {
-            Tab selected = getSelectionModel().getSelectedItem();
-            // Set all at once, so that the tab moves rather than closing and opening again
-            getTabs().setAll(order);
-            getSelectionModel().select(selected);
-        }
-    }
-
-    /**
-     * Tells whether a tab is pinned.
-     *
-     * @param tab the tab
-     * @return {@code true} when pinned
-     */
-    public boolean isPinned(Tab tab) {
-        return pinned(tab);
-    }
-
-    /**
-     * Tracks the changes of a tab, such as those of the document it edits: while they are not saved, a dot stands for
-     * its close button, and closing the tab asks the user whether to save them, which the saver does, telling whether
-     * it saved them. Tracking a tab again replaces what was tracked before.
-     *
-     * @param tab      the tab
-     * @param modified whether the tab holds changes not saved
-     * @param saver    saves the changes, telling whether it did, the tab closing then
-     */
-    public static void trackChanges(Tab tab, ObservableBooleanValue modified, BooleanSupplier saver) {
-        requireNonNull(saver, "saver");
-        untrackChanges(tab);
-        EventHandler<Event> onCloseRequest = event -> {
-            if (modified.get() && tab.getTabPane() instanceof ContentTabs tabs && !tabs.mayClose(tab, saver)) {
-                event.consume();
-            }
-        };
-        tab.addEventHandler(Tab.TAB_CLOSE_REQUEST_EVENT, onCloseRequest);
-        ChangeListener<Boolean> marking = (observable, previous, current) -> mark(tab, current);
-        // Followed weakly, so that a value outliving the tab, such as the state of a document, does not hold it
-        WeakChangeListener<Boolean> weakMarking = new WeakChangeListener<>(marking);
-        modified.addListener(weakMarking);
-        mark(tab, modified.get());
-        tab.getProperties().put(CHANGES_KEY, new Tracking(modified, marking, weakMarking, onCloseRequest));
-    }
-
-    /**
-     * Stops tracking the changes of a tab, which then closes without asking.
-     *
-     * @param tab the tab
-     */
-    public static void untrackChanges(Tab tab) {
-        if (tab.getProperties().remove(CHANGES_KEY) instanceof Tracking tracking) {
-            tracking.modified().removeListener(tracking.weakMarking());
-            tab.removeEventHandler(Tab.TAB_CLOSE_REQUEST_EVENT, tracking.onCloseRequest());
-            mark(tab, false);
-        }
-    }
-
     @Override
     protected Skin<?> createDefaultSkin() {
         return new ContentTabsSkin(this);
@@ -242,37 +154,86 @@ public final class ContentTabs extends TabPane {
     }
 
     /**
+     * Asks whether to save the changes of a tab before it closes, saving them when told to.
+     *
+     * @return {@code true} when the tab can close: its changes saved, or left out
+     */
+    boolean mayClose(EditorTab tab) {
+        return switch (savePrompt.apply(tab)) {
+            case SAVE -> save(tab);
+            case DISCARD -> true;
+            case CANCEL -> false;
+        };
+    }
+
+    /**
      * Replaces the question asked before closing a tab holding changes not saved, for the tests to answer it.
      */
-    void setSavePrompt(Function<Tab, SaveChoice> savePrompt) {
+    void setSavePrompt(Function<EditorTab, SaveChoice> savePrompt) {
         this.savePrompt = savePrompt;
+    }
+
+    /**
+     * Tells whether a tab is a pinned editor tab, which stays open when the others close.
+     */
+    static boolean isPinned(Tab tab) {
+        return tab instanceof EditorTab editor && editor.isPinned();
     }
 
     /**
      * Closes some tabs, but those pinned, each asked first, a tab kept open leaving the others to close.
      */
     private void closeEach(List<Tab> tabs) {
-        tabs.stream().filter(tab -> !pinned(tab)).forEach(this::close);
+        tabs.stream().filter(tab -> !isPinned(tab)).forEach(this::close);
     }
 
     /**
-     * Asks whether to save the changes of a tab before it closes, saving them when told to.
-     *
-     * @return {@code true} when the tab can close: its changes saved, or left out
+     * Gives a tab added its tooltip, and moves an editor tab as it is pinned or unpinned from then on.
      */
-    private boolean mayClose(Tab tab, BooleanSupplier saver) {
-        return switch (savePrompt.apply(tab)) {
-            case SAVE -> saver.getAsBoolean();
-            case DISCARD -> true;
-            case CANCEL -> false;
-        };
+    private void follow(Tab tab) {
+        title(tab);
+        if (tab instanceof EditorTab editor && !pinning.containsKey(editor)) {
+            pinning.put(editor, editor.pinnedProperty().subscribe((wasPinned, pinned) -> place(editor)));
+        }
     }
 
-    private SaveChoice askToSave(Tab tab) {
+    /**
+     * Takes back what was given to a tab leaving.
+     */
+    private void forget(Tab tab) {
+        untitle(tab);
+        if (tab instanceof EditorTab editor) {
+            Subscription following = pinning.remove(editor);
+            if (following != null) {
+                following.unsubscribe();
+            }
+        }
+    }
+
+    /**
+     * Moves a tab pinned after the tabs pinned before it, or a tab unpinned first among those not pinned.
+     */
+    private void place(EditorTab tab) {
+        List<Tab> order = new ArrayList<>(getTabs());
+        order.remove(tab);
+        order.add((int) order.stream().filter(ContentTabs::isPinned).count(), tab);
+        if (!order.equals(getTabs())) {
+            Tab selected = getSelectionModel().getSelectedItem();
+            // Set all at once, so that the tab moves rather than closing and opening again
+            getTabs().setAll(order);
+            getSelectionModel().select(selected);
+        }
+    }
+
+    private SaveChoice askToSave(EditorTab tab) {
         ButtonType save = new ButtonType(Texts.get("tabs.save"), ButtonData.YES);
         ButtonType discard = new ButtonType(Texts.get("tabs.discard"), ButtonData.NO);
         ButtonType cancel = new ButtonType(Texts.get("cancel"), ButtonData.CANCEL_CLOSE);
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, Texts.get("tabs.unsaved"), save, discard, cancel);
+        // Without a saver, the user chooses between losing the changes and keeping the tab open
+        ButtonType[] choices = tab.getSaver() == null
+                ? new ButtonType[] {discard, cancel}
+                : new ButtonType[] {save, discard, cancel};
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, Texts.get("tabs.unsaved"), choices);
         alert.setHeaderText(Texts.format("tabs.saveChanges", tab.getText()));
         Scene scene = getScene();
         if (scene != null && scene.getWindow() != null) {
@@ -285,16 +246,9 @@ public final class ContentTabs extends TabPane {
         return answer.get() == save ? SaveChoice.SAVE : SaveChoice.DISCARD;
     }
 
-    private static boolean pinned(Tab tab) {
-        return tab.getStyleClass().contains(PINNED);
-    }
-
-    private static void mark(Tab tab, boolean modified) {
-        if (!modified) {
-            tab.getStyleClass().remove(MODIFIED);
-        } else if (!tab.getStyleClass().contains(MODIFIED)) {
-            tab.getStyleClass().add(MODIFIED);
-        }
+    private static boolean save(EditorTab tab) {
+        BooleanSupplier saver = tab.getSaver();
+        return saver != null && saver.getAsBoolean();
     }
 
     /**
@@ -317,14 +271,6 @@ public final class ContentTabs extends TabPane {
         if (tooltip != null && tab.getTooltip() == tooltip) {
             tab.setTooltip(null);
         }
-    }
-
-    /**
-     * How the changes of a tab are tracked: the tab holds the listener marking it, which the value of its changes
-     * follows weakly.
-     */
-    private record Tracking(ObservableBooleanValue modified, ChangeListener<Boolean> marking,
-                            WeakChangeListener<Boolean> weakMarking, EventHandler<Event> onCloseRequest) {
     }
 
     /**

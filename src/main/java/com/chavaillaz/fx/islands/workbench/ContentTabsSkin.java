@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javafx.event.EventHandler;
@@ -22,8 +23,8 @@ import com.chavaillaz.fx.islands.internal.Texts;
 
 /**
  * The skin of {@link ContentTabs}: the one of a tab pane, the area of its tab headers narrowed to leave the room of the
- * bar of its actions at its end. A tab without a menu of its own gets the one closing and pinning tabs, and the pin
- * standing for the close button of a pinned tab unpins it.
+ * bar of its actions at its end. A tab without a menu of its own gets the one closing tabs, which pins an editor tab
+ * as well, and the pin standing for the close button of a pinned tab unpins it.
  */
 final class ContentTabsSkin extends TabPaneSkin {
 
@@ -87,7 +88,7 @@ final class ContentTabsSkin extends TabPaneSkin {
     }
 
     /**
-     * Fills the menu for a tab: closing it, the others, those on its right or all of them, then pinning it.
+     * Fills the menu for a tab: closing it, the others, those on its right or all of them, then pinning an editor tab.
      */
     void fillMenu(Tab tab) {
         ContentTabs tabs = (ContentTabs) getSkinnable();
@@ -100,13 +101,17 @@ final class ContentTabsSkin extends TabPaneSkin {
                 right.stream().noneMatch(other -> closableUnpinned(tabs, other)));
         MenuItem closeAll = item("tabs.closeAll", tabs::closeAll,
                 all.stream().noneMatch(other -> closableUnpinned(tabs, other)));
-        boolean pinned = tabs.isPinned(tab);
-        MenuItem pin = item(pinned ? "tabs.unpin" : "tabs.pin", () -> tabs.setPinned(tab, !pinned), false);
-        menu.getItems().setAll(close, closeOthers, closeRight, closeAll, new SeparatorMenuItem(), pin);
+        List<MenuItem> items = new ArrayList<>(List.of(close, closeOthers, closeRight, closeAll));
+        if (tab instanceof EditorTab editor) {
+            boolean pinned = editor.isPinned();
+            items.add(new SeparatorMenuItem());
+            items.add(item(pinned ? "tabs.unpin" : "tabs.pin", () -> editor.setPinned(!pinned), false));
+        }
+        menu.getItems().setAll(items);
     }
 
     private static boolean closableUnpinned(ContentTabs tabs, Tab tab) {
-        return tabs.canClose(tab) && !tabs.isPinned(tab);
+        return tabs.canClose(tab) && !ContentTabs.isPinned(tab);
     }
 
     private static MenuItem item(String key, Runnable action, boolean disabled) {
@@ -136,13 +141,11 @@ final class ContentTabsSkin extends TabPaneSkin {
         if (event.getButton() != MouseButton.PRIMARY) {
             return;
         }
-        for (Node node = event.getTarget() instanceof Node target ? target : null; node != null;
-             node = node.getParent()) {
+        for (Node node = event.getTarget() instanceof Node target ? target : null;
+             node != null && node != getSkinnable(); node = node.getParent()) {
             if (node.getStyleClass().contains("tab-close-button")) {
-                Tab tab = tabAt(node);
-                ContentTabs tabs = (ContentTabs) getSkinnable();
-                if (tab != null && tabs.isPinned(tab)) {
-                    tabs.setPinned(tab, false);
+                if (tabAt(node) instanceof EditorTab editor && editor.isPinned()) {
+                    editor.setPinned(false);
                     event.consume();
                 }
                 return;

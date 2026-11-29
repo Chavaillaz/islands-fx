@@ -177,22 +177,24 @@ tasks.getWorkers().add(exportTask);
 The items an application opens side by side show in `ContentTabs`, a tab pane whose tabs look as those of an editor:
 a tab closes by its button, showing on the tab under the mouse and the one selected, or by the middle button, and
 moves by dragging, the buttons of the actions applying to the content standing at the end of the row. The menu of a
-tab closes it, the others, those on its right or all of them, and pins it: a pinned tab stands first, a pin standing
-for its close button, and stays open when the others close. A long title ends with an ellipsis, the tooltip of the
-tab giving it whole:
+tab closes it, the others, those on its right or all of them, and a long title ends with an ellipsis, the tooltip of
+the tab giving it whole. An `EditorTab` shows an item the user edits: it pins, standing first with a pin for its close
+button and staying open when the others close, and tells whether it holds changes not saved, a dot then standing for
+its close button:
 
 ```java
-Tab tab = new Tab("SO-10042", editor.getNode());
+EditorTab tab = new EditorTab("SO-10042", editor.getNode());
+tab.modifiedProperty().bind(editor.modifiedProperty());
+tab.setSaver(editor::save);
 ContentTabs tabs = new ContentTabs(tab);
 tabs.getActions().setAll(edit, copy, delete);
-ContentTabs.trackChanges(tab, editor.modifiedProperty(), editor::save);
 workbench.setContent(tabs);
 ```
 
-A tab whose changes are tracked shows a dot for its close button while they are not saved, and asks before it closes
-whether to save them, the saver telling whether it did. `tabs.close(tab)` closes a tab as its button does, such as
-from an action closing the item selected: a tab showing no close button stays open, and the close request handler of
-another one can keep it open. `closeOthers`, `closeToTheRight` and `closeAll` close several, those pinned left open.
+An editor tab holding changes not saved asks before it closes whether to save them, its saver telling whether it did.
+`tabs.close(tab)` closes a tab as its button does, such as from an action closing the item selected: a tab showing no
+close button stays open, and the close request handler of another one can keep it open. `closeOthers`,
+`closeToTheRight` and `closeAll` close several, those pinned left open.
 
 The workbench shows notifications in balloons over the bottom right corner of the window: they go away by
 themselves, or stay until closed for a warning or a danger, and offer links to their actions. Five show at most, the
@@ -332,7 +334,9 @@ The controls of the library can be declared in FXML, an icon by the name of one 
 
 ```xml
 <Workbench fx:id="workbench">
-    <ContentTabs/>
+    <ContentTabs>
+        <EditorTab text="SO-10042" pinned="true"/>
+    </ContentTabs>
 </Workbench>
 <StatusBar>
     <widgets><TaskStatus/></widgets>
