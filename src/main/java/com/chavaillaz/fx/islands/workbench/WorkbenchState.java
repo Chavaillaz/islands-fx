@@ -226,20 +226,27 @@ public final class WorkbenchState {
     }
 
     /**
-     * Restores each tool window saved: its side, its sizes and whether it showed, then the order of all of them, those
-     * of which nothing was saved after the others.
+     * Restores each tool window saved: its side and whether it showed, then its sizes, then the order of all of them,
+     * those of which nothing was saved after the others.
      */
     private void restoreToolWindows(WindowState saved) {
         if (workbench == null) {
             return;
         }
+        // A tool window shown or moved takes the size of another one showing on its side, not restored yet
+        for (ToolWindow toolWindow : workbench.getToolWindows()) {
+            WindowState.ToolWindowState each = saved.toolWindow(toolWindow.getId());
+            if (each != null && each.anchor() != null) {
+                toolWindow.setAnchor(each.anchor());
+            }
+            if (each != null && each.visible() != null) {
+                toolWindow.setVisible(each.visible());
+            }
+        }
         for (ToolWindow toolWindow : workbench.getToolWindows()) {
             WindowState.ToolWindowState each = saved.toolWindow(toolWindow.getId());
             if (each == null) {
                 continue;
-            }
-            if (each.anchor() != null) {
-                toolWindow.setAnchor(each.anchor());
             }
             if (each.width() != null) {
                 toolWindow.setWidth(each.width());
@@ -249,9 +256,6 @@ public final class WorkbenchState {
             }
             if (each.weight() != null) {
                 toolWindow.setWeight(each.weight());
-            }
-            if (each.visible() != null) {
-                toolWindow.setVisible(each.visible());
             }
         }
         List<ToolWindow> order = new ArrayList<>(workbench.getToolWindows());

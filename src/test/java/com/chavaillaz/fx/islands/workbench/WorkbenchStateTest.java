@@ -152,6 +152,35 @@ class WorkbenchStateTest {
     }
 
     @Test
+    @DisplayName("Restores the sizes saved, whatever the tool windows showing beside before they are restored")
+    void restoresSizesSaved() {
+        ToolWindow structure = ToolWindow.builder("structure", "Structure", Icons.OBJECT, new StackPane()).build();
+        structure.setVisible(false);
+        workbench.getToolWindows().addFirst(structure);
+        ToolWindow problems = ToolWindow.builder("problems", "Problems", Icons.WARNING, new StackPane())
+                .anchor(ToolWindowAnchor.BOTTOM)
+                .build();
+        problems.setVisible(false);
+        workbench.getToolWindows().add(1, problems);
+        store.values.putAll(Map.of(
+                "toolWindow.structure.visible", "true",
+                "toolWindow.structure.width", "350",
+                "toolWindow.records.visible", "false",
+                "toolWindow.records.width", "250",
+                "toolWindow.problems.visible", "true",
+                "toolWindow.problems.height", "150",
+                "toolWindow.log.visible", "false"));
+        new WorkbenchState(store).restore(stage, workbench, themes);
+
+        assertThat(structure.isVisible()).isTrue();
+        assertThat(structure.getWidth()).isEqualTo(350);
+        assertThat(records.isVisible()).isFalse();
+        assertThat(records.getWidth()).isEqualTo(250);
+        assertThat(problems.isVisible()).isTrue();
+        assertThat(problems.getHeight()).isEqualTo(150);
+    }
+
+    @Test
     @DisplayName("Keeps the shortcuts the user changed, giving them back to their actions by identifier")
     void keepsShortcutsChanged() {
         Action refresh = Action.builder("records.refresh", "Refresh")
