@@ -112,12 +112,17 @@ mvn -Pshowcase
 ### The main window
 
 ```java
+private WorkbenchWindow window;
+
 @Override
 public void start(Stage stage) {
     ThemeManager themes = new ThemeManager(ThemeMode.SYSTEM);
     themes.install();
 
     Workbench workbench = new Workbench();
+    window = WorkbenchWindow.builder(stage, workbench, themes)
+            .state(StateStore.of(Preferences.userNodeForPackage(App.class)))
+            .build();
     workbench.getMainToolbar().getLeftItems().add(new TitleWidget("Record Explorer"));
     workbench.getToolWindows().add(ToolWindow.builder("records", "Records", Icons.RECORDS, recordsTable)
             .accelerator(KeyCombination.keyCombination("Shortcut+1"))
@@ -126,18 +131,21 @@ public void start(Stage stage) {
     workbench.getStatusBar().getPath().setAll("Records", "SO-10042");
     workbench.getMainMenu().setAll(ActionMenus.createMenus(List.of(
             ActionGroup.of("View", workbench.getToolWindows().getFirst().getToggleAction(), themes.createMenu()))));
+    window.show();
+}
 
-    Scene scene = workbench.createScene(stage);
-    themes.apply(scene);
-    stage.show();
+@Override
+public void stop() {
+    window.save();
 }
 ```
 
-`createScene` gives the stage the `EXTENDED` style, its main toolbar standing in the title bar, and is called before
-the stage shows. The workbench follows its lists as they change: the tool windows dock as they are added and leave
-once removed, and the menus of the main menu can change while the window shows. The `ThemeManager` applies the theme
-to the windows opened afterwards, dialogs included, and `themes.apply(scene)` applies it to the main window before it
-shows, so that it never shows unthemed.
+The `WorkbenchWindow` makes the workbench the scene of the stage in the theme chosen, so that it never shows
+unthemed: the stage takes the `EXTENDED` style, its main toolbar standing in the title bar. `show()` shows it as the
+user left it, once the tool windows are docked and the actions registered, and the state is saved once the window
+hides, and from `Application.stop()`, since `Platform.exit()` hides no window. The workbench follows its lists as they
+change: the tool windows dock as they are added and leave once removed, and the menus of the main menu can change
+while the window shows. The `ThemeManager` applies the theme to the windows opened afterwards, dialogs included.
 
 The main menu stands in the menu bar of macOS, and elsewhere in a menu opened by the first button of the main toolbar.
 An application keeping it in the main toolbar on macOS as well creates its workbench with
@@ -229,20 +237,21 @@ export.setTimeout(null);
 ```
 
 The window opens as the user left it: its bounds, the theme chosen, the side, place, sizes and visibility of each
-tool window, the shortcuts the user changed, and the tabs open. The state is restored before the stage shows, once
-the tool windows are docked and the actions registered. It is saved once the window hides, and from
-`Application.stop()`, since `Platform.exit()` hides no window:
+tool window, the shortcuts the user changed, and the tabs open, which it opens again through their identifier
+(`Tab.getId()`). Before it closes, it asks once whether to save the changes of the editor tabs, and its quit action
+(`window.getQuitAction()`) closes it the same way before leaving the application:
 
 ```java
-state = new WorkbenchState(StateStore.of(Preferences.userNodeForPackage(App.class)));
-state.restore(stage, workbench, themes);
-state.restoreTabs(tabs, id -> openOrder(id));    // a tab is kept through its identifier, Tab.getId()
-
-@Override
-public void stop() {
-    state.save();
-}
+window = WorkbenchWindow.builder(stage, workbench, themes)
+        .state(StateStore.of(Preferences.userNodeForPackage(App.class)))
+        .tabs(tabs, id -> openOrder(id))
+        .build();
 ```
+
+An application wiring its window itself uses the parts on their own: `workbench.createScene(stage)`,
+`themes.apply(scene)`, and a `WorkbenchState` restoring the window before it shows, once the tool windows are docked
+and the actions registered (`restore(stage, workbench, themes)`, then `restoreTabs(tabs, opener)`), saved from
+`Application.stop()`.
 
 The state is plain data (`WindowState`), which a `StateStore` keeps as text values: in the preferences of the user,
 under a node of their own, in a file of properties (`StateStore.of(path)`), or anywhere an application implements.

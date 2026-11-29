@@ -69,7 +69,7 @@ import com.chavaillaz.fx.islands.workbench.TitleWidget;
 import com.chavaillaz.fx.islands.workbench.ToolWindow;
 import com.chavaillaz.fx.islands.workbench.ToolWindowAnchor;
 import com.chavaillaz.fx.islands.workbench.Workbench;
-import com.chavaillaz.fx.islands.workbench.WorkbenchState;
+import com.chavaillaz.fx.islands.workbench.WorkbenchWindow;
 
 /**
  * The showcase of the library: the main window of an application taking orders, which a workbench lays out, and the
@@ -208,10 +208,11 @@ public final class Showcase {
             stage.setTitle("Order Desk");
             stage.setWidth(WIDTH);
             stage.setHeight(HEIGHT);
-            showcase.createScene(stage);
-            new WorkbenchState(StateStore.of(Preferences.userNodeForPackage(Showcase.class)))
-                    .restore(stage, showcase.getWorkbench(), themes);
-            stage.show();
+            WorkbenchWindow.builder(stage, showcase.getWorkbench(), themes)
+                    .state(StateStore.of(Preferences.userNodeForPackage(Showcase.class)))
+                    .tabs(showcase.getOrderTabs())
+                    .build()
+                    .show();
             showcase.refresh();
             showcase.reportPaymentFailure();
         });

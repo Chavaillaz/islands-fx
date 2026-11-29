@@ -246,7 +246,12 @@ public final class ContentTabs extends TabPane {
         return answer.get() == save ? SaveChoice.SAVE : SaveChoice.DISCARD;
     }
 
-    private static boolean save(EditorTab tab) {
+    /**
+     * Saves the changes of a tab through its saver.
+     *
+     * @return {@code true} when the saver saved them, {@code false} when it failed or the tab has none
+     */
+    static boolean save(EditorTab tab) {
         BooleanSupplier saver = tab.getSaver();
         return saver != null && saver.getAsBoolean();
     }
