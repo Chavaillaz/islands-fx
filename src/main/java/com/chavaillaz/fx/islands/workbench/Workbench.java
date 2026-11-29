@@ -2,6 +2,7 @@ package com.chavaillaz.fx.islands.workbench;
 
 import static java.util.Objects.requireNonNull;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -96,7 +97,8 @@ public final class Workbench extends Control {
             .accelerator(KeyCombination.keyCombination("Shortcut+Shift+A"))
             .handler(search::open)
             .build();
-    private final Map<Node, Node> lastFocus = new HashMap<>();
+    /** The node of each island which last held the focus, held weakly so that a node the island dropped goes. */
+    private final Map<Node, WeakReference<Node>> lastFocus = new HashMap<>();
     private final EventHandler<KeyEvent> onShortcut = event -> {
         if (actionRegistry.handle(event)) {
             event.consume();
@@ -511,7 +513,7 @@ public final class Workbench extends Control {
         for (Node node = owner; node != null; node = node.getParent()) {
             if (node == contentIsland || node instanceof Island island && docked.values().stream()
                     .anyMatch(each -> each.island() == island)) {
-                lastFocus.put(node, owner);
+                lastFocus.put(node, new WeakReference<>(owner));
                 return;
             }
         }
@@ -528,7 +530,8 @@ public final class Workbench extends Control {
         if (island == null) {
             return;
         }
-        Node last = lastFocus.get(island);
+        WeakReference<Node> remembered = lastFocus.get(island);
+        Node last = remembered == null ? null : remembered.get();
         Node target = last != null && within(last, island) && showing(last, island) && !last.isDisabled()
                 ? last
                 : firstFocusable(island);

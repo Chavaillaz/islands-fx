@@ -3,9 +3,12 @@ package com.chavaillaz.fx.islands.workbench;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.Locale;
 
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -43,6 +46,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.stage.Window;
+import javafx.util.Duration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -224,6 +228,36 @@ class WorkbenchTest {
         list.requestFocus();
         workbench.getToolWindows().remove(toolWindow);
         assertThat(scene.getFocusOwner()).isSameAs(editor);
+    }
+
+    @Test
+    @DisplayName("Lets a node an island dropped go, though it held the focus there last")
+    void letsNodesDroppedGo() throws InterruptedException {
+        TextField editor = new TextField();
+        VBox content = new VBox(editor);
+        workbench.setContent(content);
+        TextField search = new TextField();
+        workbench.getMainToolbar().getRightItems().add(search);
+        Scene scene = shown();
+        editor.requestFocus();
+        // The content remembers the editor, to give it the focus back
+        search.requestFocus();
+        assertThat(scene.getFocusOwner()).isSameAs(search);
+        WeakReference<TextField> dropped = new WeakReference<>(editor);
+        content.getChildren().remove(editor);
+        editor = null;
+
+        // JavaFX lets go of a node removed from the scene on the next pulses
+        Object pulses = new Object();
+        PauseTransition pause = new PauseTransition(Duration.millis(200));
+        pause.setOnFinished(event -> Platform.exitNestedEventLoop(pulses, null));
+        pause.play();
+        Platform.enterNestedEventLoop(pulses);
+        for (int attempt = 0; attempt < 20 && dropped.get() != null; attempt++) {
+            System.gc();
+            Thread.sleep(20);
+        }
+        assertThat(dropped.get()).isNull();
     }
 
     @Test
