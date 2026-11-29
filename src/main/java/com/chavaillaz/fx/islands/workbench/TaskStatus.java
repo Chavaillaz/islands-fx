@@ -1,5 +1,8 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import java.lang.ref.WeakReference;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.concurrent.Worker;
 import javafx.css.PseudoClass;
 import javafx.scene.control.Label;
@@ -92,27 +95,17 @@ public final class TaskStatus extends Label {
      */
     public Subscription follow(Worker<?> worker) {
         following.unsubscribe();
-        Subscription listening = worker.stateProperty().subscribe(state -> show(worker))
-                .and(worker.messageProperty().subscribe(message -> show(worker)));
-        Subscription followed = new Subscription() {
-
-            private boolean active = true;
-
-            @Override
-            public void unsubscribe() {
-                if (active) {
-                    active = false;
-                    listening.unsubscribe();
-                    // A worker followed since is left alone
-                    if (following == this) {
-                        following = Subscription.EMPTY;
-                        done();
-                    }
-                }
+        Followed followed = new Followed(worker);
+        following = followed;
+        show(worker);
+        // Held weakly as well, the status holding what it follows
+        WeakReference<Followed> handle = new WeakReference<>(followed);
+        return () -> {
+            Followed each = handle.get();
+            if (each != null) {
+                each.unsubscribe();
             }
         };
-        following = followed;
-        return followed;
     }
 
     private void show(Worker<?> worker) {
@@ -139,5 +132,39 @@ public final class TaskStatus extends Label {
         pseudoClassStateChanged(RUNNING, state == RUNNING);
         pseudoClassStateChanged(FAILED, state == FAILED);
         setVisible(true);
+    }
+
+    /**
+     * A worker followed through a listener the status holds, which the worker holds weakly: the application can keep a
+     * worker, such as a service, after the window showing the status closed.
+     */
+    private final class Followed implements Subscription {
+
+        private final Worker<?> worker;
+        private final ChangeListener<Object> showing;
+        private final WeakChangeListener<Object> weakShowing;
+        private boolean active = true;
+
+        private Followed(Worker<?> worker) {
+            this.worker = worker;
+            showing = (observable, previous, current) -> show(worker);
+            weakShowing = new WeakChangeListener<>(showing);
+            worker.stateProperty().addListener(weakShowing);
+            worker.messageProperty().addListener(weakShowing);
+        }
+
+        @Override
+        public void unsubscribe() {
+            if (active) {
+                active = false;
+                worker.stateProperty().removeListener(weakShowing);
+                worker.messageProperty().removeListener(weakShowing);
+                // A worker followed since is left alone
+                if (following == this) {
+                    following = Subscription.EMPTY;
+                    done();
+                }
+            }
+        }
     }
 }

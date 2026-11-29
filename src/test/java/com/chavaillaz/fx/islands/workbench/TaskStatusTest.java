@@ -2,9 +2,14 @@ package com.chavaillaz.fx.islands.workbench;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.lang.ref.WeakReference;
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.css.PseudoClass;
 import javafx.scene.control.ProgressIndicator;
+import javafx.stage.Stage;
+import javafx.util.Duration;
 import javafx.util.Subscription;
 
 import org.junit.jupiter.api.DisplayName;
@@ -92,6 +97,38 @@ class TaskStatusTest {
         assertThat(status.getText()).isEqualTo("Loading again");
         second.state.set(Worker.State.SUCCEEDED);
         assertThat(status.isVisible()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Lets a window closed go, though the application keeps the worker it followed and the subscription")
+    void letsWindowClosedGo() throws InterruptedException {
+        DrivenWorker kept = new DrivenWorker();
+        kept.state.set(Worker.State.RUNNING);
+        Workbench closing = new Workbench(false);
+        TaskStatus shown = new TaskStatus();
+        closing.getStatusBar().getWidgets().add(shown);
+        Stage stage = new Stage();
+        closing.createScene(stage);
+        stage.show();
+        Subscription followed = shown.follow(kept);
+        stage.hide();
+
+        WeakReference<Workbench> closed = new WeakReference<>(closing);
+        closing = null;
+        shown = null;
+        stage = null;
+        Object pulses = new Object();
+        PauseTransition pause = new PauseTransition(Duration.millis(200));
+        pause.setOnFinished(event -> Platform.exitNestedEventLoop(pulses, null));
+        pause.play();
+        Platform.enterNestedEventLoop(pulses);
+        for (int attempt = 0; attempt < 20 && closed.get() != null; attempt++) {
+            System.gc();
+            Thread.sleep(20);
+        }
+        assertThat(closed.get()).isNull();
+        kept.state.set(Worker.State.SUCCEEDED);
+        followed.unsubscribe();
     }
 
     @Test
