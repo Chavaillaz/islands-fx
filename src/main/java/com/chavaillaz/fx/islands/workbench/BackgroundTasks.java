@@ -5,7 +5,6 @@ import static javafx.collections.FXCollections.observableArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.WritableValue;

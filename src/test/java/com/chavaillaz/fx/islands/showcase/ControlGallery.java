@@ -6,7 +6,6 @@ import static javafx.scene.input.KeyCombination.keyCombination;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
-
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Insets;

@@ -1,12 +1,12 @@
 package com.chavaillaz.fx.islands.theme;
 
 import java.util.List;
-
 import javafx.collections.ListChangeListener;
 import javafx.css.StyleOrigin;
 import javafx.css.StyleableProperty;
 import javafx.scene.Node;
 import javafx.scene.control.DialogPane;
+
 import org.jspecify.annotations.Nullable;
 
 import com.chavaillaz.fx.islands.icon.Icon;

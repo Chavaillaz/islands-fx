@@ -1,13 +1,13 @@
 package com.chavaillaz.fx.islands.control;
 
 import java.util.function.Function;
-
 import javafx.scene.control.IndexedCell;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TreeTableRow;
 import javafx.scene.control.TreeTableView;
 import javafx.util.Callback;
+
 import org.jspecify.annotations.Nullable;
 
 /**

@@ -10,7 +10,7 @@
             <property name="customImportOrderRules"
                       value="STATIC###STANDARD_JAVA_PACKAGE###THIRD_PARTY_PACKAGE###SPECIAL_IMPORTS"/>
             <property name="specialImportsRegExp" value="^com\.chavaillaz\."/>
-            <property name="standardPackageRegExp" value="^(java|javax|jakarta)\."/>
+            <property name="standardPackageRegExp" value="^(java|javax|jakarta|javafx)\."/>
             <property name="separateLineBetweenGroups" value="true"/>
             <property name="sortImportsInGroupAlphabetically" value="true"/>
         </module>

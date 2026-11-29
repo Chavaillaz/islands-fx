@@ -5,7 +5,6 @@ import static java.util.Objects.requireNonNullElse;
 
 import java.util.Map;
 import java.util.function.Consumer;
-
 import javafx.beans.NamedArg;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
@@ -22,6 +21,7 @@ import javafx.beans.value.WeakChangeListener;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.input.KeyCombination;
+
 import org.jspecify.annotations.Nullable;
 
 import com.chavaillaz.fx.islands.icon.Icon;

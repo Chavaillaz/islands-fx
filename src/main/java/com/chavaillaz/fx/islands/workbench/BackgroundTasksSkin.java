@@ -3,7 +3,6 @@ package com.chavaillaz.fx.islands.workbench;
 import static javafx.beans.binding.Bindings.createStringBinding;
 
 import java.util.List;
-
 import javafx.beans.binding.StringBinding;
 import javafx.concurrent.Worker;
 import javafx.geometry.Pos;
@@ -17,6 +16,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+
 import org.jspecify.annotations.Nullable;
 
 import com.chavaillaz.fx.islands.action.ActionButtons;

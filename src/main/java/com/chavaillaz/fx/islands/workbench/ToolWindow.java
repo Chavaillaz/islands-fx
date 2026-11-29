@@ -7,7 +7,6 @@ import static javafx.collections.FXCollections.observableArrayList;
 
 import java.util.List;
 import java.util.function.Supplier;
-
 import javafx.beans.NamedArg;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
@@ -20,6 +19,7 @@ import javafx.beans.property.StringProperty;
 import javafx.collections.ObservableList;
 import javafx.scene.Node;
 import javafx.scene.input.KeyCombination;
+
 import org.jspecify.annotations.Nullable;
 
 import com.chavaillaz.fx.islands.action.Action;

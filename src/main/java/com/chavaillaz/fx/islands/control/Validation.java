@@ -4,6 +4,7 @@ import javafx.css.PseudoClass;
 import javafx.scene.control.Control;
 import javafx.scene.control.Tooltip;
 import javafx.util.Duration;
+
 import org.jspecify.annotations.Nullable;
 
 /**

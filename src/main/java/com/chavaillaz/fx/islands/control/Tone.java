@@ -1,7 +1,6 @@
 package com.chavaillaz.fx.islands.control;
 
 import java.util.Locale;
-
 import javafx.css.PseudoClass;
 
 import com.chavaillaz.fx.islands.icon.Icon;

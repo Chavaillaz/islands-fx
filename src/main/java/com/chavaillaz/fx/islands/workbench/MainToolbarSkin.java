@@ -5,7 +5,6 @@ import static javafx.beans.binding.Bindings.unbindContent;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.layout.HBox;

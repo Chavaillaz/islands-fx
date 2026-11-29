@@ -1,7 +1,6 @@
 package com.chavaillaz.fx.islands.workbench;
 
 import java.util.function.BooleanSupplier;
-
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -9,6 +8,7 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.event.Event;
 import javafx.scene.Node;
 import javafx.scene.control.Tab;
+
 import org.jspecify.annotations.Nullable;
 
 /**

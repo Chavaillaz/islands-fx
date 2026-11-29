@@ -3,8 +3,8 @@ package com.chavaillaz.fx.islands.workbench;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.function.BooleanSupplier;
-
 import javafx.scene.control.Label;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

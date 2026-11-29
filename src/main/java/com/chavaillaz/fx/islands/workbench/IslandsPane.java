@@ -3,12 +3,12 @@ package com.chavaillaz.fx.islands.workbench;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Region;
 import javafx.util.Subscription;
+
 import org.jspecify.annotations.Nullable;
 
 /**

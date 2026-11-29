@@ -2,7 +2,6 @@ package com.chavaillaz.fx.islands.action;
 
 import java.util.List;
 import java.util.Map;
-
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.collections.WeakListChangeListener;
@@ -11,6 +10,7 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
+
 import org.jspecify.annotations.Nullable;
 
 import com.chavaillaz.fx.islands.icon.IconView;

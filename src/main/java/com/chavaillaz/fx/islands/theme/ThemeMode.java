@@ -1,7 +1,6 @@
 package com.chavaillaz.fx.islands.theme;
 
 import java.util.Locale;
-
 import javafx.application.ColorScheme;
 
 import com.chavaillaz.fx.islands.internal.Texts;

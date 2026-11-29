@@ -5,7 +5,6 @@ import static javafx.beans.binding.Bindings.createStringBinding;
 
 import java.util.List;
 import java.util.stream.Stream;
-
 import javafx.beans.Observable;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Side;
@@ -15,6 +14,7 @@ import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
+
 import org.jspecify.annotations.Nullable;
 
 import com.chavaillaz.fx.islands.icon.Icon;

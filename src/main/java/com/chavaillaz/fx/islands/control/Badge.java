@@ -5,6 +5,7 @@ import static java.util.Objects.requireNonNullElse;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.control.Label;
+
 import org.jspecify.annotations.Nullable;
 
 /**
