@@ -1,6 +1,7 @@
 package com.chavaillaz.fx.islands.action;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -189,5 +190,66 @@ class ActionButtonsTest {
         withTooltip.setTooltip(new Tooltip("Opens a file"));
         ActionButtons.decorate(withTooltip, Icons.OPEN);
         assertThat(withTooltip.getTooltip().getText()).isEqualTo("Opens a file");
+    }
+
+    @Test
+    @DisplayName("Shows an action on a button the application created, as on one created for it")
+    void showsActionOnButtonOfApplication() {
+        SimpleBooleanProperty disabled = new SimpleBooleanProperty();
+        Action refresh = Action.builder("test.refresh", "Refresh").icon(Icons.REFRESH).disabled(disabled)
+                .handler(() -> disabled.set(true)).build();
+        Action run = Action.builder("test.run", "Run").handler(() -> { }).build();
+        Button button = new Button("Refresh the records");
+
+        ActionButtons.setAction(button, refresh);
+        assertThat(ActionButtons.getAction(button)).isSameAs(refresh);
+        assertThat(button.getStyleClass()).containsExactly("action-button");
+        assertThat(button.getText()).isEmpty();
+        assertThat(button.getGraphic()).isInstanceOf(IconView.class);
+        assertThat(button.getTooltip().getText()).isEqualTo("Refresh");
+        button.fire();
+        assertThat(button.isDisable()).isTrue();
+
+        ActionButtons.setAction(button, run);
+        assertThat(button.getText()).isEqualTo("Run");
+        assertThat(button.getGraphic()).isNull();
+        assertThat(button.getAccessibleText()).isEqualTo("Run");
+        assertThat(button.isDisable()).isFalse();
+        assertThat(ActionButtons.getAction(new Button())).isNull();
+    }
+
+    @Test
+    @DisplayName("Refuses a toggle action on a button, and another action on a toggle button")
+    void refusesButtonOfOtherKind() {
+        Action toggle = Action.builder("test.toggle", "Orders").selected(new SimpleBooleanProperty())
+                .handler(() -> { }).build();
+        Action run = Action.builder("test.run", "Run").handler(() -> { }).build();
+        ToggleButton toggleButton = new ToggleButton();
+
+        assertThatIllegalArgumentException().isThrownBy(() -> ActionButtons.setAction(new Button(), toggle))
+                .withMessageContaining("test.toggle");
+        assertThatIllegalArgumentException().isThrownBy(() -> ActionButtons.setAction(toggleButton, run))
+                .withMessageContaining("test.run");
+        ActionButtons.setAction(toggleButton, toggle);
+        assertThat(ActionButtons.getAction(toggleButton)).isSameAs(toggle);
+    }
+
+    @Test
+    @DisplayName("Stops following the toggle action a button showed before another one")
+    void stopsFollowingFormerAction() {
+        SimpleBooleanProperty orders = new SimpleBooleanProperty();
+        SimpleBooleanProperty customers = new SimpleBooleanProperty(true);
+        Action first = Action.builder("test.orders", "Orders").selected(orders).handler(() -> { }).build();
+        Action second = Action.builder("test.customers", "Customers").selected(customers).handler(() -> { }).build();
+        ToggleButton button = new ToggleButton();
+
+        ActionButtons.setAction(button, first);
+        ActionButtons.setAction(button, second);
+        assertThat(button.isSelected()).isTrue();
+        orders.set(true);
+        orders.set(false);
+        assertThat(button.isSelected()).isTrue();
+        customers.set(false);
+        assertThat(button.isSelected()).isFalse();
     }
 }

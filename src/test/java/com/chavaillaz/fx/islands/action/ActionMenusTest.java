@@ -1,6 +1,7 @@
 package com.chavaillaz.fx.islands.action;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import java.lang.ref.WeakReference;
@@ -163,5 +164,45 @@ class ActionMenusTest {
         assertThatNullPointerException().isThrownBy(() -> ActionGroup.of("View", refresh, null));
         assertThat(group.getElements()).isEmpty();
         assertThat(group).hasToString("ActionGroup[View]");
+    }
+
+    @Test
+    @DisplayName("Shows an action on an item the application created, refusing an item of another kind")
+    void showsActionOnItemOfApplication() {
+        MenuItem item = new MenuItem("Refresh the records");
+        CheckMenuItem checkItem = new CheckMenuItem();
+
+        ActionMenus.setAction(item, refresh);
+        ActionMenus.setAction(checkItem, toggle);
+        assertThat(ActionMenus.getAction(item)).isSameAs(refresh);
+        assertThat(item.getText()).isEqualTo("Refresh");
+        assertThat(item.getAccelerator()).isEqualTo(accelerator);
+        assertThat(item.getGraphic()).isInstanceOf(IconView.class);
+        assertThat(checkItem.isSelected()).isTrue();
+        assertThatIllegalArgumentException().isThrownBy(() -> ActionMenus.setAction(new MenuItem(), toggle))
+                .withMessageContaining("test.toggle");
+        assertThatIllegalArgumentException().isThrownBy(() -> ActionMenus.setAction(new CheckMenuItem(), refresh))
+                .withMessageContaining("test.refresh");
+        assertThatIllegalArgumentException().isThrownBy(() -> ActionMenus.setAction(new Menu(), refresh));
+    }
+
+    @Test
+    @DisplayName("Shows a group on a menu the application created, following the last group it was given")
+    void showsGroupOnMenuOfApplication() {
+        ActionGroup file = ActionGroup.of("File", refresh);
+        ActionGroup view = ActionGroup.of("View", toggle);
+        Menu menu = new Menu("Menu");
+
+        ActionMenus.setGroup(menu, file);
+        assertThat(ActionMenus.getGroup(menu)).isSameAs(file);
+        assertThat(menu.getText()).isEqualTo("File");
+        assertThat(menu.getItems()).extracting(ActionMenus::getAction).containsExactly(refresh);
+
+        ActionMenus.setGroup(menu, view);
+        file.getElements().add(toggle);
+        view.getElements().add(refresh);
+        assertThat(menu.getText()).isEqualTo("View");
+        assertThat(menu.getItems()).extracting(ActionMenus::getAction).containsExactly(toggle, refresh);
+        assertThat(ActionMenus.getGroup(new Menu())).isNull();
     }
 }

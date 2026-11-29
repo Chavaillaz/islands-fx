@@ -6,6 +6,7 @@ import static java.util.Objects.requireNonNullElse;
 import java.util.List;
 import java.util.function.Supplier;
 
+import javafx.beans.NamedArg;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
@@ -41,6 +42,10 @@ import com.chavaillaz.fx.islands.internal.Texts;
  * <p>
  * Its content can change, such as a view switching to the item selected, and can be created the first time the tool
  * window shows, so that a view slow to build costs nothing while hidden.
+ * <p>
+ * An FXML file declares a tool window as an element of the {@code toolWindows} of a workbench, its identifier, title,
+ * icon and shortcut given as attributes, its content and actions as the elements {@code content} and
+ * {@code actions}.
  */
 public final class ToolWindow {
 
@@ -60,46 +65,61 @@ public final class ToolWindow {
     public static final double DEFAULT_WEIGHT = 1;
 
     private final String id;
-    private final StringProperty title;
+    private final StringProperty title = new SimpleStringProperty(this, "title");
     private final Icon icon;
-    private final ObjectProperty<ToolWindowAnchor> anchor;
+    private final ObjectProperty<ToolWindowAnchor> anchor =
+            new SimpleObjectProperty<>(this, "anchor", ToolWindowAnchor.LEFT);
     private final ObjectProperty<@Nullable Node> content = new SimpleObjectProperty<>(this, "content");
     private @Nullable Supplier<? extends Node> contentFactory;
-    private final ObservableList<Action> actions;
+    private final ObservableList<Action> actions = FXCollections.observableArrayList();
     private final BooleanProperty visible = new SimpleBooleanProperty(this, "visible", true);
-    private final DoubleProperty width;
-    private final DoubleProperty height;
+    private final DoubleProperty width = new SimpleDoubleProperty(this, "width", DEFAULT_WIDTH);
+    private final DoubleProperty height = new SimpleDoubleProperty(this, "height", DEFAULT_HEIGHT);
     private final DoubleProperty weight = new SimpleDoubleProperty(this, "weight", DEFAULT_WEIGHT);
     private final Action toggleAction;
     private final Action hideAction;
     private @Nullable Workbench workbench;
 
-    private ToolWindow(Builder builder) {
-        id = builder.id;
-        title = new SimpleStringProperty(this, "title", builder.title);
-        icon = builder.icon;
-        anchor = new SimpleObjectProperty<>(this, "anchor", builder.anchor);
-        content.set(builder.content);
-        contentFactory = builder.contentFactory;
+    /**
+     * Creates a tool window docking on the left, such as one an FXML file declares, given its content afterwards:
+     * code describes one with a {@link #builder builder}.
+     *
+     * @param id          the identifier of the tool window, unique in the workbench, which its state is saved under
+     * @param title       the title of the tool window, shown in its header and the tooltip of its button
+     * @param icon        the icon of its button
+     * @param accelerator the shortcut of the action showing and hiding the tool window, or {@code null} for none
+     * @throws IllegalArgumentException when the identifier is blank
+     */
+    public ToolWindow(@NamedArg("id") String id, @NamedArg("title") String title, @NamedArg("icon") Icon icon,
+                      @NamedArg("accelerator") @Nullable KeyCombination accelerator) {
+        if (requireNonNull(id, "id").isBlank()) {
+            throw new IllegalArgumentException("A tool window needs an identifier");
+        }
+        this.id = id;
+        this.title.set(requireNonNull(title, "title"));
+        this.icon = requireNonNull(icon, "icon");
         // A content given drops the one waiting to be created
         content.subscribe((previous, current) -> contentFactory = null);
-        actions = FXCollections.observableArrayList(builder.actions);
-        width = new SimpleDoubleProperty(this, "width", builder.width);
-        height = new SimpleDoubleProperty(this, "height", builder.height);
-        Action.Builder toggle = Action.builder(id + ".toggle", builder.title)
-                .text(title)
-                .description(Bindings.createStringBinding(() -> Texts.format("toolWindow.toggle", getTitle()), title))
-                .icon(icon)
-                .selected(visible)
-                .handler(this::toggle);
-        if (builder.accelerator != null) {
-            toggle.accelerator(builder.accelerator);
-        }
-        toggleAction = toggle.build();
+        toggleAction = new Action(id + ".toggle", title, icon, accelerator, true);
+        toggleAction.textProperty().bind(this.title);
+        toggleAction.descriptionProperty().bind(Bindings.createStringBinding(
+                () -> Texts.format("toolWindow.toggle", getTitle()), this.title));
+        toggleAction.selectedProperty().bind(visible);
+        toggleAction.setOnAction(event -> toggle());
         hideAction = Action.builder(id + ".hide", Texts.get("toolWindow.hide"))
                 .icon(Icons.HIDE)
                 .handler(this::hide)
                 .build();
+    }
+
+    private ToolWindow(Builder builder) {
+        this(builder.id, builder.title, builder.icon, builder.accelerator);
+        anchor.set(builder.anchor);
+        content.set(builder.content);
+        contentFactory = builder.contentFactory;
+        actions.setAll(builder.actions);
+        width.set(builder.width);
+        height.set(builder.height);
     }
 
     /**

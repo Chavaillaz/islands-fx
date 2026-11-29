@@ -197,4 +197,35 @@ class ActionTest {
         assertThat(empty.lookupAll(".empty-state-action")).singleElement()
                 .satisfies(link -> assertThat(((Hyperlink) link).getText()).isEqualTo("Orders (3)"));
     }
+
+    @Test
+    @DisplayName("Takes its identity from its constructor and its state from its properties, as FXML gives them")
+    void takesStateFromProperties() {
+        KeyCombination accelerator = KeyCombination.keyCombination("Shortcut+R");
+        Action action = new Action("test.refresh", "Refresh", Icons.REFRESH, accelerator, false);
+        action.perform();
+
+        action.setOnAction(event -> {
+            assertThat(event.getSource()).isSameAs(action);
+            performed.incrementAndGet();
+        });
+        action.setText("Reload");
+        action.setDescription("Loads the records again");
+        action.perform();
+        assertThat(performed.get()).isEqualTo(1);
+        assertThat(action.getDefaultAccelerator()).isEqualTo(accelerator);
+        assertThat(action.tooltip()).startsWith("Reload").endsWith("Loads the records again");
+
+        action.setDisabled(true);
+        action.perform();
+        assertThat(performed.get()).isEqualTo(1);
+
+        Action toggle = new Action("test.wrap", "Word Wrap", null, null, true);
+        toggle.setSelected(true);
+        assertThat(toggle.isToggle()).isTrue();
+        assertThat(toggle.isSelected()).isTrue();
+        assertThat(toggle.getIcon()).isNull();
+        assertThat(toggle.getOnAction()).isNull();
+        assertThatIllegalArgumentException().isThrownBy(() -> new Action(" ", "Nothing", null, null, false));
+    }
 }

@@ -74,7 +74,8 @@ import com.chavaillaz.fx.islands.internal.Texts;
  * It carries the style class {@code workbench}, the island of the content {@code content-island}, and those of the
  * tool windows {@code tool-window}. The islands carry the pseudo-classes {@code :left-stripe} and
  * {@code :right-stripe} while the stripe on that side shows, the stylesheets spacing them from the edges of the window
- * where no stripe does. An FXML file declares its content as its child.
+ * where no stripe does. An FXML file declares its content as its child, and its tool windows and the menus of its
+ * main menu in the elements {@code toolWindows} and {@code mainMenu}.
  */
 @DefaultProperty("content")
 public final class Workbench extends Control {

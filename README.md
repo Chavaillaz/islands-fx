@@ -363,14 +363,40 @@ orders.setRowFactory(ToneRows.forTable(order -> order.isLate() ? Tone.DANGER : n
 ### FXML
 
 The controls of the library can be declared in FXML, an icon by the name of one of the `Icons`, or with
-`fx:constant` for one of the application:
+`fx:constant` for one of the application. So can the actions, their groups and the tool windows, whose content and
+actions are the elements `content` and `actions`. A menu or a button shows a group or an action through a static
+property:
 
 ```xml
+<fx:define>
+    <Action fx:id="refresh" id="records.refresh" text="Refresh" icon="REFRESH" accelerator="Shortcut+R"
+            onAction="#refresh"/>
+    <Action fx:id="wrap" id="view.wrap" text="Word Wrap" toggle="true" onAction="#toggleWrap"/>
+    <ActionGroup fx:id="view" text="View">
+        <fx:reference source="refresh"/>
+        <ActionSeparator fx:constant="INSTANCE"/>
+        <fx:reference source="wrap"/>
+    </ActionGroup>
+</fx:define>
 <Workbench fx:id="workbench">
+    <toolWindows>
+        <ToolWindow id="records" title="Records" icon="RECORDS" accelerator="Shortcut+1">
+            <content>
+                <TableView fx:id="records"/>
+            </content>
+            <actions>
+                <fx:reference source="refresh"/>
+            </actions>
+        </ToolWindow>
+    </toolWindows>
+    <mainMenu>
+        <Menu ActionMenus.group="$view"/>
+    </mainMenu>
     <ContentTabs>
         <EditorTab text="SO-10042" pinned="true"/>
     </ContentTabs>
 </Workbench>
+<Button ActionButtons.action="$refresh"/>
 <TitleWidget title="Record Explorer"/>
 <IconView icon="SAVE" size="20"/>
 <Badge text="Paid" tone="SUCCESS"/>
@@ -384,7 +410,10 @@ The controls of the library can be declared in FXML, an icon by the name of one 
 <Button fx:id="saveButton" text="Save"/>
 ```
 
-A button an FXML file declares looks as the buttons of actions once decorated, its text moving to its tooltip:
+The actions and the tool windows are made through their constructor, so FXML binds none of their properties: the
+controller binds the state of an action, such as `wrap.selectedProperty().bind(editor.wrapTextProperty())`. A button
+an FXML file declares without an action looks as the buttons of actions once decorated, its text moving to its
+tooltip:
 
 ```java
 ActionButtons.decorate(saveButton, Icons.SAVE);

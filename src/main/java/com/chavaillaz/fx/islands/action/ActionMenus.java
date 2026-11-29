@@ -21,6 +21,9 @@ import com.chavaillaz.fx.islands.icon.IconView;
  * An item follows its action: it shows its text, icon and shortcut, is disabled along with it, and a toggle action is
  * shown as a check menu item reflecting whether the action is selected. The action an item shows is found back with
  * {@link #getAction(MenuItem)}. A menu showing a group follows its text and elements as they change.
+ * <p>
+ * The items and menus an FXML file declares show an action or a group through the static properties
+ * {@code ActionMenus.action} and {@code ActionMenus.group}, such as {@code <Menu ActionMenus.group="$file"/>}.
  */
 public final class ActionMenus {
 
@@ -50,10 +53,32 @@ public final class ActionMenus {
      */
     public static Menu createMenu(ActionGroup group) {
         Menu menu = new Menu();
+        setGroup(menu, group);
+        return menu;
+    }
+
+    /**
+     * Makes a menu the application created show a group, as a menu {@link #createMenu(ActionGroup) created} for it
+     * does, such as a menu an FXML file declares: its items become those of the elements of the group.
+     *
+     * @param menu  the menu
+     * @param group the group
+     */
+    public static void setGroup(Menu menu, ActionGroup group) {
+        menu.getProperties().put(ActionGroup.class, group);
         menu.setMnemonicParsing(false);
         menu.textProperty().bind(group.textProperty());
         follow(menu.getItems(), menu.getProperties(), group);
-        return menu;
+    }
+
+    /**
+     * Gives the group a menu shows.
+     *
+     * @param menu the menu
+     * @return the group, or {@code null} for a menu showing none
+     */
+    public static @Nullable ActionGroup getGroup(Menu menu) {
+        return menu.getProperties().get(ActionGroup.class) instanceof ActionGroup group ? group : null;
     }
 
     /**
@@ -89,10 +114,30 @@ public final class ActionMenus {
      */
     public static MenuItem createItem(ActionElement element) {
         return switch (element) {
-            case Action action -> createActionItem(action);
+            case Action action -> {
+                MenuItem item = action.isToggle() ? new CheckMenuItem() : new MenuItem();
+                show(item, action);
+                yield item;
+            }
             case ActionGroup group -> createMenu(group);
             case ActionSeparator _ -> new SeparatorMenuItem();
         };
+    }
+
+    /**
+     * Makes an item the application created show an action, as an item {@link #createItem(ActionElement) created}
+     * for it does, such as an item an FXML file declares.
+     *
+     * @param item   the item, a check menu item for a toggle action and another item otherwise
+     * @param action the action
+     * @throws IllegalArgumentException when the item and the action do not match
+     */
+    public static void setAction(MenuItem item, Action action) {
+        if (action.isToggle() != item instanceof CheckMenuItem || item instanceof Menu) {
+            throw new IllegalArgumentException("The action " + action.getId()
+                    + (action.isToggle() ? " toggles a state, shown by a check menu item" : " shows in a menu item"));
+        }
+        show(item, action);
     }
 
     /**
@@ -108,9 +153,12 @@ public final class ActionMenus {
     /**
      * Fills the items of a menu with those showing the elements of a group, then changes them as the elements change,
      * through a listener kept in the properties of the menu: the group, which can outlive its menus, holds none of
-     * them.
+     * them. The menu stops following the group it showed before.
      */
     private static void follow(ObservableList<MenuItem> items, Map<Object, Object> properties, ActionGroup group) {
+        if (properties.get(ELEMENTS_KEY) instanceof Following former) {
+            former.group().getElements().removeListener(former.weakListener());
+        }
         items.setAll(createItems(group.getElements()));
         // The elements of a group are replaced rather than permuted, even when sorted
         ListChangeListener<ActionElement> listener = change -> {
@@ -120,33 +168,34 @@ public final class ActionMenus {
                 items.addAll(from, createItems(change.getAddedSubList()));
             }
         };
-        properties.put(ELEMENTS_KEY, listener);
-        group.getElements().addListener(new WeakListChangeListener<>(listener));
+        WeakListChangeListener<ActionElement> weakListener = new WeakListChangeListener<>(listener);
+        properties.put(ELEMENTS_KEY, new Following(group, listener, weakListener));
+        group.getElements().addListener(weakListener);
     }
 
-    private static MenuItem createActionItem(Action action) {
-        MenuItem item;
-        if (action.isToggle()) {
-            CheckMenuItem checkItem = new CheckMenuItem(action.getText());
+    private static void show(MenuItem item, Action action) {
+        item.getProperties().put(Action.class, action);
+        if (item instanceof CheckMenuItem checkItem) {
             action.followSelected(checkItem.getProperties(), checkItem::setSelected);
             // The item checks itself when chosen: it is set back to what the action toggled once performed
             checkItem.setOnAction(event -> {
                 action.perform();
                 checkItem.setSelected(action.isSelected());
             });
-            item = checkItem;
         } else {
-            item = new MenuItem(action.getText());
             item.setOnAction(event -> action.perform());
         }
-        item.getProperties().put(Action.class, action);
         item.textProperty().bind(action.textProperty());
         item.setMnemonicParsing(false);
         item.acceleratorProperty().bind(action.acceleratorProperty());
         item.disableProperty().bind(action.disabledProperty());
-        if (action.getIcon() != null) {
-            item.setGraphic(new IconView(action.getIcon()));
-        }
-        return item;
+        item.setGraphic(action.getIcon() == null ? null : new IconView(action.getIcon()));
+    }
+
+    /**
+     * The group a menu follows, through the listener the menu holds and the weak one the group holds.
+     */
+    private record Following(ActionGroup group, ListChangeListener<ActionElement> listener,
+                             WeakListChangeListener<ActionElement> weakListener) {
     }
 }

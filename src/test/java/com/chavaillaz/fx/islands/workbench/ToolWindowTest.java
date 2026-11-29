@@ -118,4 +118,26 @@ class ToolWindowTest {
 
         assertThatNullPointerException().isThrownBy(toolWindow::createContent).withMessageContaining("log");
     }
+
+    @Test
+    @DisplayName("Takes its identity from its constructor, as FXML gives it, its content and actions afterwards")
+    void takesIdentityFromConstructor() {
+        KeyCombination accelerator = KeyCombination.keyCombination("Shortcut+9");
+        ToolWindow toolWindow = new ToolWindow("log", "Log", Icons.LIST, accelerator);
+        StackPane content = new StackPane();
+        toolWindow.setContent(content);
+
+        assertThat(toolWindow.getContent()).isSameAs(content);
+        assertThat(toolWindow.getAnchor()).isEqualTo(ToolWindowAnchor.LEFT);
+        assertThat(toolWindow.getWidth()).isEqualTo(ToolWindow.DEFAULT_WIDTH);
+        assertThat(toolWindow.getHeight()).isEqualTo(ToolWindow.DEFAULT_HEIGHT);
+        assertThat(toolWindow.getToggleAction().getId()).isEqualTo("log.toggle");
+        assertThat(toolWindow.getToggleAction().getIcon()).isEqualTo(Icons.LIST);
+        assertThat(toolWindow.getToggleAction().getDefaultAccelerator()).isEqualTo(accelerator);
+        toolWindow.setTitle("Log (2)");
+        assertThat(toolWindow.getToggleAction().getText()).isEqualTo("Log (2)");
+        toolWindow.getToggleAction().perform();
+        assertThat(toolWindow.isVisible()).isFalse();
+        assertThatIllegalArgumentException().isThrownBy(() -> new ToolWindow("", "Log", Icons.LIST, null));
+    }
 }

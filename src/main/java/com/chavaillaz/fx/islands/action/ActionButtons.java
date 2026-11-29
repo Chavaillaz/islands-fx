@@ -24,7 +24,8 @@ import com.chavaillaz.fx.islands.icon.Icons;
  * hovered or pressed, their tooltip giving the text and shortcut of the action.
  * <p>
  * The buttons carry the style class {@code action-button}. They do not take the keyboard focus, which stays where the
- * user works, the shortcuts of the actions standing for them.
+ * user works, the shortcuts of the actions standing for them. A button an FXML file declares shows an action through
+ * the static property {@code ActionButtons.action}, such as {@code <Button ActionButtons.action="$refresh"/>}.
  */
 public final class ActionButtons {
 
@@ -49,24 +50,52 @@ public final class ActionButtons {
      * @return a toggle button reflecting whether a toggle action is selected, a button otherwise
      */
     public static ButtonBase create(Action action, double iconSize) {
-        ButtonBase button;
-        if (action.isToggle()) {
-            ToggleButton toggleButton = new ToggleButton();
+        ButtonBase button = action.isToggle() ? new ToggleButton() : new Button();
+        show(button, action, iconSize);
+        return button;
+    }
+
+    /**
+     * Makes a button the application created show an action, as a button {@link #create(Action) created} for it does,
+     * such as a button an FXML file declares.
+     *
+     * @param button the button, a toggle button for a toggle action and a button otherwise
+     * @param action the action
+     * @throws IllegalArgumentException when the button and the action do not match
+     */
+    public static void setAction(ButtonBase button, Action action) {
+        if (action.isToggle() != button instanceof ToggleButton) {
+            throw new IllegalArgumentException("The action " + action.getId()
+                    + (action.isToggle() ? " toggles a state, shown by a toggle button" : " shows in a button"));
+        }
+        show(button, action, IconView.GRID);
+    }
+
+    /**
+     * Gives the action a button shows.
+     *
+     * @param button the button
+     * @return the action, or {@code null} for a button showing none
+     */
+    public static @Nullable Action getAction(ButtonBase button) {
+        return button.getProperties().get(Action.class) instanceof Action action ? action : null;
+    }
+
+    private static void show(ButtonBase button, Action action, double iconSize) {
+        button.getProperties().put(Action.class, action);
+        if (button instanceof ToggleButton toggleButton) {
             action.followSelected(toggleButton.getProperties(), toggleButton::setSelected);
             // The button toggles itself when fired: it is set back to what the action toggled once performed
             toggleButton.setOnAction(event -> {
                 action.perform();
                 toggleButton.setSelected(action.isSelected());
             });
-            button = toggleButton;
         } else {
-            button = new Button();
             button.setOnAction(event -> action.perform());
         }
-        configure(button, action.getText(), action.getIcon(), action.tooltip(), iconSize);
+        configure(button, action.getIcon(), iconSize);
         follow(button, action);
         button.disableProperty().bind(action.disabledProperty());
-        return button;
     }
 
     /**
@@ -74,12 +103,17 @@ public final class ActionButtons {
      * shortcut of the action as well, and the text standing for it in the screen readers.
      */
     private static void follow(ButtonBase button, Action action) {
+        button.textProperty().unbind();
         if (action.getIcon() == null) {
             button.textProperty().bind(action.textProperty());
+        } else {
+            button.setText("");
         }
         button.accessibleTextProperty().bind(action.textProperty());
-        button.getTooltip().textProperty().bind(Bindings.createStringBinding(action::tooltip,
+        Tooltip tooltip = new Tooltip();
+        tooltip.textProperty().bind(Bindings.createStringBinding(action::tooltip,
                 action.textProperty(), action.descriptionProperty(), action.acceleratorProperty()));
+        button.setTooltip(tooltip);
     }
 
     /**
@@ -109,7 +143,9 @@ public final class ActionButtons {
      */
     public static Button createMenuButton(String text, Icon icon, ContextMenu menu, double iconSize) {
         Button button = new Button();
-        configure(button, text, icon, text, iconSize);
+        configure(button, icon, iconSize);
+        button.setTooltip(new Tooltip(text));
+        button.setAccessibleText(text);
         // A click on the button while the menu shows only hides it, the menu consuming the clicks hiding it
         button.setOnAction(event -> menu.show(button, Side.BOTTOM, 0, 4));
         return button;
@@ -184,16 +220,9 @@ public final class ActionButtons {
                 .toArray(Observable[]::new);
     }
 
-    private static void configure(ButtonBase button, String text, @Nullable Icon icon, String tooltip,
-                                  double iconSize) {
+    private static void configure(ButtonBase button, @Nullable Icon icon, double iconSize) {
         button.getStyleClass().setAll("action-button");
-        if (icon != null) {
-            button.setGraphic(new IconView(icon, iconSize));
-        } else {
-            button.setText(text);
-        }
-        button.setTooltip(new Tooltip(tooltip));
-        button.setAccessibleText(text);
+        button.setGraphic(icon == null ? null : new IconView(icon, iconSize));
         button.setMnemonicParsing(false);
         button.setFocusTraversable(false);
     }
