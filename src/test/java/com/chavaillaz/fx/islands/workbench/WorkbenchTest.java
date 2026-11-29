@@ -556,20 +556,25 @@ class WorkbenchTest {
         file.getItems().add(new Menu("Recent", null, refresh));
         workbench.getMainToolbar().getLeftItems().add(new TitleWidget("Record Explorer"));
         Scene scene = scene();
-        assertThat(workbench.getMainToolbar().getLeftItems()).hasSize(1);
+        HBox left = (HBox) workbench.getMainToolbar().lookup(".toolbar-left");
+        assertThat(left.getChildren()).hasSize(1);
 
         workbench.getMainMenu().add(file);
         assertThat(workbench.hasSystemMenuBar()).isFalse();
         assertThat(stage.getStyle()).isEqualTo(StageStyle.EXTENDED);
         assertThat(stage.getScene()).isSameAs(scene);
-        assertThat(workbench.getMainToolbar().getLeftItems().getFirst())
+        assertThat(workbench.getMainToolbar().getLeftItems()).hasSize(1);
+        assertThat(left.getChildren().getFirst())
                 .isInstanceOfSatisfying(ButtonBase.class,
                         button -> assertThat(button.getAccessibleText()).isEqualTo("Main Menu"));
         pressControl(scene, KeyCode.R);
         assertThat(refreshed.get()).isTrue();
 
+        // The button stays first, out of the items of the application, whatever they become
+        workbench.getMainToolbar().getLeftItems().setAll(new TitleWidget("Order Desk"));
+        assertThat(left.getChildren()).hasSize(2).first().isInstanceOf(ButtonBase.class);
         workbench.getMainMenu().clear();
-        assertThat(workbench.getMainToolbar().getLeftItems()).hasSize(1);
+        assertThat(left.getChildren()).hasSize(1);
     }
 
     @Test
@@ -616,7 +621,7 @@ class WorkbenchTest {
                     assertThat(((MenuBar) menuBar).getMenus()).hasSize(1);
                     assertThat(menuBar.isManaged()).isFalse();
                 });
-        assertThat(systemWorkbench.getMainToolbar().getLeftItems()).isEmpty();
+        assertThat(systemWorkbench.getMainToolbar().menuButtonProperty().get()).isNull();
         assertThat(systemWorkbench.hasSystemMenuBar()).isTrue();
         pressControl(scene, KeyCode.DIGIT1);
         assertThat(toggled.get()).isZero();
@@ -629,7 +634,8 @@ class WorkbenchTest {
         toolbarWorkbench.getMainMenu().add(new Menu("File"));
 
         assertThat(toolbarWorkbench.hasSystemMenuBar()).isFalse();
-        assertThat(toolbarWorkbench.getMainToolbar().getLeftItems()).singleElement().isInstanceOf(ButtonBase.class);
+        assertThat(toolbarWorkbench.getMainToolbar().menuButtonProperty().get()).isInstanceOf(ButtonBase.class);
+        assertThat(toolbarWorkbench.getMainToolbar().getLeftItems()).isEmpty();
         assertThat(new Workbench(MainMenuPlacement.SYSTEM).hasSystemMenuBar())
                 .isEqualTo(System.getProperty("os.name").toLowerCase(Locale.ROOT).startsWith("mac"));
     }

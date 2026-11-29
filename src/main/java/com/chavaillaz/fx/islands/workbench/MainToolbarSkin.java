@@ -1,5 +1,8 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javafx.beans.binding.Bindings;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -11,7 +14,7 @@ import com.chavaillaz.fx.islands.internal.FillingSkin;
 
 /**
  * The skin of a {@link MainToolbar}: the header bar of the window, holding the items of the toolbar in a row on its
- * left, in its middle and on its right.
+ * left, after the button of the main menu, in its middle and on its right.
  */
 final class MainToolbarSkin extends FillingSkin<MainToolbar> {
 
@@ -33,11 +36,13 @@ final class MainToolbarSkin extends FillingSkin<MainToolbar> {
         bar.setLeft(left);
         bar.setCenter(center);
         bar.setRight(right);
+        registerListChangeListener(toolbar.getLeftItems(), change -> showLeft());
+        registerChangeListener(toolbar.menuButtonProperty(), observable -> showLeft());
     }
 
     @Override
     public void install() {
-        Bindings.bindContent(left.getChildren(), getSkinnable().getLeftItems());
+        showLeft();
         Bindings.bindContent(center.getChildren(), getSkinnable().getCenterItems());
         Bindings.bindContent(right.getChildren(), getSkinnable().getRightItems());
         getChildren().setAll(bar);
@@ -53,7 +58,6 @@ final class MainToolbarSkin extends FillingSkin<MainToolbar> {
         if (getSkinnable() == null) {
             return;
         }
-        Bindings.unbindContent(left.getChildren(), getSkinnable().getLeftItems());
         Bindings.unbindContent(center.getChildren(), getSkinnable().getCenterItems());
         Bindings.unbindContent(right.getChildren(), getSkinnable().getRightItems());
         left.getChildren().clear();
@@ -61,5 +65,15 @@ final class MainToolbarSkin extends FillingSkin<MainToolbar> {
         right.getChildren().clear();
         getChildren().remove(bar);
         super.dispose();
+    }
+
+    private void showLeft() {
+        List<Node> items = new ArrayList<>();
+        Node menuButton = getSkinnable().menuButtonProperty().get();
+        if (menuButton != null) {
+            items.add(menuButton);
+        }
+        items.addAll(getSkinnable().getLeftItems());
+        left.getChildren().setAll(items);
     }
 }

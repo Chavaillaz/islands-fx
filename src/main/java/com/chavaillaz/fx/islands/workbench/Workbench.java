@@ -416,15 +416,11 @@ public final class Workbench extends Control {
     }
 
     /**
-     * Heads the main toolbar with the button of the main menu while it holds a menu.
+     * Heads the main toolbar with the button of the main menu while it holds a menu, out of the items of the
+     * application.
      */
     private void showMainMenuButton() {
-        ObservableList<Node> items = mainToolbar.getLeftItems();
-        if (mainMenu.isEmpty()) {
-            items.remove(mainMenuButton);
-        } else if (!items.contains(mainMenuButton)) {
-            items.addFirst(mainMenuButton);
-        }
+        mainToolbar.menuButtonProperty().set(mainMenu.isEmpty() ? null : mainMenuButton);
     }
 
     /**

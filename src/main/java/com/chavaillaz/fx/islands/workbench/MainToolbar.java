@@ -1,5 +1,7 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.WritableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -7,6 +9,7 @@ import javafx.css.StyleableProperty;
 import javafx.scene.Node;
 import javafx.scene.control.Control;
 import javafx.scene.control.Skin;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The toolbar along the top of the window: the widgets naming what the window shows on the left, those of the middle,
@@ -28,6 +31,7 @@ public final class MainToolbar extends Control {
     private final ObservableList<Node> leftItems = FXCollections.observableArrayList();
     private final ObservableList<Node> centerItems = FXCollections.observableArrayList();
     private final ObservableList<Node> rightItems = FXCollections.observableArrayList();
+    private final ObjectProperty<@Nullable Node> menuButton = new SimpleObjectProperty<>(this, "menuButton");
 
     /**
      * Creates a toolbar holding no item yet.
@@ -42,8 +46,8 @@ public final class MainToolbar extends Control {
     }
 
     /**
-     * Gives the items on the left of the toolbar, which name what the window shows, the button of the main menu first
-     * where the toolbar holds it.
+     * Gives the items on the left of the toolbar, which name what the window shows, after the button of the main menu
+     * where the toolbar holds it, which stands out of the list.
      *
      * @return the modifiable list of the items, from left to right
      */
@@ -72,6 +76,13 @@ public final class MainToolbar extends Control {
     @Override
     protected Skin<?> createDefaultSkin() {
         return new MainToolbarSkin(this);
+    }
+
+    /**
+     * Gives the button of the main menu, standing before the items on the left while the workbench gives one.
+     */
+    ObjectProperty<@Nullable Node> menuButtonProperty() {
+        return menuButton;
     }
 
     /**
