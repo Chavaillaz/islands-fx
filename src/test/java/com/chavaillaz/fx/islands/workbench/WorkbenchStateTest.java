@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.prefs.Preferences;
 import java.util.stream.Stream;
 import javafx.application.ColorScheme;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Tab;
@@ -150,6 +151,36 @@ class WorkbenchStateTest {
         assertThat(log.getAnchor()).isEqualTo(ToolWindowAnchor.RIGHT);
         assertThat(structure.getWeight()).isEqualTo(2.5);
         assertThat(records.getWorkbench()).isSameAs(workbench);
+    }
+
+    @Test
+    @DisplayName("Leaves to their binding the parts the application binds, restoring the others")
+    void leavesBoundPartsToTheirBinding() {
+        log.visibleProperty().bind(new SimpleBooleanProperty(true));
+        themes.modeProperty().bind(new SimpleObjectProperty<>(ThemeMode.LIGHT));
+        Action refresh = Action.builder("records.refresh", "Refresh").handler(() -> { }).build();
+        refresh.acceleratorProperty().bind(new SimpleObjectProperty<>(keyCombination("F5")));
+        workbench.getActionRegistry().getActions().add(refresh);
+        EditorTab tab = new EditorTab("SO-10042");
+        tab.pinnedProperty().bind(new SimpleBooleanProperty(false));
+        store.values.putAll(Map.of(
+                "theme", "DARK",
+                "toolWindow.log.visible", "false",
+                "toolWindow.log.height", "180",
+                "shortcut.records.refresh", "Ctrl+R",
+                "tab.0.id", "SO-10042",
+                "tab.0.pinned", "true"));
+        WorkbenchState state = new WorkbenchState(store);
+        state.restore(stage, workbench, themes);
+        ContentTabs tabs = new ContentTabs();
+        state.restoreTabs(tabs, id -> tab);
+
+        assertThat(log.isVisible()).isTrue();
+        assertThat(log.getHeight()).isEqualTo(180);
+        assertThat(themes.getMode()).isEqualTo(ThemeMode.LIGHT);
+        assertThat(refresh.getAccelerator()).isEqualTo(keyCombination("F5"));
+        assertThat(tabs.getTabs()).containsExactly(tab);
+        assertThat(tab.isPinned()).isFalse();
     }
 
     @Test

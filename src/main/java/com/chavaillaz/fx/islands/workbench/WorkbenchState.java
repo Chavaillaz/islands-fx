@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import javafx.beans.InvalidationListener;
+import javafx.beans.property.Property;
 import javafx.event.EventHandler;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Tab;
@@ -35,7 +36,8 @@ import com.chavaillaz.fx.islands.theme.ThemeManager;
  * and by {@link #save()}, which an application calls from {@code Application.stop()}, since {@code Platform.exit()}
  * hides no window. The bounds saved are those of the window neither maximized, iconified nor in full screen, and bounds
  * standing on no screen any more are left out. What was saved of a tool window or an action the window no longer holds
- * is kept for the next run. A store that cannot be read or written is logged rather than failing.
+ * is kept for the next run, and a part the application binds, such as the visibility of a tool window, is left to its
+ * binding. A store that cannot be read or written is logged rather than failing.
  */
 public final class WorkbenchState {
 
@@ -89,9 +91,7 @@ public final class WorkbenchState {
         this.workbench = workbench;
         this.themes = themes;
         WindowState saved = load();
-        if (saved.theme() != null) {
-            themes.setMode(saved.theme());
-        }
+        restore(themes.modeProperty(), saved.theme());
         restoreToolWindows(saved);
         restoreShortcuts(saved);
         restoreBounds(saved);
@@ -139,7 +139,7 @@ public final class WorkbenchState {
                 contentTabs.getTabs().add(tab);
             }
             if (tab instanceof EditorTab editor) {
-                editor.setPinned(saved.pinned());
+                restore(editor.pinnedProperty(), saved.pinned());
             }
             if (saved.selected()) {
                 selected = tab;
@@ -238,26 +238,17 @@ public final class WorkbenchState {
         // A tool window shown or moved takes the size of another one showing on its side, not restored yet
         for (ToolWindow toolWindow : workbench.getToolWindows()) {
             WindowState.ToolWindowState each = saved.toolWindow(toolWindow.getId());
-            if (each != null && each.anchor() != null) {
-                toolWindow.setAnchor(each.anchor());
-            }
-            if (each != null && each.visible() != null) {
-                toolWindow.setVisible(each.visible());
+            if (each != null) {
+                restore(toolWindow.anchorProperty(), each.anchor());
+                restore(toolWindow.visibleProperty(), each.visible());
             }
         }
         for (ToolWindow toolWindow : workbench.getToolWindows()) {
             WindowState.ToolWindowState each = saved.toolWindow(toolWindow.getId());
-            if (each == null) {
-                continue;
-            }
-            if (each.width() != null) {
-                toolWindow.setWidth(each.width());
-            }
-            if (each.height() != null) {
-                toolWindow.setHeight(each.height());
-            }
-            if (each.weight() != null) {
-                toolWindow.setWeight(each.weight());
+            if (each != null) {
+                restore(toolWindow.widthProperty(), each.width());
+                restore(toolWindow.heightProperty(), each.height());
+                restore(toolWindow.weightProperty(), each.weight());
             }
         }
         List<ToolWindow> order = new ArrayList<>(workbench.getToolWindows());
@@ -279,9 +270,18 @@ public final class WorkbenchState {
         }
         for (Action action : workbench.getActionRegistry().getKnownActions()) {
             KeyCombination shortcut = saved.shortcuts().get(action.getId());
-            if (shortcut != null) {
+            if (shortcut != null && !action.acceleratorProperty().isBound()) {
                 action.setAccelerator(shortcut == KeyCombination.NO_MATCH ? null : shortcut);
             }
+        }
+    }
+
+    /**
+     * Gives a part of the window the value saved, unless none was or the application binds it.
+     */
+    private static <T> void restore(Property<T> property, @Nullable T value) {
+        if (value != null && !property.isBound()) {
+            property.setValue(value);
         }
     }
 
