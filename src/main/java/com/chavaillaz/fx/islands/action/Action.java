@@ -79,6 +79,7 @@ public final class Action implements ActionElement {
      * @param id   the identifier of the action, unique in the application, such as {@code records.refresh}
      * @param text the text of the action, as menus show it
      * @return the builder of the action
+     * @throws IllegalArgumentException when the identifier is blank
      */
     public static Builder builder(String id, String text) {
         return new Builder(id, text);
@@ -283,7 +284,10 @@ public final class Action implements ActionElement {
         private @Nullable Runnable handler;
 
         private Builder(String id, String text) {
-            this.id = requireNonNull(id, "id");
+            if (requireNonNull(id, "id").isBlank()) {
+                throw new IllegalArgumentException("An action needs an identifier");
+            }
+            this.id = id;
             this.text = requireNonNull(text, "text");
         }
 

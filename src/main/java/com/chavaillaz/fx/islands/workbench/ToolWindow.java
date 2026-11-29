@@ -102,6 +102,7 @@ public final class ToolWindow {
      * @param icon    the icon of its button
      * @param content what the tool window shows under its header
      * @return the builder of the tool window
+     * @throws IllegalArgumentException when the identifier is blank
      */
     public static Builder builder(String id, String title, Icon icon, Node content) {
         return new Builder(id, title, icon, content);
@@ -380,7 +381,10 @@ public final class ToolWindow {
         private List<Action> actions = List.of();
 
         private Builder(String id, String title, Icon icon, Node content) {
-            this.id = requireNonNull(id, "id");
+            if (requireNonNull(id, "id").isBlank()) {
+                throw new IllegalArgumentException("A tool window needs an identifier");
+            }
+            this.id = id;
             this.title = requireNonNull(title, "title");
             this.icon = requireNonNull(icon, "icon");
             this.content = requireNonNull(content, "content");

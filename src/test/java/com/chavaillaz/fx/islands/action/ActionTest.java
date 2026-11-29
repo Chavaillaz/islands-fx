@@ -1,6 +1,7 @@
 package com.chavaillaz.fx.islands.action;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import java.lang.ref.WeakReference;
@@ -130,6 +131,13 @@ class ActionTest {
         assertThatNullPointerException()
                 .isThrownBy(builder::build)
                 .withMessageContaining("test.nothing");
+    }
+
+    @Test
+    @DisplayName("Needs an identifier, which the registry and the state of the window know it by")
+    void needsIdentifier() {
+        assertThatIllegalArgumentException().isThrownBy(() -> Action.builder(" ", "Nothing"));
+        assertThatNullPointerException().isThrownBy(() -> Action.builder(null, "Nothing"));
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.chavaillaz.fx.islands.workbench;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.StackPane;
@@ -59,6 +60,13 @@ class ToolWindowTest {
 
         toggle.perform();
         assertThat(toolWindow.visibleProperty().get()).isTrue();
+    }
+
+    @Test
+    @DisplayName("Needs an identifier, which its state is saved under")
+    void needsIdentifier() {
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> ToolWindow.builder("", "Orders", Icons.RECORDS, new StackPane()));
     }
 
     @Test
