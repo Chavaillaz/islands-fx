@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static java.util.Comparator.comparing;
 import static javafx.scene.input.KeyCombination.keyCombination;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -148,6 +149,17 @@ class ActionRegistryTest {
                 .satisfies(action -> assertThat(action).isNotSameAs(refresh));
         registry.getActions().clear();
         assertThat(registry.getActions()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Sorts the actions registered as a list does")
+    void sortsActionsRegistered() {
+        Action refresh = action("records.refresh", "Ctrl+R");
+        Action export = action("records.export", "Ctrl+E");
+        registry.getActions().addAll(refresh, export);
+
+        registry.getActions().sort(comparing(Action::getId));
+        assertThat(registry.getActions()).containsExactly(export, refresh);
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static java.util.Comparator.comparing;
 import static javafx.collections.FXCollections.observableArrayList;
 import static javafx.scene.input.KeyCombination.keyCombination;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -423,6 +424,21 @@ class WorkbenchTest {
                 .isThrownBy(() -> workbench.getToolWindows().add(toolWindow("records", ToolWindowAnchor.RIGHT)))
                 .withMessageContaining("records");
         assertThat(workbench.getToolWindows()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Sorts its tool windows as a list does, each staying docked")
+    void sortsToolWindows() {
+        ToolWindow orders = toolWindow("orders", ToolWindowAnchor.LEFT);
+        ToolWindow customers = toolWindow("customers", ToolWindowAnchor.LEFT);
+        workbench.getToolWindows().addAll(orders, customers);
+        scene();
+
+        workbench.getToolWindows().sort(comparing(ToolWindow::getId));
+        assertThat(workbench.getToolWindows()).containsExactly(customers, orders);
+        assertThat(skin().getStripe(Side.LEFT).getButtons())
+                .containsExactly(skin().getButton(customers), skin().getButton(orders));
+        assertThat(orders.getWorkbench()).isSameAs(workbench);
     }
 
     @Test

@@ -7,6 +7,7 @@ import static javafx.scene.input.KeyCombination.keyCombination;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -675,6 +676,18 @@ public final class Workbench extends Control {
         @Override
         protected ToolWindow doRemove(int index) {
             return list.remove(index);
+        }
+
+        /**
+         * Sorts the tool windows at once: set one by one, as a list sorts by default, one would stand twice meanwhile.
+         */
+        @Override
+        public void sort(@Nullable Comparator<? super ToolWindow> comparator) {
+            List<ToolWindow> sorted = new ArrayList<>(list);
+            sorted.sort(comparator);
+            if (!sorted.equals(list)) {
+                setAll(sorted);
+            }
         }
 
         private void check(ToolWindow toolWindow, @Nullable ToolWindow replaced) {

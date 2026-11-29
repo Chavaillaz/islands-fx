@@ -4,6 +4,7 @@ import static java.util.Objects.requireNonNull;
 import static java.util.Objects.requireNonNullElse;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -311,6 +312,18 @@ public final class ActionRegistry {
         @Override
         protected Action doRemove(int index) {
             return list.remove(index);
+        }
+
+        /**
+         * Sorts the actions at once: set one by one, as a list sorts by default, one would stand twice meanwhile.
+         */
+        @Override
+        public void sort(@Nullable Comparator<? super Action> comparator) {
+            List<Action> sorted = new ArrayList<>(list);
+            sorted.sort(comparator);
+            if (!sorted.equals(list)) {
+                setAll(sorted);
+            }
         }
 
         private void check(Action action, @Nullable Action replaced) {
