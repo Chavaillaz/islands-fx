@@ -35,7 +35,7 @@ final class ContentTabsSkin extends TabPaneSkin {
     private final HBox actionBar = new HBox(SPACING);
     private final ContextMenu menu = new ContextMenu();
     private final EventHandler<ContextMenuEvent> onMenuRequested = this::showMenu;
-    private final EventHandler<MouseEvent> onPinPressed = this::unpinOnPress;
+    private final EventHandler<MouseEvent> onPressed = this::pressed;
     private @Nullable Tab menuTab;
 
     ContentTabsSkin(ContentTabs tabs) {
@@ -53,7 +53,7 @@ final class ContentTabsSkin extends TabPaneSkin {
         super.install();
         getChildren().add(actionBar);
         getSkinnable().addEventHandler(ContextMenuEvent.CONTEXT_MENU_REQUESTED, onMenuRequested);
-        getSkinnable().addEventFilter(MouseEvent.MOUSE_PRESSED, onPinPressed);
+        getSkinnable().addEventFilter(MouseEvent.MOUSE_PRESSED, onPressed);
     }
 
     @Override
@@ -63,7 +63,7 @@ final class ContentTabsSkin extends TabPaneSkin {
         }
         menu.hide();
         getSkinnable().removeEventHandler(ContextMenuEvent.CONTEXT_MENU_REQUESTED, onMenuRequested);
-        getSkinnable().removeEventFilter(MouseEvent.MOUSE_PRESSED, onPinPressed);
+        getSkinnable().removeEventFilter(MouseEvent.MOUSE_PRESSED, onPressed);
         getChildren().remove(actionBar);
         super.dispose();
     }
@@ -145,6 +145,15 @@ final class ContentTabsSkin extends TabPaneSkin {
             menu.show(getSkinnable(), event.getScreenX(), event.getScreenY());
             event.consume();
         }
+    }
+
+    /**
+     * Hides the menu of the tabs on a press in the tab pane, then unpins a pinned tab when its pin is pressed.
+     */
+    private void pressed(MouseEvent event) {
+        // The tab pane owns the menu, which a press on its owner leaves showing, in the content of a tab as well
+        menu.hide();
+        unpinOnPress(event);
     }
 
     /**

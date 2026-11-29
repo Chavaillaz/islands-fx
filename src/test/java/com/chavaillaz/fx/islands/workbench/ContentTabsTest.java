@@ -223,6 +223,33 @@ class ContentTabsTest {
     }
 
     @Test
+    @DisplayName("Hides the menu of a tab once the user presses elsewhere, on another tab or in the content")
+    void hidesMenuOnPressElsewhere() {
+        Scene scene = shown(600);
+        Stage stage = new Stage();
+        stage.setScene(scene);
+        stage.show();
+        try {
+            ContentTabsSkin skin = (ContentTabsSkin) tabs.getSkin();
+            requestMenu(header(second));
+            assertThat(skin.getMenu().isShowing()).isTrue();
+            press(header(first));
+            assertThat(skin.getMenu().isShowing()).isFalse();
+
+            requestMenu(header(second));
+            press(first.getContent());
+            assertThat(skin.getMenu().isShowing()).isFalse();
+        } finally {
+            stage.hide();
+        }
+    }
+
+    private static void press(Node node) {
+        node.fireEvent(new MouseEvent(MouseEvent.MOUSE_PRESSED, 0, 0, 0, 0, MouseButton.PRIMARY, 1, false, false,
+                false, false, true, false, false, false, false, true, null));
+    }
+
+    @Test
     @DisplayName("Moves a tab pinned after those pinned, keeping it open when the others close and its selection")
     void pinsTab() {
         EditorTab third = new EditorTab("SO-10044", new Label("Grace Hopper"));
