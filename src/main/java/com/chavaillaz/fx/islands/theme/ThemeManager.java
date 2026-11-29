@@ -2,6 +2,7 @@ package com.chavaillaz.fx.islands.theme;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.requireNonNullElse;
+import static javafx.beans.binding.Bindings.createBooleanBinding;
 import static javafx.beans.binding.Bindings.createObjectBinding;
 
 import java.util.ArrayList;
@@ -106,7 +107,7 @@ public final class ThemeManager {
     public ThemeManager(ThemeMode mode, ObservableValue<ColorScheme> systemColorScheme) {
         this.mode = new SimpleObjectProperty<>(this, "mode", mode);
         theme.bind(createObjectBinding(
-                () -> requireNonNullElse(this.mode.get(), ThemeMode.SYSTEM).resolve(systemColorScheme.getValue())
+                () -> getMode().resolve(systemColorScheme.getValue())
                         == ColorScheme.DARK ? getDarkTheme() : getLightTheme(),
                 this.mode, systemColorScheme, lightTheme, darkTheme));
     }
@@ -114,7 +115,7 @@ public final class ThemeManager {
     /**
      * Gives the theme the user chose, which the theme applied follows.
      *
-     * @return the property of the choice
+     * @return the property of the choice, following the system while {@code null}
      */
     public ObjectProperty<ThemeMode> modeProperty() {
         return mode;
@@ -126,7 +127,7 @@ public final class ThemeManager {
      * @return the choice
      */
     public ThemeMode getMode() {
-        return mode.get();
+        return requireNonNullElse(mode.get(), ThemeMode.SYSTEM);
     }
 
     /**
@@ -386,7 +387,7 @@ public final class ThemeManager {
 
     private Action createChoice(ThemeMode choice) {
         return Action.builder("theme." + choice.name().toLowerCase(Locale.ROOT), choice.displayName())
-                .selected(mode.isEqualTo(choice))
+                .selected(createBooleanBinding(() -> getMode() == choice, mode))
                 .handler(() -> setMode(choice))
                 .build();
     }

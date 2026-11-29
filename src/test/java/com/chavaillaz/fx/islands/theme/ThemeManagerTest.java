@@ -204,6 +204,12 @@ class ThemeManagerTest {
         choices.get(1).perform();
         assertThat(themes.getMode()).isEqualTo(ThemeMode.DARK);
         assertThat(choices).extracting(Action::isSelected).containsExactly(false, true, false);
+
+        // A choice missing, such as one bound to a setting not read yet, follows the system
+        themes.modeProperty().set(null);
+        assertThat(themes.getMode()).isEqualTo(ThemeMode.SYSTEM);
+        assertThat(themes.getTheme()).isSameAs(Theme.LIGHT);
+        assertThat(choices).extracting(Action::isSelected).containsExactly(false, false, true);
     }
 
     @Test
