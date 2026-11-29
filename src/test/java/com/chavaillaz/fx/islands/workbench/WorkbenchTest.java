@@ -11,6 +11,8 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.collections.FXCollections;
 import javafx.css.PseudoClass;
+import javafx.event.EventType;
+import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Side;
 import javafx.scene.Node;
@@ -18,6 +20,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.CheckMenuItem;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Menu;
@@ -27,15 +30,19 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import javafx.stage.Window;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -103,6 +110,11 @@ class WorkbenchTest {
         target.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, true, false, false));
     }
 
+    private static void mouse(Node node, EventType<MouseEvent> type, double sceneX, double sceneY) {
+        node.fireEvent(new MouseEvent(type, sceneX, sceneY, sceneX, sceneY, MouseButton.PRIMARY, 1, false, false,
+                false, false, type != MouseEvent.MOUSE_RELEASED, false, false, false, false, false, null));
+    }
+
     @Test
     @DisplayName("Lays out the toolbar, the stripes, the islands and the status bar, taking no focus")
     void laysOutItsParts() {
@@ -151,8 +163,7 @@ class WorkbenchTest {
         assertThat(header.getStyleClass()).contains("tool-window-header");
         assertThat(((Label) header.getChildren().getFirst()).getText()).isEqualTo("Orders");
         assertThat(header.getChildren()).filteredOn(ButtonBase.class::isInstance).hasSize(2);
-        assertThat(skin().getStripe(Side.LEFT).getButtons()).singleElement()
-                .satisfies(button -> assertThat(button.getStyleClass()).contains("stripe-button"));
+        assertThat(skin().getButton(toolWindow).getStyleClass()).contains("stripe-button");
 
         ((ButtonBase) header.getChildren().getLast()).fire();
         assertThat(toolWindow.isVisible()).isFalse();
@@ -174,8 +185,7 @@ class WorkbenchTest {
         toolWindow.setTitle("Problems (3)");
         toolWindow.getActions().add(refresh);
         assertThat(((Label) header.getChildren().getFirst()).getText()).isEqualTo("Problems (3)");
-        assertThat(((ButtonBase) skin().getStripe(Side.LEFT).getButtons().getFirst()).getTooltip().getText())
-                .startsWith("Problems (3)");
+        assertThat(skin().getButton(toolWindow).getTooltip().getText()).startsWith("Problems (3)");
         assertThat(header.getChildren()).filteredOn(ButtonBase.class::isInstance).hasSize(2);
         pressControl(scene, KeyCode.R);
         assertThat(refreshed.get()).isTrue();
@@ -337,43 +347,134 @@ class WorkbenchTest {
     }
 
     @Test
-    @DisplayName("Docks a tool window on the right, its button on the stripe of the right")
-    void docksToolWindowOnRight() {
-        workbench.getToolWindows().add(toolWindow("structure", ToolWindowAnchor.RIGHT));
+    @DisplayName("Moves a tool window to another side as the user does, the stripes following its order")
+    void movesToolWindow() {
+        ToolWindow orders = toolWindow("orders", ToolWindowAnchor.LEFT);
+        ToolWindow customers = toolWindow("customers", ToolWindowAnchor.LEFT);
+        ToolWindow properties = toolWindow("properties", ToolWindowAnchor.RIGHT);
+        workbench.getToolWindows().addAll(orders, customers, properties);
         scene();
 
+        workbench.move(customers, ToolWindowAnchor.RIGHT, 0);
+        assertThat(customers.getAnchor()).isEqualTo(ToolWindowAnchor.RIGHT);
+        assertThat(workbench.getToolWindows()).containsExactly(orders, customers, properties);
+        assertThat(skin().getStripe(Side.RIGHT).getButtons())
+                .containsExactly(skin().getButton(customers), skin().getButton(properties));
+
+        workbench.move(orders, ToolWindowAnchor.RIGHT, 5);
+        assertThat(workbench.getToolWindows()).containsExactly(customers, properties, orders);
         assertThat(skin().getStripe(Side.LEFT).isVisible()).isFalse();
+
+        workbench.move(properties, ToolWindowAnchor.BOTTOM, 0);
+        assertThat(skin().getStripe(Side.LEFT).getButtons()).containsExactly(skin().getButton(properties));
+        assertThat(orders.getWorkbench()).isSameAs(workbench);
+    }
+
+    @Test
+    @DisplayName("Moves a tool window dropped on another stripe, its button left unfired, both stripes showing meanwhile")
+    void movesToolWindowDropped() {
+        ToolWindow orders = toolWindow("orders", ToolWindowAnchor.LEFT);
+        workbench.getToolWindows().add(orders);
+        Scene scene = scene();
+        ButtonBase button = skin().getButton(orders);
+        Bounds start = button.localToScene(button.getLayoutBounds());
+
+        mouse(button, MouseEvent.MOUSE_PRESSED, start.getCenterX(), start.getCenterY());
+        mouse(button, MouseEvent.MOUSE_DRAGGED, start.getCenterX() + 40, start.getCenterY());
         assertThat(skin().getStripe(Side.RIGHT).isVisible()).isTrue();
-        assertThat(skin().getStripe(Side.RIGHT).getButtons()).singleElement()
-                .satisfies(button -> assertThat(button.getStyleClass()).contains("stripe-button"));
+        workbench.layout();
+        Bounds right = skin().getStripe(Side.RIGHT).localToScene(skin().getStripe(Side.RIGHT).getLayoutBounds());
+        mouse(button, MouseEvent.MOUSE_DRAGGED, right.getCenterX(), right.getMinY() + 10);
+        assertThat(button.getPseudoClassStates()).contains(PseudoClass.getPseudoClass("dragged"));
+        assertThat(scene.lookup(".stripe-right .stripe-drop-marker").isVisible()).isTrue();
+        mouse(button, MouseEvent.MOUSE_RELEASED, right.getCenterX(), right.getMinY() + 10);
+
+        assertThat(orders.getAnchor()).isEqualTo(ToolWindowAnchor.RIGHT);
+        assertThat(orders.isVisible()).isTrue();
+        assertThat(button.isArmed()).isFalse();
+        assertThat(button.getPseudoClassStates()).doesNotContain(PseudoClass.getPseudoClass("dragged"));
+        assertThat(scene.lookup(".stripe-right .stripe-drop-marker").isVisible()).isFalse();
+        assertThat(skin().getStripe(Side.RIGHT).getButtons()).containsExactly(button);
+
+        mouse(button, MouseEvent.MOUSE_PRESSED, 0, 0);
+        mouse(button, MouseEvent.MOUSE_RELEASED, 0, 0);
+        assertThat(orders.isVisible()).isFalse();
     }
 
     @Test
-    @DisplayName("Docks a tool window under the content, its button at the bottom of the left stripe")
-    void docksToolWindowAtBottom() {
-        ToolWindow records = toolWindow("records", ToolWindowAnchor.LEFT);
-        ToolWindow log = toolWindow("log", ToolWindowAnchor.BOTTOM);
-        workbench.getToolWindows().addAll(records, log);
+    @DisplayName("Drops a button at the bottom of the left stripe to dock its tool window under the content")
+    void dropsAtBottomOfLeftStripe() {
+        ToolWindow orders = toolWindow("orders", ToolWindowAnchor.LEFT);
+        ToolWindow log = toolWindow("log", ToolWindowAnchor.LEFT);
+        workbench.getToolWindows().addAll(orders, log);
         scene();
+        ToolWindowStripe left = skin().getStripe(Side.LEFT);
+        Bounds stripe = left.localToScene(left.getLayoutBounds());
 
-        ToolWindowStripe stripe = skin().getStripe(Side.LEFT);
-        assertThat(stripe.getButtons()).hasSize(2);
-        assertThat(((VBox) stripe.getChildren().getLast()).getChildren()).containsExactly(stripe.getButtons().getLast());
-        assertThat(log.getHeight()).isEqualTo(ToolWindow.DEFAULT_HEIGHT);
+        ToolWindowStripe.Target bottom = left.target(stripe.getCenterX(), stripe.getMaxY() - 2, skin().getButton(log));
+        assertThat(bottom).isNotNull();
+        assertThat(bottom.anchor()).isEqualTo(ToolWindowAnchor.BOTTOM);
+        ToolWindowStripe.Target top = left.target(stripe.getCenterX(), stripe.getMinY() + 1, skin().getButton(log));
+        assertThat(top.anchor()).isEqualTo(ToolWindowAnchor.LEFT);
+        assertThat(top.index()).isZero();
+        assertThat(left.target(stripe.getMaxX() + 50, stripe.getCenterY(), skin().getButton(log))).isNull();
+
+        workbench.move(log, bottom.anchor(), bottom.index());
+        assertThat(log.getAnchor()).isEqualTo(ToolWindowAnchor.BOTTOM);
     }
 
     @Test
-    @DisplayName("Shows one tool window at a time under the content")
-    void showsOneToolWindowAtBottom() {
+    @DisplayName("Moves a tool window from the menu of its button, or hides it from there")
+    void movesToolWindowFromMenu() {
+        ToolWindow orders = toolWindow("orders", ToolWindowAnchor.LEFT);
+        workbench.getToolWindows().add(orders);
+        shown();
+        ButtonBase button = skin().getButton(orders);
+
+        button.fireEvent(new ContextMenuEvent(ContextMenuEvent.CONTEXT_MENU_REQUESTED, 0, 0, 100, 100, false, null));
+        ContextMenu menu = (ContextMenu) Window.getWindows().stream().filter(ContextMenu.class::isInstance)
+                .findFirst().orElseThrow();
+        assertThat(menu.getItems()).extracting(MenuItem::getText)
+                .containsExactly("Move to Left", "Move to Right", "Move to Bottom", null, "Hide");
+        assertThat(menu.getItems().getFirst().isDisable()).isTrue();
+
+        menu.getItems().get(1).fire();
+        assertThat(orders.getAnchor()).isEqualTo(ToolWindowAnchor.RIGHT);
+        menu.getItems().get(4).fire();
+        assertThat(orders.isVisible()).isFalse();
+        menu.hide();
+    }
+
+    @Test
+    @DisplayName("Gives a tool window shown beside others on its side their size, so that the side keeps its size")
+    void matchesSideOfToolWindowShown() {
+        ToolWindow orders = toolWindow("orders", ToolWindowAnchor.LEFT);
+        ToolWindow customers = toolWindow("customers", ToolWindowAnchor.LEFT);
+        ToolWindow log = toolWindow("log", ToolWindowAnchor.BOTTOM);
+        ToolWindow problems = toolWindow("problems", ToolWindowAnchor.RIGHT);
+        workbench.getToolWindows().addAll(orders, customers, log, problems);
+        orders.setWidth(300);
+        customers.setVisible(false);
+        customers.setVisible(true);
+        assertThat(customers.getWidth()).isEqualTo(300);
+
+        log.setHeight(150);
+        problems.setAnchor(ToolWindowAnchor.BOTTOM);
+        assertThat(problems.getHeight()).isEqualTo(150);
+    }
+
+    @Test
+    @DisplayName("Shows the tool windows docked at the bottom side by side, rather than one at a time")
+    void showsBottomToolWindowsTogether() {
         ToolWindow log = toolWindow("log", ToolWindowAnchor.BOTTOM);
         ToolWindow problems = toolWindow("problems", ToolWindowAnchor.BOTTOM);
         workbench.getToolWindows().addAll(log, problems);
-        assertThat(log.isVisible()).isTrue();
-        assertThat(problems.isVisible()).isFalse();
+        scene();
 
-        problems.getToggleAction().perform();
+        assertThat(log.isVisible()).isTrue();
         assertThat(problems.isVisible()).isTrue();
-        assertThat(log.isVisible()).isFalse();
+        assertThat(skin().getIslands().shown(ToolWindowAnchor.BOTTOM)).containsExactly(log, problems);
+        assertThat(skin().getStripe(Side.LEFT).getButtons()).hasSize(2);
     }
 
     @Test

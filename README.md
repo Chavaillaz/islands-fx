@@ -14,10 +14,10 @@ right corner](docs/screenshots/workbench-dark.png)
 
 - **Workbench**: the main toolbar standing in the title bar of the window, beside the buttons of the operating system,
   the tool windows docked in rounded islands beside the content or under it, their buttons on stripes along the sides,
-  and the status bar with its breadcrumbs and the tasks running. The main menu stands in the menu bar of macOS, and
-  elsewhere in a menu opened by the first button of the main toolbar. The tabs of the content pin, and ask before
-  closing with changes not saved. Notifications show over the window, a search finds any action, and the window opens
-  as the user left it.
+  and the status bar with its breadcrumbs and the tasks running. The user moves a tool window to another side by
+  dragging its button. The main menu stands in the menu bar of macOS, and elsewhere in a menu opened by the first
+  button of the main toolbar. The tabs of the content pin, and ask before closing with changes not saved.
+  Notifications show over the window, a search finds any action, and the window opens as the user left it.
 - **Themes**: a light and a dark one, or the one following the appearance of the operating system, applied to every
   window of the application, its dialogs included, with the standard controls of JavaFX styled flat to match. An
   application derives its own from them, and chooses their accent color.
@@ -143,10 +143,13 @@ The main menu stands in the menu bar of macOS, and elsewhere in a menu opened by
 An application keeping it in the main toolbar on macOS as well creates its workbench with
 `new Workbench(MainMenuPlacement.MAIN_TOOLBAR)`.
 
-A tool window docks on the left, unless told otherwise: on the right, or under the content, where one shows at a time,
-such as a log or the output of a task (`.anchor(ToolWindowAnchor.BOTTOM)`), its button at the bottom of the left
-stripe. Its title and actions can change once docked (`setTitle`, `getActions()`), such as a count of what it lists,
-its header, button and menu items following. The workbench gives the tool window docked under an identifier
+A tool window docks on the left, unless told otherwise: on the right, or under the content, such as a log or the
+output of a task (`.anchor(ToolWindowAnchor.BOTTOM)`), its button at the bottom of the left stripe. The tool windows
+showing on a side share it: stacked on the left and the right, side by side at the bottom, each taking its share
+(`setWeight`), which dragging the gap between two of them changes. The user moves a tool window to another side by
+dragging its button to another stripe, a line marking where it goes, or from the menu of its button (`setAnchor` from
+the code). Its title and actions can change once docked (`setTitle`, `getActions()`), such as a count of what it
+lists, its header, button and menu items following. The workbench gives the tool window docked under an identifier
 (`getToolWindow("records")`), and a tool window removed from its list leaves the window with its island, button and
 shortcuts.
 

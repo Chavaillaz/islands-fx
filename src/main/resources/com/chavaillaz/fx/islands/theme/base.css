@@ -345,6 +345,16 @@
     -fx-stroke: -text-over-accent;
 }
 
+/* A button dragged to another stripe, and the line marking where it goes */
+.stripe .stripe-button:dragged {
+    -fx-opacity: 0.5;
+}
+
+.stripe-drop-marker {
+    -fx-background-color: -accent;
+    -fx-background-radius: 1px;
+}
+
 /* ------------------------------------------------------------------------------ Lists, trees and tables */
 
 /* Framed as a text area is, among the other controls */

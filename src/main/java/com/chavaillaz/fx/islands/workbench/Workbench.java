@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Stream;
 
 import javafx.beans.DefaultProperty;
 import javafx.beans.binding.Bindings;
@@ -54,14 +53,14 @@ import com.chavaillaz.fx.islands.internal.Texts;
 
 /**
  * The layout of the main window: the main toolbar along the top, the status bar along the bottom, the stripes of tool
- * window buttons along the sides, and the islands in between: the content in the middle, the tool windows docked
- * beside it, and the one docked under it.
+ * window buttons along the sides, and the islands in between: the content in the middle, and the tool windows docked
+ * beside it and under it.
  * <p>
  * The workbench is the scene of its window ({@link #createScene(Stage)}), its main toolbar standing in the title bar.
  * Its {@link #getMainMenu() main menu} stands in the menu bar of macOS, and elsewhere in a menu opened by the first
  * button of the main toolbar, unless the application keeps it there on macOS as well
- * ({@link MainMenuPlacement#MAIN_TOOLBAR}). Its {@link #getToolWindows() tool windows} dock as they are added, after
- * those docked on their side.
+ * ({@link MainMenuPlacement#MAIN_TOOLBAR}). Its {@link #getToolWindows() tool windows} dock as they are added, in
+ * their order on each side, and the user moves them from one side to another.
  * <p>
  * The {@link #getActionRegistry() registry of its actions} knows those of its main menu and tool windows, and those
  * the application registers: their shortcuts work wherever the focus stands in the window, and the
@@ -218,10 +217,9 @@ public final class Workbench extends Control {
     }
 
     /**
-     * Gives the tool windows docked, which dock as they are added, after those docked on their side, and leave the
-     * window once removed: their island, button and shortcuts with them, the focus going back to the content when a
-     * tool window removed held it. One tool window shows at a time under the content: showing one hides the one
-     * showing there.
+     * Gives the tool windows docked, which dock as they are added and leave the window once removed: their island,
+     * button and shortcuts with them, the focus going back to the content when a tool window removed held it. Their
+     * order is the one of their buttons and islands on each side.
      *
      * @return the modifiable list of the tool windows, refusing one of the identifier of another one, or docked in
      *         another workbench
@@ -324,6 +322,32 @@ public final class Workbench extends Control {
     }
 
     /**
+     * Moves a tool window to a side, among the tool windows docked there, as the user does by dragging its button.
+     *
+     * @param toolWindow the tool window, docked in this workbench
+     * @param anchor     the side
+     * @param position   its place among the other tool windows docked on that side, from the first one
+     */
+    void move(ToolWindow toolWindow, ToolWindowAnchor anchor, int position) {
+        List<ToolWindow> order = new ArrayList<>(toolWindows);
+        if (!order.remove(toolWindow)) {
+            return;
+        }
+        List<ToolWindow> side = order.stream().filter(each -> each.getAnchor() == anchor).toList();
+        int index;
+        if (position < side.size()) {
+            index = order.indexOf(side.get(Math.max(0, position)));
+        } else {
+            index = side.isEmpty() ? order.size() : order.indexOf(side.getLast()) + 1;
+        }
+        order.add(index, toolWindow);
+        toolWindow.setAnchor(anchor);
+        if (!order.equals(toolWindows)) {
+            toolWindows.setAll(order);
+        }
+    }
+
+    /**
      * Shows a tool window and gives it the focus when hidden, or hides it when shown, as the user asked through its
      * toggle action.
      */
@@ -405,7 +429,8 @@ public final class Workbench extends Control {
 
     /**
      * Docks the island of a tool window, headed by its title and the buttons of its actions, which follow the tool
-     * window as the application changes them. A tool window docked at the bottom shows alone there.
+     * window as the application changes them. A tool window showing beside others on its side takes their width, or
+     * their height at the bottom, so that the side keeps its size.
      */
     private void dock(ToolWindow toolWindow) {
         toolWindow.setWorkbench(this);
@@ -436,10 +461,12 @@ public final class Workbench extends Control {
             }
         });
         island.addEventHandler(KeyEvent.KEY_PRESSED, event -> escape(toolWindow, event));
-        Subscription docking = toolWindow.getAnchor() == ToolWindowAnchor.BOTTOM
-                ? showAloneAtBottom(toolWindow)
-                : Subscription.EMPTY;
-        Subscription following = docking.and(() -> toolWindow.getActions().removeListener(followActions));
+        Subscription sizing = toolWindow.visibleProperty().subscribe((wasShown, shown) -> {
+            if (shown) {
+                matchSide(toolWindow);
+            }
+        }).and(toolWindow.anchorProperty().subscribe((previous, anchor) -> matchSide(toolWindow)));
+        Subscription following = sizing.and(() -> toolWindow.getActions().removeListener(followActions));
         docked.put(toolWindow, new Docked(island, following));
     }
 
@@ -461,27 +488,24 @@ public final class Workbench extends Control {
     }
 
     /**
-     * Makes a tool window docked at the bottom the only one showing there: hidden when docked while another one shows,
-     * and hiding the others once shown.
-     *
-     * @return the subscription, which stops hiding the others once unsubscribed
+     * Gives a tool window showing the size of the others showing on its side: their width, or their height at the
+     * bottom.
      */
-    private Subscription showAloneAtBottom(ToolWindow toolWindow) {
-        if (toolWindow.isVisible() && bottomToolWindows().anyMatch(ToolWindow::isVisible)) {
-            toolWindow.setVisible(false);
+    private void matchSide(ToolWindow toolWindow) {
+        if (!toolWindow.isVisible()) {
+            return;
         }
-        return toolWindow.visibleProperty().subscribe(shown -> {
-            if (shown) {
-                bottomToolWindows().filter(other -> other != toolWindow).forEach(other -> other.setVisible(false));
-            }
-        });
-    }
-
-    /**
-     * Gives the tool windows docked at the bottom before the one docking.
-     */
-    private Stream<ToolWindow> bottomToolWindows() {
-        return docked.keySet().stream().filter(each -> each.getAnchor() == ToolWindowAnchor.BOTTOM);
+        toolWindows.stream()
+                .filter(other -> other != toolWindow && other.isVisible())
+                .filter(other -> other.getAnchor() == toolWindow.getAnchor())
+                .findFirst()
+                .ifPresent(other -> {
+                    if (toolWindow.getAnchor() == ToolWindowAnchor.BOTTOM) {
+                        toolWindow.setHeight(other.getHeight());
+                    } else {
+                        toolWindow.setWidth(other.getWidth());
+                    }
+                });
     }
 
     /**

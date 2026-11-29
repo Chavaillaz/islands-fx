@@ -1,14 +1,17 @@
 package com.chavaillaz.fx.islands.workbench;
 
 import static java.util.Objects.requireNonNull;
+import static java.util.Objects.requireNonNullElse;
 
 import java.util.List;
 
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
@@ -28,7 +31,12 @@ import com.chavaillaz.fx.islands.internal.Texts;
  * <p>
  * Its header shows its title, the buttons of its actions and a button hiding it. It keeps its width while the window
  * is resized, or its height when docked at the bottom, the content taking what is left, and the user resizes it by
- * dragging the gap beside it, or above it.
+ * dragging the gap beside it, or above it. The tool windows showing on the same side share it: stacked from top to
+ * bottom on the left or the right, side by side at the bottom, each taking its {@link #weightProperty() share}, which
+ * dragging the gap between two of them changes.
+ * <p>
+ * The user moves a tool window to another side by dragging its button to another stripe, or from the menu of its
+ * button.
  */
 public final class ToolWindow {
 
@@ -44,15 +52,19 @@ public final class ToolWindow {
     /** The lowest a tool window docked at the bottom gets while the window has the room, in pixels. */
     public static final double MIN_HEIGHT = 100;
 
+    /** The share of its side a tool window takes unless given another one, beside the others showing there. */
+    public static final double DEFAULT_WEIGHT = 1;
+
     private final String id;
     private final StringProperty title;
     private final Icon icon;
-    private final ToolWindowAnchor anchor;
+    private final ObjectProperty<ToolWindowAnchor> anchor;
     private final Node content;
     private final ObservableList<Action> actions;
     private final BooleanProperty visible = new SimpleBooleanProperty(this, "visible", true);
     private final DoubleProperty width;
     private final DoubleProperty height;
+    private final DoubleProperty weight = new SimpleDoubleProperty(this, "weight", DEFAULT_WEIGHT);
     private final Action toggleAction;
     private final Action hideAction;
     private @Nullable Workbench workbench;
@@ -61,7 +73,7 @@ public final class ToolWindow {
         id = builder.id;
         title = new SimpleStringProperty(this, "title", builder.title);
         icon = builder.icon;
-        anchor = builder.anchor;
+        anchor = new SimpleObjectProperty<>(this, "anchor", builder.anchor);
         content = builder.content;
         actions = FXCollections.observableArrayList(builder.actions);
         width = new SimpleDoubleProperty(this, "width", builder.width);
@@ -141,12 +153,30 @@ public final class ToolWindow {
     }
 
     /**
+     * Gives the side of the workbench the tool window docks on, which the user changes by moving it.
+     *
+     * @return the property of the side, {@link ToolWindowAnchor#LEFT} unless told otherwise, or while {@code null}
+     */
+    public ObjectProperty<ToolWindowAnchor> anchorProperty() {
+        return anchor;
+    }
+
+    /**
      * Gives the side of the workbench the tool window docks on.
      *
      * @return the side
      */
     public ToolWindowAnchor getAnchor() {
-        return anchor;
+        return requireNonNullElse(anchor.get(), ToolWindowAnchor.LEFT);
+    }
+
+    /**
+     * Moves the tool window to another side of the workbench.
+     *
+     * @param anchor the side
+     */
+    public void setAnchor(ToolWindowAnchor anchor) {
+        this.anchor.set(anchor);
     }
 
     /**
@@ -272,6 +302,35 @@ public final class ToolWindow {
     }
 
     /**
+     * Gives the share of its side the tool window takes beside the others showing there: its height on the left or
+     * the right, its width at the bottom.
+     *
+     * @return the property of the share, {@link #DEFAULT_WEIGHT} unless told otherwise, which dragging the gap between
+     *         two tool windows changes
+     */
+    public DoubleProperty weightProperty() {
+        return weight;
+    }
+
+    /**
+     * Gives the share of its side the tool window takes beside the others showing there.
+     *
+     * @return the share, relative to those of the others
+     */
+    public double getWeight() {
+        return weight.get();
+    }
+
+    /**
+     * Changes the share of its side the tool window takes beside the others showing there.
+     *
+     * @param weight the share, relative to those of the others
+     */
+    public void setWeight(double weight) {
+        this.weight.set(weight);
+    }
+
+    /**
      * Gives the workbench the tool window docks in, which moves the focus when the user shows or hides it.
      *
      * @return the workbench, or {@code null} while undocked
@@ -328,7 +387,7 @@ public final class ToolWindow {
         }
 
         /**
-         * Docks the tool window on a side, the left one unless told otherwise.
+         * Docks the tool window on a side first, the left one unless told otherwise.
          *
          * @param anchor the side
          * @return this builder

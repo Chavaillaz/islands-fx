@@ -1,7 +1,8 @@
 package com.chavaillaz.fx.islands.workbench;
 
 /**
- * The side of the {@link Workbench} a {@link ToolWindow} docks on: beside the content, or under it.
+ * The side of the {@link Workbench} a {@link ToolWindow} docks on: beside the content, or under it. The tool windows
+ * showing on the same side share it.
  */
 public enum ToolWindowAnchor {
 
@@ -13,8 +14,7 @@ public enum ToolWindowAnchor {
 
     /**
      * Docked under the content, between the tool windows docked on the sides, its button at the bottom of the stripe
-     * along the left edge of the window. One tool window shows under the content at a time: showing one hides the one
-     * showing there.
+     * along the left edge of the window.
      */
     BOTTOM
 }

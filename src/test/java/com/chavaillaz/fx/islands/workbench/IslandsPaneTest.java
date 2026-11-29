@@ -2,6 +2,9 @@ package com.chavaillaz.fx.islands.workbench;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javafx.event.EventType;
 import javafx.geometry.Bounds;
 import javafx.scene.Cursor;
@@ -22,7 +25,8 @@ import com.chavaillaz.fx.islands.icon.Icons;
 class IslandsPaneTest {
 
     private final Region content = new StackPane();
-    private final IslandsPane pane = new IslandsPane(content);
+    private final List<ToolWindow> order = new ArrayList<>();
+    private final IslandsPane pane = new IslandsPane(content, order);
     private final Region leftIsland = new StackPane();
     private final Region rightIsland = new StackPane();
     private final ToolWindow left = toolWindow("left", ToolWindowAnchor.LEFT, 300);
@@ -31,8 +35,8 @@ class IslandsPaneTest {
     @Test
     @DisplayName("Gives the tool windows their width, and the content what is left")
     void givesToolWindowsTheirWidth() {
-        pane.dock(left, leftIsland);
-        pane.dock(right, rightIsland);
+        dock(left, leftIsland);
+        dock(right, rightIsland);
         layout(1000);
 
         assertBounds(leftIsland, 0, 300);
@@ -43,11 +47,12 @@ class IslandsPaneTest {
     @Test
     @DisplayName("Gives the content the room of the tool windows hidden")
     void givesContentRoomOfHiddenToolWindows() {
-        pane.dock(left, leftIsland);
+        dock(left, leftIsland);
         left.setVisible(false);
         layout(1000);
 
         assertThat(leftIsland.isVisible()).isFalse();
+        assertThat(pane.getEdge(ToolWindowAnchor.LEFT).isVisible()).isFalse();
         assertBounds(content, 0, 1000);
     }
 
@@ -55,7 +60,7 @@ class IslandsPaneTest {
     @DisplayName("Narrows the tool windows rather than the content when the room lacks")
     void narrowsToolWindowsFirst() {
         left.setWidth(900);
-        pane.dock(left, leftIsland);
+        dock(left, leftIsland);
         layout(1000);
 
         assertBounds(leftIsland, 0, 1000 - IslandsPane.MIN_CONTENT_WIDTH - IslandsPane.GAP);
@@ -63,30 +68,74 @@ class IslandsPaneTest {
     }
 
     @Test
-    @DisplayName("Resizes a tool window by the gap beside it, within the room the content leaves")
-    void resizesToolWindowByItsGap() {
-        pane.dock(left, leftIsland);
-        pane.dock(right, rightIsland);
+    @DisplayName("Resizes a side by the gap between it and the content, within the room the content leaves")
+    void resizesSideByItsGap() {
+        dock(left, leftIsland);
+        dock(right, rightIsland);
         layout(1000);
 
-        drag(divider(0), 303, 353);
+        drag(pane.getEdge(ToolWindowAnchor.LEFT), 303, 353);
         assertThat(left.getWidth()).isEqualTo(350);
 
-        drag(divider(1), 797, 747);
+        drag(pane.getEdge(ToolWindowAnchor.RIGHT), 797, 747);
         assertThat(right.getWidth()).isEqualTo(250);
 
-        drag(divider(0), 353, 1000);
+        drag(pane.getEdge(ToolWindowAnchor.LEFT), 353, 1000);
         assertThat(left.getWidth()).isEqualTo(1000 - IslandsPane.MIN_CONTENT_WIDTH - 2 * IslandsPane.GAP - 250);
 
-        drag(divider(0), 353, 0);
+        drag(pane.getEdge(ToolWindowAnchor.LEFT), 353, 0);
         assertThat(left.getWidth()).isEqualTo(ToolWindow.MIN_WIDTH);
+    }
+
+    @Test
+    @DisplayName("Stacks the tool windows showing on a side, each taking its share of its height")
+    void stacksToolWindowsOfSide() {
+        ToolWindow structure = toolWindow("structure", ToolWindowAnchor.LEFT, 500);
+        Region structureIsland = new StackPane();
+        structure.setWeight(3);
+        dock(left, leftIsland);
+        dock(structure, structureIsland);
+        layout(1000);
+
+        double shared = 500 - IslandsPane.GAP;
+        assertThat(leftIsland.getBoundsInParent()).satisfies(bounds -> {
+            assertThat(bounds.getWidth()).isEqualTo(300);
+            assertThat(bounds.getHeight()).isEqualTo(Math.round(shared / 4));
+        });
+        assertThat(structureIsland.getBoundsInParent()).satisfies(bounds -> {
+            assertThat(bounds.getWidth()).isEqualTo(300);
+            assertThat(bounds.getMaxY()).isEqualTo(500);
+            assertThat(bounds.getMinY()).isEqualTo(leftIsland.getBoundsInParent().getMaxY() + IslandsPane.GAP);
+        });
+        assertBounds(content, 306, 1000);
+        assertThat(pane.getSplit(left).isVisible()).isTrue();
+        assertThat(pane.getSplit(structure).isVisible()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Moves the share of a tool window to the next one by the gap between them, each keeping its minimum")
+    void movesShareByGapBetween() {
+        ToolWindow structure = toolWindow("structure", ToolWindowAnchor.LEFT, 300);
+        dock(left, leftIsland);
+        dock(structure, new StackPane());
+        layout(1000);
+        Node split = pane.getSplit(left);
+        double top = leftIsland.getBoundsInParent().getHeight();
+
+        assertThat(split.getCursor()).isEqualTo(Cursor.V_RESIZE);
+        dragVertically(split, top, top + 50);
+        assertThat(leftIsland.getBoundsInParent().getHeight()).isEqualTo(top + 50);
+        assertThat(left.getWeight() + structure.getWeight()).isEqualTo(2 * ToolWindow.DEFAULT_WEIGHT);
+
+        dragVertically(split, top, 0);
+        assertThat(leftIsland.getBoundsInParent().getHeight()).isEqualTo(ToolWindow.MIN_HEIGHT);
     }
 
     @Test
     @DisplayName("Asks for the room of the content and of the tool windows showing")
     void asksForTheRoomNeeded() {
-        pane.dock(left, leftIsland);
-        pane.dock(right, rightIsland);
+        dock(left, leftIsland);
+        dock(right, rightIsland);
         right.setVisible(false);
 
         assertThat(pane.minWidth(-1)).isEqualTo(IslandsPane.MIN_CONTENT_WIDTH);
@@ -96,13 +145,26 @@ class IslandsPaneTest {
     }
 
     @Test
-    @DisplayName("Gives the tool window at the bottom its height, under the content and between those of the sides")
-    void givesBottomToolWindowItsHeight() {
+    @DisplayName("Asks for the height of the content and of the tool windows at the bottom")
+    void asksForTheHeightOfBottom() {
         ToolWindow bottom = toolWindow("bottom", ToolWindowAnchor.BOTTOM, 0);
-        bottom.setHeight(200);
-        Region bottomIsland = new StackPane();
-        pane.dock(left, leftIsland);
-        pane.dock(bottom, bottomIsland);
+        dock(bottom, new StackPane());
+        content.setPrefHeight(300);
+
+        assertThat(pane.prefHeight(-1)).isEqualTo(300 + ToolWindow.DEFAULT_HEIGHT + IslandsPane.GAP);
+    }
+
+    @Test
+    @DisplayName("Lays out the tool windows at the bottom side by side, under the content and between the sides")
+    void laysOutBottomSideBySide() {
+        ToolWindow log = toolWindow("log", ToolWindowAnchor.BOTTOM, 0);
+        ToolWindow problems = toolWindow("problems", ToolWindowAnchor.BOTTOM, 0);
+        log.setHeight(200);
+        Region logIsland = new StackPane();
+        Region problemsIsland = new StackPane();
+        dock(left, leftIsland);
+        dock(log, logIsland);
+        dock(problems, problemsIsland);
         layout(1000);
 
         assertThat(leftIsland.getBoundsInParent().getHeight()).isEqualTo(500);
@@ -111,30 +173,61 @@ class IslandsPaneTest {
             assertThat(bounds.getMaxX()).isEqualTo(1000);
             assertThat(bounds.getHeight()).isEqualTo(500 - 200 - IslandsPane.GAP);
         });
-        assertThat(bottomIsland.getBoundsInParent()).satisfies(bounds -> {
+        assertThat(logIsland.getBoundsInParent()).satisfies(bounds -> {
             assertThat(bounds.getMinX()).isEqualTo(306);
             assertThat(bounds.getMinY()).isEqualTo(300);
             assertThat(bounds.getMaxY()).isEqualTo(500);
         });
-        assertThat(pane.prefWidth(-1)).isEqualTo(IslandsPane.MIN_CONTENT_WIDTH + 300 + IslandsPane.GAP);
+        assertThat(problemsIsland.getBoundsInParent()).satisfies(bounds -> {
+            assertThat(bounds.getMinX()).isEqualTo(logIsland.getBoundsInParent().getMaxX() + IslandsPane.GAP);
+            assertThat(bounds.getMaxX()).isEqualTo(1000);
+            assertThat(bounds.getHeight()).isEqualTo(200);
+        });
+        assertThat(pane.getSplit(log).getCursor()).isEqualTo(Cursor.H_RESIZE);
     }
 
     @Test
-    @DisplayName("Resizes the tool window at the bottom by the gap above it, within the room the content leaves")
-    void resizesBottomToolWindowByItsGap() {
+    @DisplayName("Resizes the bottom by the gap above it, within the room the content leaves")
+    void resizesBottomByItsGap() {
         ToolWindow bottom = toolWindow("bottom", ToolWindowAnchor.BOTTOM, 0);
-        pane.dock(bottom, new StackPane());
+        dock(bottom, new StackPane());
         layout(1000);
+        Node edge = pane.getEdge(ToolWindowAnchor.BOTTOM);
 
-        assertThat(divider(0).getCursor()).isEqualTo(Cursor.V_RESIZE);
-        dragVertically(divider(0), 257, 207);
+        assertThat(edge.getCursor()).isEqualTo(Cursor.V_RESIZE);
+        dragVertically(edge, 257, 207);
         assertThat(bottom.getHeight()).isEqualTo(ToolWindow.DEFAULT_HEIGHT + 50);
 
-        dragVertically(divider(0), 207, 0);
+        dragVertically(edge, 207, 0);
         assertThat(bottom.getHeight()).isEqualTo(500 - IslandsPane.MIN_CONTENT_HEIGHT - IslandsPane.GAP);
 
-        dragVertically(divider(0), 0, 1000);
+        dragVertically(edge, 0, 1000);
         assertThat(bottom.getHeight()).isEqualTo(ToolWindow.MIN_HEIGHT);
+    }
+
+    @Test
+    @DisplayName("Lays out a tool window of a size set wrong at its size by default")
+    void fallsBackOnWrongSizes() {
+        dock(left, leftIsland);
+        left.setWidth(Double.NaN);
+        left.setWeight(-1);
+        layout(1000);
+
+        assertBounds(leftIsland, 0, Math.min(ToolWindow.DEFAULT_WIDTH, 1000 - IslandsPane.MIN_CONTENT_WIDTH
+                - IslandsPane.GAP));
+    }
+
+    @Test
+    @DisplayName("Lets an island undocked leave the pane, the gap after it with it")
+    void undocksIslands() {
+        dock(left, leftIsland);
+        Node split = pane.getSplit(left);
+        pane.undock(left);
+        pane.undock(left);
+
+        assertThat(pane.getChildrenUnmodifiable()).doesNotContain(leftIsland, split);
+        assertThat(pane.getSplit(left)).isNull();
+        assertThat(leftIsland.visibleProperty().isBound()).isFalse();
     }
 
     private static ToolWindow toolWindow(String id, ToolWindowAnchor anchor, double width) {
@@ -145,34 +238,30 @@ class IslandsPaneTest {
         return builder.build();
     }
 
+    private void dock(ToolWindow toolWindow, Region island) {
+        order.add(toolWindow);
+        pane.dock(toolWindow, island);
+    }
+
     private void layout(double width) {
         pane.resize(width, 500);
         pane.layout();
     }
 
-    private Node divider(int index) {
-        return pane.getChildrenUnmodifiable().stream()
-                .filter(node -> node.getStyleClass().contains("island-divider"))
-                .toList()
-                .get(index);
-    }
-
     private void drag(Node divider, double fromX, double toX) {
-        divider.fireEvent(mouseEvent(MouseEvent.MOUSE_PRESSED, fromX));
-        divider.fireEvent(mouseEvent(MouseEvent.MOUSE_DRAGGED, toX));
+        divider.fireEvent(mouseEvent(MouseEvent.MOUSE_PRESSED, fromX, 0));
+        divider.fireEvent(mouseEvent(MouseEvent.MOUSE_DRAGGED, toX, 0));
         pane.layout();
     }
 
     private void dragVertically(Node divider, double fromY, double toY) {
-        divider.fireEvent(new MouseEvent(MouseEvent.MOUSE_PRESSED, 0, 0, 0, fromY, MouseButton.PRIMARY, 1,
-                false, false, false, false, true, false, false, false, false, false, null));
-        divider.fireEvent(new MouseEvent(MouseEvent.MOUSE_DRAGGED, 0, 0, 0, toY, MouseButton.PRIMARY, 1,
-                false, false, false, false, true, false, false, false, false, false, null));
+        divider.fireEvent(mouseEvent(MouseEvent.MOUSE_PRESSED, 0, fromY));
+        divider.fireEvent(mouseEvent(MouseEvent.MOUSE_DRAGGED, 0, toY));
         pane.layout();
     }
 
-    private static MouseEvent mouseEvent(EventType<MouseEvent> type, double screenX) {
-        return new MouseEvent(type, 0, 0, screenX, 0, MouseButton.PRIMARY, 1,
+    private static MouseEvent mouseEvent(EventType<MouseEvent> type, double screenX, double screenY) {
+        return new MouseEvent(type, 0, 0, screenX, screenY, MouseButton.PRIMARY, 1,
                 false, false, false, false, true, false, false, false, false, false, null);
     }
 
