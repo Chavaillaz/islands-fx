@@ -278,6 +278,31 @@ class ContentTabsTest {
     }
 
     @Test
+    @DisplayName("Moves a tab added out of place right after its addition, the pinned tabs standing first")
+    void placesTabsAdded() {
+        first.setPinned(true);
+        EditorTab third = new EditorTab("SO-10044");
+        EditorTab fourth = new EditorTab("SO-10045");
+        fourth.setPinned(true);
+        tabs.getSelectionModel().select(second);
+
+        tabs.getTabs().add(0, third);
+        tabs.getTabs().add(fourth);
+        runLater();
+        assertThat(tabs.getTabs()).containsExactly(first, fourth, third, second);
+        assertThat(tabs.getSelectionModel().getSelectedItem()).isSameAs(second);
+    }
+
+    /**
+     * Lets the application thread run what it was told to run later, as it does once free.
+     */
+    private static void runLater() {
+        Object done = new Object();
+        Platform.runLater(() -> Platform.exitNestedEventLoop(done, null));
+        Platform.enterNestedEventLoop(done);
+    }
+
+    @Test
     @DisplayName("Unpins a pinned tab from the pin standing for its close button, leaving it open")
     void unpinsFromPin() {
         shown(600);

@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static java.util.Comparator.comparing;
 import static javafx.collections.FXCollections.observableArrayList;
 
 import java.util.ArrayList;
@@ -9,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.Event;
@@ -32,9 +34,10 @@ import com.chavaillaz.fx.islands.internal.Texts;
  * tabs, which stands as high as the header of a tool window.
  * <p>
  * The menu of a tab closes it, the others, those on its right or all of them, and pins an {@link EditorTab}, which
- * moves among the tabs as it is pinned or unpinned. An editor tab holding changes not saved asks whether to save them
- * before it closes. A long title ends with an ellipsis, the tooltip of the tab giving it whole unless the tab has a
- * tooltip of its own.
+ * moves among the tabs as it is pinned or unpinned. The pinned tabs stand before the others: a tab added out of place
+ * moves there right after its addition. An editor tab holding changes not saved asks whether to save them before it
+ * closes. A long title ends with an ellipsis, the tooltip of the tab giving it whole unless the tab has a tooltip of
+ * its own.
  * <p>
  * It is a {@link TabPane}, closing every tab and reordering them unless told otherwise, holding editor tabs or the tabs
  * of JavaFX. It carries the style classes {@code tab-pane} and {@code content-tabs}, and the bar of its actions
@@ -57,9 +60,15 @@ public final class ContentTabs extends TabPane {
         setTabClosingPolicy(TabClosingPolicy.ALL_TABS);
         setTabDragPolicy(TabDragPolicy.REORDER);
         getTabs().addListener((ListChangeListener<Tab>) change -> {
+            boolean added = false;
             while (change.next()) {
                 change.getRemoved().stream().filter(tab -> !getTabs().contains(tab)).forEach(this::forget);
                 change.getAddedSubList().forEach(this::follow);
+                added |= change.wasAdded();
+            }
+            if (added && !pinnedFirst().equals(getTabs())) {
+                // The tabs cannot move while the list tells of their addition
+                Platform.runLater(() -> reorder(pinnedFirst()));
             }
         });
     }
@@ -217,9 +226,23 @@ public final class ContentTabs extends TabPane {
         List<Tab> order = new ArrayList<>(getTabs());
         order.remove(tab);
         order.add((int) order.stream().filter(ContentTabs::isPinned).count(), tab);
+        reorder(order);
+    }
+
+    /**
+     * Gives the tabs, the pinned ones first, each keeping its place among its own.
+     */
+    private List<Tab> pinnedFirst() {
+        return getTabs().stream().sorted(comparing(ContentTabs::isPinned).reversed()).toList();
+    }
+
+    /**
+     * Puts the tabs in another order, keeping the one selected.
+     */
+    private void reorder(List<Tab> order) {
         if (!order.equals(getTabs())) {
             Tab selected = getSelectionModel().getSelectedItem();
-            // Set all at once, so that the tab moves rather than closing and opening again
+            // Set all at once, so that the tabs move rather than closing and opening again
             getTabs().setAll(order);
             getSelectionModel().select(selected);
         }
