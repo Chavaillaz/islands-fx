@@ -43,7 +43,8 @@ public interface StateStore {
     /**
      * Keeps the values in the child node {@value #PREFERENCES_NODE} of a node of preferences, which the store replaces
      * at each write, the other values of the node being left alone. A key or a value longer than preferences hold
-     * ({@link Preferences#MAX_KEY_LENGTH}, {@link Preferences#MAX_VALUE_LENGTH}) is left out.
+     * ({@link Preferences#MAX_KEY_LENGTH}, {@link Preferences#MAX_VALUE_LENGTH}), or holding a character they refuse,
+     * such as the null character, is left out.
      *
      * @param preferences the node, such as {@code Preferences.userNodeForPackage(App.class)}
      * @return the store
@@ -75,7 +76,11 @@ public interface StateStore {
                     values.forEach((key, value) -> {
                         if (key.length() <= Preferences.MAX_KEY_LENGTH
                                 && value.length() <= Preferences.MAX_VALUE_LENGTH) {
-                            node.put(key, value);
+                            try {
+                                node.put(key, value);
+                            } catch (IllegalArgumentException refused) {
+                                // Left out, such as a value holding a character the preferences refuse
+                            }
                         }
                     });
                     node.flush();

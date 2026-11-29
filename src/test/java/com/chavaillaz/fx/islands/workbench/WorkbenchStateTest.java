@@ -249,7 +249,7 @@ class WorkbenchStateTest {
     }
 
     @Test
-    @DisplayName("Keeps the values in a node of its own among the preferences, leaving the others alone")
+    @DisplayName("Keeps the values in a node of its own among the preferences, leaving out those they refuse")
     void keepsValuesInPreferences() throws IOException {
         Preferences preferences = new MemoryPreferences();
         preferences.put("recent", "orders.csv");
@@ -259,6 +259,8 @@ class WorkbenchStateTest {
 
         assertThat(preferencesStore.read()).containsExactly(Map.entry("theme", "LIGHT"));
         preferencesStore.write(Map.of("theme", "DARK", "shortcut." + "x".repeat(Preferences.MAX_KEY_LENGTH), "F5"));
+        assertThat(preferencesStore.read()).containsExactly(Map.entry("theme", "DARK"));
+        preferencesStore.write(Map.of("theme", "DARK", "tab.0.id", "SO-\u000010042"));
         assertThat(preferencesStore.read()).containsExactly(Map.entry("theme", "DARK"));
         assertThat(preferences.get("recent", null)).isEqualTo("orders.csv");
         assertThat(preferences.node(StateStore.PREFERENCES_NODE).get("theme", null)).isEqualTo("DARK");
