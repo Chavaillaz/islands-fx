@@ -5,6 +5,12 @@ import static java.util.Objects.requireNonNullElse;
 
 import java.util.List;
 
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.util.Duration;
 import org.jspecify.annotations.Nullable;
 
@@ -17,24 +23,27 @@ import com.chavaillaz.fx.islands.control.Tone;
  * <p>
  * A notification goes away after its timeout, which the mouse resting on it holds back, or once closed by the user, by
  * one of its actions, or by the application. A warning or a danger stays until closed, unless given a timeout.
+ * <p>
+ * Its parts are properties, which the balloon showing it follows, such as a notification telling a task running that
+ * turns into one telling it done. Giving it another tone or timeout starts its timeout again.
  */
 public final class Notification {
 
     /** The time a notification shows unless told otherwise, but for a warning or a danger. */
     public static final Duration DEFAULT_TIMEOUT = Duration.seconds(8);
 
-    private final Tone tone;
-    private final String title;
-    private final String text;
-    private final List<Action> actions;
-    private final Duration timeout;
+    private final ObjectProperty<Tone> tone;
+    private final StringProperty title;
+    private final StringProperty text;
+    private final ObservableList<Action> actions;
+    private final ObjectProperty<@Nullable Duration> timeout;
 
     private Notification(Builder builder) {
-        tone = builder.tone;
-        title = builder.title;
-        text = builder.text;
-        actions = builder.actions;
-        timeout = builder.timeout;
+        tone = new SimpleObjectProperty<>(this, "tone", builder.tone);
+        title = new SimpleStringProperty(this, "title", builder.title);
+        text = new SimpleStringProperty(this, "text", builder.text);
+        actions = FXCollections.observableArrayList(builder.actions);
+        timeout = new SimpleObjectProperty<>(this, "timeout", builder.timeout);
     }
 
     /**
@@ -51,10 +60,37 @@ public final class Notification {
     /**
      * Gives the tone of the notification, which its icon shows.
      *
+     * @return the property of the tone, neutral while {@code null}
+     */
+    public ObjectProperty<Tone> toneProperty() {
+        return tone;
+    }
+
+    /**
+     * Gives the tone of the notification.
+     *
      * @return the tone
      */
     public Tone getTone() {
-        return tone;
+        return requireNonNullElse(tone.get(), Tone.NEUTRAL);
+    }
+
+    /**
+     * Changes the tone of the notification, its timeout starting again.
+     *
+     * @param tone the tone
+     */
+    public void setTone(Tone tone) {
+        this.tone.set(tone);
+    }
+
+    /**
+     * Gives the title of the notification.
+     *
+     * @return the property of the title
+     */
+    public StringProperty titleProperty() {
+        return title;
     }
 
     /**
@@ -63,7 +99,25 @@ public final class Notification {
      * @return the title
      */
     public String getTitle() {
-        return title;
+        return requireNonNullElse(title.get(), "");
+    }
+
+    /**
+     * Changes the title of the notification.
+     *
+     * @param title the title, in a few words
+     */
+    public void setTitle(String title) {
+        this.title.set(title);
+    }
+
+    /**
+     * Gives the text under the title.
+     *
+     * @return the property of the text, empty for none
+     */
+    public StringProperty textProperty() {
+        return text;
     }
 
     /**
@@ -72,24 +126,69 @@ public final class Notification {
      * @return the text, empty for none
      */
     public String getText() {
-        return text;
+        return requireNonNullElse(text.get(), "");
+    }
+
+    /**
+     * Changes the text under the title.
+     *
+     * @param text the text, telling more, or {@code null} for none
+     */
+    public void setText(@Nullable String text) {
+        this.text.set(requireNonNullElse(text, ""));
     }
 
     /**
      * Gives the actions the notification offers, shown as links, each closing it once performed.
      *
-     * @return the actions, in the order of their links
+     * @return the modifiable list of the actions, in the order of their links
      */
-    public List<Action> getActions() {
+    public ObservableList<Action> getActions() {
         return actions;
     }
 
     /**
-     * Gives the time the notification shows before going away by itself.
+     * Gives the time the notification shows before going away by itself, when told one.
+     *
+     * @return the property of the time, holding {@code null} to show after the tone: {@link #DEFAULT_TIMEOUT}, or
+     *         until closed for a warning or a danger; a time negative or unknown counts as none told
+     */
+    public ObjectProperty<@Nullable Duration> timeoutProperty() {
+        return timeout;
+    }
+
+    /**
+     * Gives the time the notification shows before going away by itself, the one told or the one of its tone.
      *
      * @return the time, {@link Duration#INDEFINITE} for a notification staying until closed
      */
     public Duration getTimeout() {
+        Duration told = timeout.get();
+        if (told != null && valid(told)) {
+            return told;
+        }
+        Tone shown = getTone();
+        return shown == Tone.WARNING || shown == Tone.DANGER ? Duration.INDEFINITE : DEFAULT_TIMEOUT;
+    }
+
+    /**
+     * Changes the time the notification shows before going away by itself, starting it again.
+     *
+     * @param timeout the time, {@link Duration#INDEFINITE} to stay until closed, or {@code null} to show after the tone
+     * @throws IllegalArgumentException when the time is negative or unknown
+     */
+    public void setTimeout(@Nullable Duration timeout) {
+        this.timeout.set(checked(timeout));
+    }
+
+    private static boolean valid(Duration timeout) {
+        return !timeout.isUnknown() && !timeout.lessThan(Duration.ZERO);
+    }
+
+    private static @Nullable Duration checked(@Nullable Duration timeout) {
+        if (timeout != null && !valid(timeout)) {
+            throw new IllegalArgumentException("A notification cannot show for " + timeout);
+        }
         return timeout;
     }
 
@@ -102,12 +201,11 @@ public final class Notification {
         private final String title;
         private String text = "";
         private List<Action> actions = List.of();
-        private Duration timeout;
+        private @Nullable Duration timeout;
 
         private Builder(Tone tone, String title) {
             this.tone = requireNonNull(tone, "tone");
             this.title = requireNonNull(title, "title");
-            timeout = tone == Tone.WARNING || tone == Tone.DANGER ? Duration.INDEFINITE : DEFAULT_TIMEOUT;
         }
 
         /**
@@ -141,10 +239,7 @@ public final class Notification {
          * @throws IllegalArgumentException when the time is negative or unknown
          */
         public Builder timeout(Duration timeout) {
-            if (timeout.isUnknown() || timeout.lessThan(Duration.ZERO)) {
-                throw new IllegalArgumentException("A notification cannot show for " + timeout);
-            }
-            this.timeout = timeout;
+            this.timeout = checked(requireNonNull(timeout, "timeout"));
             return this;
         }
 

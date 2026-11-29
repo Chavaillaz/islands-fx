@@ -207,6 +207,18 @@ workbench.showNotification(Notification.builder(Tone.DANGER, "Could not load the
         .build());
 ```
 
+A notification changes while it shows, its balloon following its tone, title, text and actions, such as one telling a
+task running that turns into one telling it done. Another tone or timeout starts its timeout again:
+
+```java
+Notification export = Notification.builder(Tone.INFO, "Exporting the orders").timeout(Duration.INDEFINITE).build();
+workbench.showNotification(export);
+// Once exported, it goes away after the timeout of its tone
+export.setTone(Tone.SUCCESS);
+export.setTitle("Orders exported to orders.csv");
+export.setTimeout(null);
+```
+
 The window opens as the user left it: its bounds, the theme chosen, the side, place, sizes and visibility of each
 tool window, the shortcuts the user changed, and the tabs open. The state is restored before the stage shows, once
 the tool windows are docked and the actions registered. It is saved once the window hides, and from

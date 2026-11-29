@@ -105,8 +105,53 @@ class NotificationTest {
                 .build());
 
         NotificationLayer.Balloon balloon = (NotificationLayer.Balloon) layer.getChildren().getFirst();
-        assertThat(descendants(balloon).filter(Label.class::isInstance).map(node -> ((Label) node).getText()))
-                .containsExactly("Could not load the records");
+        assertThat(texts(balloon)).containsExactly("Could not load the records");
+    }
+
+    @Test
+    @DisplayName("Follows a notification changing while it shows, its timeout starting again for another tone")
+    void followsNotificationChanging() {
+        Notification export = Notification.builder(Tone.INFO, "Exporting the orders")
+                .timeout(Duration.INDEFINITE)
+                .build();
+        workbench.showNotification(export);
+        NotificationLayer.Balloon balloon = (NotificationLayer.Balloon) layer.getChildren().getFirst();
+        assertThat(balloon.getTimer()).isNull();
+
+        export.setText("Order 4 of 20");
+        export.getActions().add(Action.builder("test.cancel", "Cancel").handler(() -> { }).build());
+        assertThat(texts(balloon)).containsExactly("Exporting the orders", "Order 4 of 20");
+        assertThat(descendants(balloon).filter(Hyperlink.class::isInstance)).hasSize(1);
+
+        export.setTone(Tone.SUCCESS);
+        export.setTitle("Orders exported");
+        export.setText(null);
+        export.getActions().clear();
+        export.setTimeout(null);
+        assertThat(balloon.getPseudoClassStates()).contains(PseudoClass.getPseudoClass("success"))
+                .doesNotContain(PseudoClass.getPseudoClass("info"));
+        assertThat(descendants(balloon).filter(IconView.class::isInstance).map(IconView.class::cast))
+                .first().satisfies(icon -> assertThat(icon.getIcon()).isEqualTo(Icons.CHECK));
+        assertThat(texts(balloon)).containsExactly("Orders exported");
+        assertThat(descendants(balloon).filter(Hyperlink.class::isInstance)).isEmpty();
+        assertThat(balloon.getTimer()).isNotNull().satisfies(timer -> {
+            assertThat(timer.getTotalDuration()).isEqualTo(Notification.DEFAULT_TIMEOUT);
+            assertThat(timer.getStatus()).isEqualTo(Animation.Status.RUNNING);
+        });
+    }
+
+    @Test
+    @DisplayName("Stops following a notification once closed, which shows again as it became")
+    void stopsFollowingOnceClosed() {
+        Notification saved = Notification.builder(Tone.SUCCESS, "Saved").build();
+        Subscription shown = workbench.showNotification(saved);
+        NotificationLayer.Balloon balloon = (NotificationLayer.Balloon) layer.getChildren().getFirst();
+        shown.unsubscribe();
+
+        saved.setTitle("Saved again");
+        assertThat(texts(balloon)).containsExactly("Saved");
+        workbench.showNotification(saved);
+        assertThat(texts((NotificationLayer.Balloon) layer.getChildren().getFirst())).containsExactly("Saved again");
     }
 
     @Test
@@ -136,7 +181,23 @@ class NotificationTest {
 
         assertThatIllegalArgumentException().isThrownBy(() -> builder.timeout(Duration.seconds(-1)));
         assertThatIllegalArgumentException().isThrownBy(() -> builder.timeout(Duration.UNKNOWN));
-        assertThat(builder.timeout(Duration.ZERO).build().getTimeout()).isEqualTo(Duration.ZERO);
+        Notification notification = builder.timeout(Duration.ZERO).build();
+        assertThat(notification.getTimeout()).isEqualTo(Duration.ZERO);
+
+        assertThatIllegalArgumentException().isThrownBy(() -> notification.setTimeout(Duration.seconds(-2)));
+        notification.timeoutProperty().set(Duration.UNKNOWN);
+        assertThat(notification.getTimeout()).isEqualTo(Notification.DEFAULT_TIMEOUT);
+        notification.setTone(Tone.DANGER);
+        assertThat(notification.getTimeout()).isEqualTo(Duration.INDEFINITE);
+    }
+
+    /**
+     * Gives the texts a balloon shows, those of its labels hidden left out.
+     */
+    private static List<String> texts(Parent balloon) {
+        return descendants(balloon).filter(Label.class::isInstance).filter(Node::isVisible)
+                .map(node -> ((Label) node).getText())
+                .toList();
     }
 
     private static Stream<Node> descendants(Parent parent) {

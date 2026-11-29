@@ -1,9 +1,12 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static java.util.Objects.requireNonNullElse;
+
 import java.util.ArrayDeque;
 import java.util.Deque;
 
 import javafx.animation.PauseTransition;
+import javafx.collections.ListChangeListener;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
@@ -20,6 +23,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.action.ActionButtons;
+import com.chavaillaz.fx.islands.control.Tone;
 import com.chavaillaz.fx.islands.icon.IconView;
 import com.chavaillaz.fx.islands.icon.Icons;
 import com.chavaillaz.fx.islands.internal.Texts;
@@ -27,7 +31,7 @@ import com.chavaillaz.fx.islands.internal.Texts;
 /**
  * The layer over the workbench showing its notifications, stacked in the bottom right corner of the window, the latest
  * at the bottom. It lets the mouse through where it shows none. While {@link #MAX_SHOWN} notifications show, the next
- * ones wait for one of them to go.
+ * ones wait for one of them to go. A notification showing follows its notification as it changes.
  * <p>
  * It carries the style class {@code notification-layer}. A notification carries the style class {@code notification}
  * and the pseudo-class of its tone, its icon {@code notification-icon}, its title {@code notification-title}, its text
@@ -79,21 +83,28 @@ final class NotificationLayer extends VBox {
     }
 
     /**
-     * The balloon showing a notification, closing itself after its timeout while the mouse does not rest on it.
+     * The balloon showing a notification, following it while it shows, and closing itself after its timeout while the
+     * mouse does not rest on it.
      */
     final class Balloon extends VBox {
 
-        private final @Nullable PauseTransition timer;
+        private final Notification notification;
+        private final IconView icon = new IconView();
+        private final Label title = new Label();
+        private final Label text = new Label();
+        private final FlowPane links = new FlowPane();
+        private final PauseTransition timer = new PauseTransition();
+        private final ListChangeListener<Action> showingLinks = change -> showLinks();
+        private Subscription following = Subscription.EMPTY;
+        private boolean timing;
 
         private Balloon(Notification notification) {
+            this.notification = notification;
             getStyleClass().add("notification");
-            pseudoClassStateChanged(notification.getTone().pseudoClass(), true);
             setPrefWidth(WIDTH);
             setMaxWidth(WIDTH);
 
-            IconView icon = new IconView(notification.getTone().icon());
             icon.getStyleClass().add("notification-icon");
-            Label title = new Label(notification.getTitle());
             title.getStyleClass().add("notification-title");
             title.setWrapText(true);
             title.setMnemonicParsing(false);
@@ -104,57 +115,90 @@ final class NotificationLayer extends VBox {
             close.setOnAction(event -> close());
             HBox header = new HBox(8, icon, title, spacer, close);
             header.setAlignment(Pos.TOP_LEFT);
-            getChildren().add(header);
 
-            if (!notification.getText().isEmpty()) {
-                Label text = new Label(notification.getText());
-                text.getStyleClass().add("notification-text");
-                text.setWrapText(true);
-                text.setMnemonicParsing(false);
-                getChildren().add(text);
-            }
-            if (!notification.getActions().isEmpty()) {
-                FlowPane links = new FlowPane();
-                links.getStyleClass().add("notification-actions");
-                notification.getActions().forEach(action -> links.getChildren().add(link(action)));
-                getChildren().add(links);
-            }
+            text.getStyleClass().add("notification-text");
+            text.setWrapText(true);
+            text.setMnemonicParsing(false);
+            text.managedProperty().bind(text.visibleProperty());
+            links.getStyleClass().add("notification-actions");
+            links.managedProperty().bind(links.visibleProperty());
+            getChildren().addAll(header, text, links);
 
-            Duration timeout = notification.getTimeout();
-            timer = timeout.isIndefinite() ? null : new PauseTransition(timeout);
-            if (timer != null) {
-                timer.setOnFinished(event -> close());
-                hoverProperty().subscribe((wasHovered, hovered) -> {
-                    if (hovered) {
-                        timer.stop();
-                    } else {
-                        timer.playFromStart();
-                    }
-                });
-            }
+            timer.setOnFinished(event -> close());
+            hoverProperty().subscribe((wasHovered, hovered) -> {
+                if (hovered) {
+                    timer.stop();
+                } else if (timing) {
+                    timer.playFromStart();
+                }
+            });
         }
 
         /**
          * Gives the timer closing the balloon, for the tests to finish it.
          *
-         * @return the timer, or {@code null} for a notification staying until closed
+         * @return the timer, or {@code null} while the notification stays until closed
          */
         @Nullable PauseTransition getTimer() {
-            return timer;
+            return timing ? timer : null;
         }
 
+        /**
+         * Shows the notification as it stands, then as it changes, its timeout starting.
+         */
         private void start() {
-            if (timer != null) {
-                timer.playFromStart();
-            }
+            following = notification.toneProperty().subscribe((previous, current) -> {
+                pseudoClassStateChanged(requireNonNullElse(previous, Tone.NEUTRAL).pseudoClass(), false);
+                showTone();
+                startTimeout();
+            }).and(notification.timeoutProperty().subscribe((previous, current) -> startTimeout()))
+                    .and(notification.titleProperty().subscribe(value -> title.setText(notification.getTitle())))
+                    .and(notification.textProperty().subscribe(value -> showText()));
+            notification.getActions().addListener(showingLinks);
+            following = following.and(() -> notification.getActions().removeListener(showingLinks));
+            showTone();
+            showLinks();
+            startTimeout();
         }
 
         private void close() {
-            if (timer != null) {
-                timer.stop();
-            }
+            following.unsubscribe();
+            following = Subscription.EMPTY;
+            timing = false;
+            timer.stop();
             if (!waiting.remove(this) && NotificationLayer.this.getChildren().remove(this) && !waiting.isEmpty()) {
                 reveal(waiting.remove());
+            }
+        }
+
+        private void showTone() {
+            Tone tone = notification.getTone();
+            pseudoClassStateChanged(tone.pseudoClass(), true);
+            icon.setIcon(tone.icon());
+        }
+
+        private void showText() {
+            text.setText(notification.getText());
+            text.setVisible(!notification.getText().isEmpty());
+        }
+
+        private void showLinks() {
+            links.getChildren().setAll(notification.getActions().stream().map(this::link).toList());
+            links.setVisible(!links.getChildren().isEmpty());
+        }
+
+        /**
+         * Starts the timeout of the notification again, from its whole length, unless it stays until closed.
+         */
+        private void startTimeout() {
+            timer.stop();
+            Duration timeout = notification.getTimeout();
+            timing = !timeout.isIndefinite();
+            if (timing) {
+                timer.setDuration(timeout);
+                if (!isHover()) {
+                    timer.playFromStart();
+                }
             }
         }
 
