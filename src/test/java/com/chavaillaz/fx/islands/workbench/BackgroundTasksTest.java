@@ -2,6 +2,9 @@ package com.chavaillaz.fx.islands.workbench;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.lang.ref.WeakReference;
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -10,6 +13,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -126,5 +130,35 @@ class BackgroundTasksTest {
 
         saving.state.set(Worker.State.SUCCEEDED);
         assertThat(skin.getPopover().isShowing()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Lets a task done go once the popover listing it hid")
+    void letsTasksDoneGoOncePopoverHid() throws InterruptedException {
+        BackgroundTasksSkin skin = shown();
+        DrivenWorker loading = running("Loading", "Loading orders…");
+        tasks.getWorkers().addAll(loading, running("Saving", ""));
+        skin.getSummary().fire();
+        skin.getSummary().fire();
+        assertThat(skin.getPopover().isShowing()).isFalse();
+
+        WeakReference<DrivenWorker> done = new WeakReference<>(loading);
+        loading.state.set(Worker.State.SUCCEEDED);
+        loading = null;
+        Object pulses = new Object();
+        PauseTransition pause = new PauseTransition(Duration.millis(200));
+        pause.setOnFinished(event -> Platform.exitNestedEventLoop(pulses, null));
+        pause.play();
+        Platform.enterNestedEventLoop(pulses);
+        for (int attempt = 0; attempt < 20 && done.get() != null; attempt++) {
+            System.gc();
+            Thread.sleep(20);
+        }
+        assertThat(done.get()).isNull();
+
+        skin.getSummary().fire();
+        assertThat(skin.getPopover().getContent().lookupAll(".background-task-title"))
+                .extracting(node -> ((Label) node).getText())
+                .containsExactly("Saving");
     }
 }

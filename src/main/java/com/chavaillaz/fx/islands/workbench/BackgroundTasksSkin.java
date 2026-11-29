@@ -45,7 +45,7 @@ final class BackgroundTasksSkin extends FillingSkin<BackgroundTasks> {
     private final Label others = new Label();
     private final Button summary = new Button();
     private final VBox rows = new VBox(SPACING * 2);
-    private final Popover popover = new Popover(rows);
+    private final Popover popover = new Popover();
 
     BackgroundTasksSkin(BackgroundTasks tasks) {
         super(tasks);
@@ -62,9 +62,13 @@ final class BackgroundTasksSkin extends FillingSkin<BackgroundTasks> {
             if (popover.isShowing()) {
                 popover.hide();
             } else {
+                popover.setContent(rows);
                 popover.show(summary);
             }
         });
+        // The rows stand in the popover while it shows only: a hidden window keeps the nodes removed from it, which
+        // would keep the tasks done of the rows replaced
+        popover.setOnHidden(event -> popover.setContent(null));
         rows.setPrefWidth(POPOVER_WIDTH);
         popover.getStyleClass().add("background-tasks-popover");
         popover.setTitle(Texts.get("tasks.title"));
