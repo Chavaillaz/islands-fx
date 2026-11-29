@@ -2,7 +2,9 @@ package com.chavaillaz.fx.islands.workbench;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
+import javafx.scene.Node;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.StackPane;
 import org.junit.jupiter.api.DisplayName;
@@ -90,5 +92,30 @@ class ToolWindowTest {
         assertThat(toolWindow.titleProperty().get()).isEqualTo("Problems (3)");
         assertThat(toolWindow.getToggleAction().getText()).isEqualTo("Problems (3)");
         assertThat(toolWindow.getToggleAction().getDescription()).contains("Problems (3)");
+    }
+
+    @Test
+    @DisplayName("Creates a content given as a supplier once, when told to, the content given then kept")
+    void createsContentOnce() {
+        ToolWindow toolWindow = ToolWindow.builder("log", "Log", Icons.LIST, StackPane::new).build();
+        assertThat(toolWindow.getContent()).isNull();
+
+        toolWindow.createContent();
+        Node created = toolWindow.getContent();
+        assertThat(created).isInstanceOf(StackPane.class);
+        toolWindow.createContent();
+        assertThat(toolWindow.getContent()).isSameAs(created);
+
+        toolWindow.setContent(null);
+        toolWindow.createContent();
+        assertThat(toolWindow.getContent()).isNull();
+    }
+
+    @Test
+    @DisplayName("Tells a supplier giving no content")
+    void tellsMissingContent() {
+        ToolWindow toolWindow = ToolWindow.builder("log", "Log", Icons.LIST, () -> null).build();
+
+        assertThatNullPointerException().isThrownBy(toolWindow::createContent).withMessageContaining("log");
     }
 }

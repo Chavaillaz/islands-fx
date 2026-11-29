@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -199,6 +200,67 @@ class WorkbenchTest {
         assertThat(header.getChildren()).filteredOn(ButtonBase.class::isInstance).hasSize(1);
         pressControl(scene, KeyCode.R);
         assertThat(refreshed.get()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Follows the content of a tool window as it changes, letting the former one go")
+    void followsToolWindowContent() {
+        StackPane first = new StackPane();
+        ToolWindow toolWindow = ToolWindow.builder("properties", "Properties", Icons.PROPERTY, first).build();
+        workbench.getToolWindows().add(toolWindow);
+        scene();
+        BorderPane layout = (BorderPane) first.getParent();
+
+        StackPane second = new StackPane();
+        toolWindow.setContent(second);
+        assertThat(layout.getCenter()).isSameAs(second);
+        assertThat(first.getParent()).isNull();
+
+        workbench.getToolWindows().remove(toolWindow);
+        assertThat(second.getParent()).isNull();
+    }
+
+    @Test
+    @DisplayName("Creates the content of a tool window the first time it shows in the window")
+    void createsContentOnFirstShow() {
+        List<StackPane> created = new ArrayList<>();
+        ToolWindow log = ToolWindow.builder("log", "Log", Icons.LIST, () -> {
+            StackPane content = new StackPane();
+            created.add(content);
+            return content;
+        }).anchor(ToolWindowAnchor.BOTTOM).build();
+        ToolWindow problems = ToolWindow.builder("problems", "Problems", Icons.WARNING, StackPane::new).build();
+        workbench.getToolWindows().addAll(log, problems);
+        log.setVisible(false);
+        assertThat(problems.getContent()).isNull();
+
+        scene();
+        assertThat(created).isEmpty();
+        assertThat(problems.getContent()).isNotNull();
+
+        log.getToggleAction().perform();
+        assertThat(created).singleElement().satisfies(content -> {
+            assertThat(log.getContent()).isSameAs(content);
+            assertThat(content.getScene()).isNotNull();
+        });
+        log.getToggleAction().perform();
+        log.getToggleAction().perform();
+        assertThat(created).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Creates no content on first show for a tool window given one meanwhile")
+    void keepsContentGivenBeforeFirstShow() {
+        ToolWindow log = ToolWindow.builder("log", "Log", Icons.LIST, () -> {
+            throw new AssertionError("The content given is replaced");
+        }).build();
+        StackPane given = new StackPane();
+        log.setContent(given);
+        workbench.getToolWindows().add(log);
+        scene();
+
+        assertThat(log.getContent()).isSameAs(given);
+        assertThat(given.getScene()).isNotNull();
     }
 
     @Test

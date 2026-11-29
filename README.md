@@ -148,10 +148,19 @@ output of a task (`.anchor(ToolWindowAnchor.BOTTOM)`), its button at the bottom 
 showing on a side share it: stacked on the left and the right, side by side at the bottom, each taking its share
 (`setWeight`), which dragging the gap between two of them changes. The user moves a tool window to another side by
 dragging its button to another stripe, a line marking where it goes, or from the menu of its button (`setAnchor` from
-the code). Its title and actions can change once docked (`setTitle`, `getActions()`), such as a count of what it
-lists, its header, button and menu items following. The workbench gives the tool window docked under an identifier
-(`getToolWindow("records")`), and a tool window removed from its list leaves the window with its island, button and
-shortcuts.
+the code). Its title, actions and content can change once docked (`setTitle`, `getActions()`, `setContent`), such
+as a count of what it lists, its header, button and menu items following. The workbench gives the tool window docked
+under an identifier (`getToolWindow("records")`), and a tool window removed from its list leaves the window with its
+island, button and shortcuts.
+
+A view slow to build, or seldom opened, is given as a supplier, called the first time its tool window shows: a tool
+window the user keeps hidden costs nothing.
+
+```java
+ToolWindow log = ToolWindow.builder("log", "Log", Icons.LIST, this::createLogView)
+        .anchor(ToolWindowAnchor.BOTTOM)
+        .build();
+```
 
 A tool window the user shows, through its button, menu item or shortcut, takes the focus, and gives it back to the
 content once hidden. The escape key in a tool window gives the focus back to the content, the tool window staying

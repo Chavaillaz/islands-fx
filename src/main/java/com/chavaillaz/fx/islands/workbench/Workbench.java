@@ -427,8 +427,9 @@ public final class Workbench extends Control {
 
     /**
      * Docks the island of a tool window, headed by its title and the buttons of its actions, which follow the tool
-     * window as the application changes them. A tool window showing beside others on its side takes their width, or
-     * their height at the bottom, so that the side keeps its size.
+     * window as the application changes them, as its content does: a content created on first show is created once
+     * the island shows in a scene. A tool window showing beside others on its side takes their width, or their height
+     * at the bottom, so that the side keeps its size.
      */
     private void dock(ToolWindow toolWindow) {
         toolWindow.setWorkbench(this);
@@ -448,8 +449,10 @@ public final class Workbench extends Control {
         ListChangeListener<Action> followActions = change -> showActions.run();
         toolWindow.getActions().addListener(followActions);
 
-        BorderPane toolWindowLayout = new BorderPane(toolWindow.getContent());
+        BorderPane toolWindowLayout = new BorderPane();
         toolWindowLayout.setTop(header);
+        Subscription showingContent = toolWindow.contentProperty().subscribe(toolWindowLayout::setCenter)
+                .and(() -> toolWindowLayout.setCenter(null));
         Island island = new Island(toolWindowLayout);
         island.getStyleClass().add("tool-window");
         // Lists, tables and trees consume the escape key even while editing nothing: the island takes it first
@@ -464,8 +467,20 @@ public final class Workbench extends Control {
                 matchSide(toolWindow);
             }
         }).and(toolWindow.anchorProperty().subscribe((previous, anchor) -> matchSide(toolWindow)));
-        Subscription following = sizing.and(() -> toolWindow.getActions().removeListener(followActions));
+        Subscription creatingContent = island.sceneProperty().subscribe(scene -> createContent(toolWindow, island))
+                .and(toolWindow.visibleProperty().subscribe(shown -> createContent(toolWindow, island)));
+        Subscription following = sizing.and(showingContent).and(creatingContent)
+                .and(() -> toolWindow.getActions().removeListener(followActions));
         docked.put(toolWindow, new Docked(island, following));
+    }
+
+    /**
+     * Creates the content of a tool window waiting for its first show, once it shows in a scene.
+     */
+    private static void createContent(ToolWindow toolWindow, Island island) {
+        if (toolWindow.isVisible() && island.getScene() != null) {
+            toolWindow.createContent();
+        }
     }
 
     /**

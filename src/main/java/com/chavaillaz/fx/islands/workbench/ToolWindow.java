@@ -4,6 +4,7 @@ import static java.util.Objects.requireNonNull;
 import static java.util.Objects.requireNonNullElse;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
@@ -37,6 +38,9 @@ import com.chavaillaz.fx.islands.internal.Texts;
  * <p>
  * The user moves a tool window to another side by dragging its button to another stripe, or from the menu of its
  * button.
+ * <p>
+ * Its content can change, such as a view switching to the item selected, and can be created the first time the tool
+ * window shows, so that a view slow to build costs nothing while hidden.
  */
 public final class ToolWindow {
 
@@ -59,7 +63,8 @@ public final class ToolWindow {
     private final StringProperty title;
     private final Icon icon;
     private final ObjectProperty<ToolWindowAnchor> anchor;
-    private final Node content;
+    private final ObjectProperty<@Nullable Node> content = new SimpleObjectProperty<>(this, "content");
+    private @Nullable Supplier<? extends Node> contentFactory;
     private final ObservableList<Action> actions;
     private final BooleanProperty visible = new SimpleBooleanProperty(this, "visible", true);
     private final DoubleProperty width;
@@ -74,7 +79,10 @@ public final class ToolWindow {
         title = new SimpleStringProperty(this, "title", builder.title);
         icon = builder.icon;
         anchor = new SimpleObjectProperty<>(this, "anchor", builder.anchor);
-        content = builder.content;
+        content.set(builder.content);
+        contentFactory = builder.contentFactory;
+        // A content given drops the one waiting to be created
+        content.subscribe((previous, current) -> contentFactory = null);
         actions = FXCollections.observableArrayList(builder.actions);
         width = new SimpleDoubleProperty(this, "width", builder.width);
         height = new SimpleDoubleProperty(this, "height", builder.height);
@@ -105,7 +113,22 @@ public final class ToolWindow {
      * @throws IllegalArgumentException when the identifier is blank
      */
     public static Builder builder(String id, String title, Icon icon, Node content) {
-        return new Builder(id, title, icon, content);
+        return new Builder(id, title, icon, requireNonNull(content, "content"), null);
+    }
+
+    /**
+     * Starts describing a tool window whose content is created the first time it shows in a workbench, such as a view
+     * slow to build or seldom opened: the content is not created while the tool window stays hidden.
+     *
+     * @param id      the identifier of the tool window, unique in the workbench, which its state is saved under
+     * @param title   the title of the tool window, shown in its header and the tooltip of its button
+     * @param icon    the icon of its button
+     * @param content creates what the tool window shows under its header, called once on the JavaFX application thread
+     * @return the builder of the tool window
+     * @throws IllegalArgumentException when the identifier is blank
+     */
+    public static Builder builder(String id, String title, Icon icon, Supplier<? extends Node> content) {
+        return new Builder(id, title, icon, null, requireNonNull(content, "content"));
     }
 
     /**
@@ -181,12 +204,31 @@ public final class ToolWindow {
     }
 
     /**
+     * Gives what the tool window shows under its header, which its island follows as it changes.
+     *
+     * @return the property of the content, holding {@code null} until a content created on first show is created
+     */
+    public ObjectProperty<@Nullable Node> contentProperty() {
+        return content;
+    }
+
+    /**
      * Gives what the tool window shows under its header.
      *
-     * @return the content
+     * @return the content, or {@code null} for none yet
      */
-    public Node getContent() {
-        return content;
+    public @Nullable Node getContent() {
+        return content.get();
+    }
+
+    /**
+     * Shows another content under the header of the tool window, such as a view of the item selected. A content
+     * waiting to be created on first show is created no more.
+     *
+     * @param content the content, or {@code null} for none
+     */
+    public void setContent(@Nullable Node content) {
+        this.content.set(content);
     }
 
     /**
@@ -332,6 +374,17 @@ public final class ToolWindow {
     }
 
     /**
+     * Creates the content waiting to be created on first show, once the tool window shows in a workbench.
+     */
+    void createContent() {
+        Supplier<? extends Node> factory = contentFactory;
+        if (factory != null && content.get() == null) {
+            contentFactory = null;
+            content.set(requireNonNull(factory.get(), () -> "The tool window " + id + " was given no content"));
+        }
+    }
+
+    /**
      * Gives the workbench the tool window docks in, which moves the focus when the user shows or hides it.
      *
      * @return the workbench, or {@code null} while undocked
@@ -373,21 +426,24 @@ public final class ToolWindow {
         private final String id;
         private final String title;
         private final Icon icon;
-        private final Node content;
+        private final @Nullable Node content;
+        private final @Nullable Supplier<? extends Node> contentFactory;
         private ToolWindowAnchor anchor = ToolWindowAnchor.LEFT;
         private double width = DEFAULT_WIDTH;
         private double height = DEFAULT_HEIGHT;
         private @Nullable KeyCombination accelerator;
         private List<Action> actions = List.of();
 
-        private Builder(String id, String title, Icon icon, Node content) {
+        private Builder(String id, String title, Icon icon, @Nullable Node content,
+                        @Nullable Supplier<? extends Node> contentFactory) {
             if (requireNonNull(id, "id").isBlank()) {
                 throw new IllegalArgumentException("A tool window needs an identifier");
             }
             this.id = id;
             this.title = requireNonNull(title, "title");
             this.icon = requireNonNull(icon, "icon");
-            this.content = requireNonNull(content, "content");
+            this.content = content;
+            this.contentFactory = contentFactory;
         }
 
         /**
