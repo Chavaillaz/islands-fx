@@ -2,10 +2,15 @@ package com.chavaillaz.fx.islands.workbench;
 
 import static java.util.Objects.requireNonNullElse;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import javafx.animation.PauseTransition;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
+import javafx.beans.value.WeakChangeListener;
 import javafx.collections.ListChangeListener;
+import javafx.collections.WeakListChangeListener;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
@@ -31,7 +36,8 @@ import com.chavaillaz.fx.islands.internal.Texts;
 /**
  * The layer over the workbench showing its notifications, stacked in the bottom right corner of the window, the latest
  * at the bottom. It lets the mouse through where it shows none. While {@link #MAX_SHOWN} notifications show, the next
- * ones wait for one of them to go. A notification showing follows its notification as it changes.
+ * ones wait for one of them to go. A notification showing follows its notification as it changes, held weakly by it:
+ * an application keeping a notification lets the window showing it go once closed.
  * <p>
  * It carries the style class {@code notification-layer}. A notification carries the style class {@code notification}
  * and the pseudo-class of its tone, its icon {@code notification-icon}, its title {@code notification-title}, its text
@@ -67,7 +73,14 @@ final class NotificationLayer extends VBox {
         } else {
             waiting.add(balloon);
         }
-        return balloon::close;
+        // Held weakly as well, the layer holding the balloon while it shows or waits
+        WeakReference<Balloon> shown = new WeakReference<>(balloon);
+        return () -> {
+            Balloon each = shown.get();
+            if (each != null) {
+                each.close();
+            }
+        };
     }
 
     /**
@@ -94,6 +107,15 @@ final class NotificationLayer extends VBox {
         private final Label text = new Label();
         private final FlowPane links = new FlowPane();
         private final PauseTransition timer = new PauseTransition();
+        private final ChangeListener<Tone> showingTone = (observable, previous, current) -> {
+            pseudoClassStateChanged(requireNonNullElse(previous, Tone.NEUTRAL).pseudoClass(), false);
+            showTone();
+            startTimeout();
+        };
+        private final ChangeListener<@Nullable Duration> restartingTimeout =
+                (observable, previous, current) -> startTimeout();
+        private final ChangeListener<String> showingTitle = (observable, previous, current) -> showTitle();
+        private final ChangeListener<String> showingText = (observable, previous, current) -> showText();
         private final ListChangeListener<Action> showingLinks = change -> showLinks();
         private Subscription following = Subscription.EMPTY;
         private boolean timing;
@@ -147,18 +169,28 @@ final class NotificationLayer extends VBox {
          * Shows the notification as it stands, then as it changes, its timeout starting.
          */
         private void start() {
-            following = notification.toneProperty().subscribe((previous, current) -> {
-                pseudoClassStateChanged(requireNonNullElse(previous, Tone.NEUTRAL).pseudoClass(), false);
-                showTone();
-                startTimeout();
-            }).and(notification.timeoutProperty().subscribe((previous, current) -> startTimeout()))
-                    .and(notification.titleProperty().subscribe(value -> title.setText(notification.getTitle())))
-                    .and(notification.textProperty().subscribe(value -> showText()));
-            notification.getActions().addListener(showingLinks);
-            following = following.and(() -> notification.getActions().removeListener(showingLinks));
+            WeakListChangeListener<Action> links = new WeakListChangeListener<>(showingLinks);
+            notification.getActions().addListener(links);
+            following = follow(notification.toneProperty(), showingTone)
+                    .and(follow(notification.timeoutProperty(), restartingTimeout))
+                    .and(follow(notification.titleProperty(), showingTitle))
+                    .and(follow(notification.textProperty(), showingText))
+                    .and(() -> notification.getActions().removeListener(links));
             showTone();
+            showTitle();
+            showText();
             showLinks();
             startTimeout();
+        }
+
+        /**
+         * Follows a value of the notification through a listener the balloon holds, which the notification holds
+         * weakly.
+         */
+        private static <T> Subscription follow(ObservableValue<T> value, ChangeListener<T> listener) {
+            WeakChangeListener<T> weakListener = new WeakChangeListener<>(listener);
+            value.addListener(weakListener);
+            return () -> value.removeListener(weakListener);
         }
 
         private void close() {
@@ -175,6 +207,10 @@ final class NotificationLayer extends VBox {
             Tone tone = notification.getTone();
             pseudoClassStateChanged(tone.pseudoClass(), true);
             icon.setIcon(tone.icon());
+        }
+
+        private void showTitle() {
+            title.setText(notification.getTitle());
         }
 
         private void showText() {

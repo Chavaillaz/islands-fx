@@ -3,10 +3,13 @@ package com.chavaillaz.fx.islands.workbench;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import javafx.animation.Animation;
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.css.PseudoClass;
 import javafx.scene.Node;
@@ -14,6 +17,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.util.Subscription;
 
@@ -152,6 +156,34 @@ class NotificationTest {
         assertThat(texts(balloon)).containsExactly("Saved");
         workbench.showNotification(saved);
         assertThat(texts((NotificationLayer.Balloon) layer.getChildren().getFirst())).containsExactly("Saved again");
+    }
+
+    @Test
+    @DisplayName("Lets a window closed go, though the application keeps a notification showing there to close it")
+    void letsWindowClosedGo() throws InterruptedException {
+        Notification kept = Notification.builder(Tone.WARNING, "The connection was lost").build();
+        Workbench closing = new Workbench(false);
+        Stage stage = new Stage();
+        closing.createScene(stage);
+        stage.show();
+        Subscription shown = closing.showNotification(kept);
+        stage.hide();
+
+        WeakReference<Workbench> closed = new WeakReference<>(closing);
+        closing = null;
+        stage = null;
+        Object pulses = new Object();
+        PauseTransition pause = new PauseTransition(Duration.millis(200));
+        pause.setOnFinished(event -> Platform.exitNestedEventLoop(pulses, null));
+        pause.play();
+        Platform.enterNestedEventLoop(pulses);
+        for (int attempt = 0; attempt < 20 && closed.get() != null; attempt++) {
+            System.gc();
+            Thread.sleep(20);
+        }
+        assertThat(closed.get()).isNull();
+        kept.setText("Reconnecting");
+        shown.unsubscribe();
     }
 
     @Test
