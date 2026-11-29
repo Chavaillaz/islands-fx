@@ -119,7 +119,10 @@ final class BackgroundTasksSkin extends FillingSkin<BackgroundTasks> {
         others.setText(workers.size() > 1 ? "+" + (workers.size() - 1) : "");
         others.setVisible(workers.size() > 1);
         others.setManaged(others.isVisible());
-        summary.getTooltip().setText(Texts.format("tasks.running", workers.size()));
+        // Told in the tooltip, and to the screen readers, the button showing a bar and labels rather than a text
+        String running = Texts.format("tasks.running", workers.size());
+        summary.getTooltip().setText(running);
+        summary.setAccessibleText(running);
         rows.getChildren().setAll(workers.stream().map(BackgroundTasksSkin::row).toList());
     }
 

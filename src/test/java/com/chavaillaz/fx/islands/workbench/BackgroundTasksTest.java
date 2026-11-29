@@ -69,6 +69,7 @@ class BackgroundTasksTest {
         assertThat(((ProgressBar) summary.lookup(".progress-bar")).getProgress()).isEqualTo(0.25);
         assertThat(((Label) summary.lookup(".background-tasks-others")).getText()).isEqualTo("+1");
         assertThat(skin.getSummary().getTooltip().getText()).isEqualTo("2 tasks running");
+        assertThat(skin.getSummary().getAccessibleText()).isEqualTo("2 tasks running");
 
         latest.message.set("");
         assertThat(((Label) summary.lookup(".label")).getText()).isEqualTo("Saving");
