@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import javafx.beans.DefaultProperty;
+import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.WritableValue;
@@ -503,23 +504,22 @@ public final class Workbench extends Control {
 
     /**
      * Gives a tool window showing the size of the others showing on its side: their width, or their height at the
-     * bottom.
+     * bottom, unless the application binds it.
      */
     private void matchSide(ToolWindow toolWindow) {
         if (!toolWindow.isVisible()) {
+            return;
+        }
+        boolean bottom = toolWindow.getAnchor() == ToolWindowAnchor.BOTTOM;
+        DoubleProperty size = bottom ? toolWindow.heightProperty() : toolWindow.widthProperty();
+        if (size.isBound()) {
             return;
         }
         toolWindows.stream()
                 .filter(other -> other != toolWindow && other.isVisible())
                 .filter(other -> other.getAnchor() == toolWindow.getAnchor())
                 .findFirst()
-                .ifPresent(other -> {
-                    if (toolWindow.getAnchor() == ToolWindowAnchor.BOTTOM) {
-                        toolWindow.setHeight(other.getHeight());
-                    } else {
-                        toolWindow.setWidth(other.getWidth());
-                    }
-                });
+                .ifPresent(other -> size.set(bottom ? other.getHeight() : other.getWidth()));
     }
 
     /**

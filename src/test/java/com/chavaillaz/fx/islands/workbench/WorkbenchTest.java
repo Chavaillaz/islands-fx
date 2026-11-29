@@ -13,6 +13,7 @@ import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.css.PseudoClass;
 import javafx.event.EventType;
@@ -582,6 +583,21 @@ class WorkbenchTest {
         log.setHeight(150);
         problems.setAnchor(ToolWindowAnchor.BOTTOM);
         assertThat(problems.getHeight()).isEqualTo(150);
+
+        // A size the application binds is left to its binding, rather than failing in the listener matching it
+        List<Throwable> failures = new ArrayList<>();
+        Thread thread = Thread.currentThread();
+        Thread.UncaughtExceptionHandler handler = thread.getUncaughtExceptionHandler();
+        thread.setUncaughtExceptionHandler((failed, failure) -> failures.add(failure));
+        try {
+            customers.setVisible(false);
+            customers.widthProperty().bind(new SimpleDoubleProperty(250));
+            customers.setVisible(true);
+        } finally {
+            thread.setUncaughtExceptionHandler(handler);
+        }
+        assertThat(failures).isEmpty();
+        assertThat(customers.getWidth()).isEqualTo(250);
     }
 
     @Test
