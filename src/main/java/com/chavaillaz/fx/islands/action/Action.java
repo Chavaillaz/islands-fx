@@ -343,14 +343,23 @@ public final class Action implements ActionElement {
      * @param select     selects it or not
      */
     void followSelected(Map<Object, Object> properties, Consumer<Boolean> select) {
-        if (properties.get(SELECTION_KEY) instanceof Selection former) {
-            former.action().selected.removeListener(former.weakListener());
-        }
+        unfollowSelected(properties);
         ChangeListener<Boolean> listener = (observable, previous, current) -> select.accept(current);
         WeakChangeListener<Boolean> weakListener = new WeakChangeListener<>(listener);
         properties.put(SELECTION_KEY, new Selection(this, listener, weakListener));
         selected.addListener(weakListener);
         select.accept(isSelected());
+    }
+
+    /**
+     * Stops what showed an action following whether it is selected.
+     *
+     * @param properties the properties of the menu item or button that showed the action
+     */
+    static void unfollowSelected(Map<Object, Object> properties) {
+        if (properties.remove(SELECTION_KEY) instanceof Selection former) {
+            former.action().selected.removeListener(former.weakListener());
+        }
     }
 
     /**

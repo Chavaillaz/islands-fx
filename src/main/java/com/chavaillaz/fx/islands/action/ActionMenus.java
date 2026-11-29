@@ -144,7 +144,7 @@ public final class ActionMenus {
      * Gives the action an item shows, as the workbench finds the actions of its main menu.
      *
      * @param item the item
-     * @return the action, or {@code null} for an item this class did not create
+     * @return the action, or {@code null} for an item this class did not create, or one that left the menu of a group
      */
     public static @Nullable Action getAction(MenuItem item) {
         return item.getProperties().get(Action.class) instanceof Action action ? action : null;
@@ -156,21 +156,50 @@ public final class ActionMenus {
      * them. The menu stops following the group it showed before.
      */
     private static void follow(ObservableList<MenuItem> items, Map<Object, Object> properties, ActionGroup group) {
-        if (properties.get(ELEMENTS_KEY) instanceof Following former) {
-            former.group().getElements().removeListener(former.weakListener());
-        }
+        unfollow(properties);
+        items.forEach(ActionMenus::release);
         items.setAll(createItems(group.getElements()));
         // The elements of a group are replaced rather than permuted, even when sorted
         ListChangeListener<ActionElement> listener = change -> {
             while (change.next()) {
                 int from = change.getFrom();
-                items.subList(from, from + change.getRemovedSize()).clear();
+                List<MenuItem> removed = items.subList(from, from + change.getRemovedSize());
+                removed.forEach(ActionMenus::release);
+                removed.clear();
                 items.addAll(from, createItems(change.getAddedSubList()));
             }
         };
         WeakListChangeListener<ActionElement> weakListener = new WeakListChangeListener<>(listener);
         properties.put(ELEMENTS_KEY, new Following(group, listener, weakListener));
         group.getElements().addListener(weakListener);
+    }
+
+    /**
+     * Stops a menu following the group it showed, if any.
+     */
+    private static void unfollow(Map<Object, Object> properties) {
+        if (properties.remove(ELEMENTS_KEY) instanceof Following former) {
+            former.group().getElements().removeListener(former.weakListener());
+        }
+    }
+
+    /**
+     * Lets an item leaving its menu go of the action or the group it showed: a hidden menu keeps the nodes of the
+     * items removed, and so the items, until it shows again.
+     */
+    private static void release(MenuItem item) {
+        if (item.getProperties().remove(Action.class) != null) {
+            Action.unfollowSelected(item.getProperties());
+            item.setOnAction(null);
+            item.textProperty().unbind();
+            item.acceleratorProperty().unbind();
+            item.disableProperty().unbind();
+        }
+        if (item instanceof Menu menu && menu.getProperties().remove(ActionGroup.class) != null) {
+            unfollow(menu.getProperties());
+            menu.textProperty().unbind();
+            menu.getItems().forEach(ActionMenus::release);
+        }
     }
 
     private static void show(MenuItem item, Action action) {

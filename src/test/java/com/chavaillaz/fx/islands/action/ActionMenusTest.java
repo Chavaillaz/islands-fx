@@ -9,12 +9,15 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import java.lang.ref.WeakReference;
 import java.util.List;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.scene.Scene;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.input.KeyCombination;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -154,6 +157,33 @@ class ActionMenusTest {
         }
         assertThat(menu.get()).isNull();
         recent.getElements().add(toggle);
+    }
+
+    @Test
+    @DisplayName("Lets an action removed from its group go, though a hidden menu keeps the nodes of its item")
+    void letsActionsRemovedGo() throws InterruptedException {
+        Action removed = Action.builder("test.removed", "Removed").handler(() -> { }).build();
+        ActionGroup edit = ActionGroup.of("Edit", refresh, removed);
+        ContextMenu menu = ActionMenus.createContextMenu(edit);
+        Stage stage = new Stage();
+        stage.setScene(new Scene(new StackPane(), 200, 200));
+        stage.show();
+        try {
+            menu.show(stage);
+            menu.hide();
+            edit.getElements().remove(removed);
+
+            WeakReference<Action> released = new WeakReference<>(removed);
+            removed = null;
+            for (int attempt = 0; attempt < 20 && released.get() != null; attempt++) {
+                System.gc();
+                Thread.sleep(20);
+            }
+            assertThat(released.get()).isNull();
+            assertThat(menu.getItems()).extracting(ActionMenus::getAction).containsExactly(refresh);
+        } finally {
+            stage.hide();
+        }
     }
 
     @Test
