@@ -38,7 +38,7 @@ import com.chavaillaz.fx.islands.internal.Texts;
  * dragging the gap between two of them changes.
  * <p>
  * The user moves a tool window to another side by dragging its button to another stripe, or from the menu of its
- * button.
+ * button. The user changes nothing the application binds, such as the visibility of a tool window.
  * <p>
  * Its content can change, such as a view switching to the item selected, and can be created the first time the tool
  * window shows, so that a view slow to build costs nothing while hidden.
@@ -423,6 +423,9 @@ public final class ToolWindow {
     }
 
     private void toggle() {
+        if (visible.isBound()) {
+            return;
+        }
         if (workbench == null) {
             setVisible(!isVisible());
         } else {
@@ -431,6 +434,9 @@ public final class ToolWindow {
     }
 
     private void hide() {
+        if (visible.isBound()) {
+            return;
+        }
         if (workbench == null) {
             setVisible(false);
         } else {

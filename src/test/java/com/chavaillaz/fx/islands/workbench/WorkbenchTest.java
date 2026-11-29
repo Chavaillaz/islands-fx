@@ -15,6 +15,7 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.css.PseudoClass;
 import javafx.event.EventType;
 import javafx.geometry.Bounds;
@@ -34,6 +35,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.input.KeyCode;
@@ -564,6 +566,40 @@ class WorkbenchTest {
         assertThat(orders.getAnchor()).isEqualTo(ToolWindowAnchor.RIGHT);
         menu.getItems().get(4).fire();
         assertThat(orders.isVisible()).isFalse();
+        menu.hide();
+    }
+
+    @Test
+    @DisplayName("Leaves the visibility and the side of a tool window the application binds to their binding")
+    void leavesBoundToolWindowsToTheirBinding() {
+        ListView<String> list = new ListView<>();
+        Button editor = new Button("Editor");
+        ToolWindow orders = ToolWindow.builder("orders", "Orders", Icons.RECORDS, list).build();
+        ToolWindow customers = toolWindow("customers", ToolWindowAnchor.LEFT);
+        workbench.getToolWindows().addAll(orders, customers);
+        workbench.setContent(new StackPane(editor));
+        orders.visibleProperty().bind(new SimpleBooleanProperty(true));
+        orders.anchorProperty().bind(new SimpleObjectProperty<>(ToolWindowAnchor.LEFT));
+        Scene scene = shown();
+        ToggleButton button = (ToggleButton) skin().getButton(orders);
+
+        button.fire();
+        orders.getHideAction().perform();
+        list.requestFocus();
+        list.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.ESCAPE, true, false, false, false));
+        assertThat(orders.isVisible()).isTrue();
+        assertThat(button.isSelected()).isTrue();
+        assertThat(scene.getFocusOwner()).isSameAs(editor);
+
+        workbench.move(orders, ToolWindowAnchor.RIGHT, 0);
+        assertThat(orders.getAnchor()).isEqualTo(ToolWindowAnchor.LEFT);
+        workbench.move(orders, ToolWindowAnchor.LEFT, 1);
+        assertThat(workbench.getToolWindows()).containsExactly(customers, orders);
+
+        button.fireEvent(new ContextMenuEvent(ContextMenuEvent.CONTEXT_MENU_REQUESTED, 0, 0, 100, 100, false, null));
+        ContextMenu menu = (ContextMenu) Window.getWindows().stream().filter(ContextMenu.class::isInstance)
+                .findFirst().orElseThrow();
+        assertThat(menu.getItems()).extracting(MenuItem::isDisable).containsExactly(true, true, true, false, true);
         menu.hide();
     }
 

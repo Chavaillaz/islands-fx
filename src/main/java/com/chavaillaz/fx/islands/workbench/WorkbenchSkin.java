@@ -175,13 +175,13 @@ final class WorkbenchSkin extends SkinBase<Workbench> {
         for (ToolWindowAnchor anchor : ToolWindowAnchor.values()) {
             MenuItem item = new MenuItem(Texts.get("toolWindow.moveTo." + anchor.name().toLowerCase(Locale.ROOT)));
             item.setMnemonicParsing(false);
-            item.setDisable(toolWindow.getAnchor() == anchor);
+            item.setDisable(toolWindow.getAnchor() == anchor || toolWindow.anchorProperty().isBound());
             item.setOnAction(action -> getSkinnable().move(toolWindow, anchor, Integer.MAX_VALUE));
             menu.getItems().add(item);
         }
         MenuItem hide = new MenuItem(Texts.get("toolWindow.hide"));
         hide.setMnemonicParsing(false);
-        hide.setDisable(!toolWindow.isVisible());
+        hide.setDisable(!toolWindow.isVisible() || toolWindow.visibleProperty().isBound());
         hide.setOnAction(action -> toolWindow.getHideAction().perform());
         menu.getItems().addAll(new SeparatorMenuItem(), hide);
         menu.show(button, event.getScreenX(), event.getScreenY());

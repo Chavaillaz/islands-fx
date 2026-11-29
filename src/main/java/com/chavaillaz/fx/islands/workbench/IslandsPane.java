@@ -3,6 +3,7 @@ package com.chavaillaz.fx.islands.workbench;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javafx.beans.property.DoubleProperty;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.input.MouseEvent;
@@ -354,26 +355,30 @@ final class IslandsPane extends Region {
          */
         private void resizeSide(ToolWindowAnchor anchor, MouseEvent event) {
             double moved = (anchor == ToolWindowAnchor.BOTTOM ? event.getScreenY() : event.getScreenX()) - pressedAt;
-            switch (anchor) {
-                case LEFT -> shown(anchor).forEach(each -> each.setWidth(
-                        Math.clamp(pressedSize + moved, ToolWindow.MIN_WIDTH, widestSide(anchor))));
-                case RIGHT -> shown(anchor).forEach(each -> each.setWidth(
-                        Math.clamp(pressedSize - moved, ToolWindow.MIN_WIDTH, widestSide(anchor))));
-                case BOTTOM -> shown(anchor).forEach(each -> each.setHeight(
-                        Math.clamp(pressedSize - moved, ToolWindow.MIN_HEIGHT, highestBottom())));
+            double size = switch (anchor) {
+                case LEFT -> Math.clamp(pressedSize + moved, ToolWindow.MIN_WIDTH, widestSide(anchor));
+                case RIGHT -> Math.clamp(pressedSize - moved, ToolWindow.MIN_WIDTH, widestSide(anchor));
+                case BOTTOM -> Math.clamp(pressedSize - moved, ToolWindow.MIN_HEIGHT, highestBottom());
+            };
+            for (ToolWindow each : shown(anchor)) {
+                DoubleProperty side = anchor == ToolWindowAnchor.BOTTOM ? each.heightProperty() : each.widthProperty();
+                // A size the application binds is left to its binding
+                if (!side.isBound()) {
+                    side.set(size);
+                }
             }
         }
 
         /**
          * Moves the share of a tool window to the next one along the drag of the gap between them, each keeping its
-         * minimum while the two have the room.
+         * minimum while the two have the room, unless the application binds the share of one of them.
          */
         private void share(ToolWindow first, ToolWindow second, MouseEvent event) {
             boolean vertical = first.getAnchor() != ToolWindowAnchor.BOTTOM;
             double moved = (vertical ? event.getScreenY() : event.getScreenX()) - pressedAt;
             double both = pressedSize + pressedNext;
             double min = vertical ? ToolWindow.MIN_HEIGHT : ToolWindow.MIN_WIDTH;
-            if (both <= 2 * min) {
+            if (both <= 2 * min || first.weightProperty().isBound() || second.weightProperty().isBound()) {
                 return;
             }
             double length = Math.clamp(pressedSize + moved, min, both - min);

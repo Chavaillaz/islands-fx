@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.event.EventType;
 import javafx.geometry.Bounds;
 import javafx.scene.Cursor;
@@ -130,6 +131,24 @@ class IslandsPaneTest {
 
         dragVertically(split, top, 0);
         assertThat(leftIsland.getBoundsInParent().getHeight()).isEqualTo(ToolWindow.MIN_HEIGHT);
+    }
+
+    @Test
+    @DisplayName("Leaves the sizes and the shares the application binds to their binding while the user drags a gap")
+    void leavesBoundSizesToTheirBinding() {
+        ToolWindow structure = toolWindow("structure", ToolWindowAnchor.LEFT, 300);
+        dock(left, leftIsland);
+        dock(structure, new StackPane());
+        left.widthProperty().bind(new SimpleDoubleProperty(300));
+        structure.weightProperty().bind(new SimpleDoubleProperty(ToolWindow.DEFAULT_WEIGHT));
+        layout(1000);
+        double top = leftIsland.getBoundsInParent().getHeight();
+
+        drag(pane.getEdge(ToolWindowAnchor.LEFT), 303, 353);
+        assertThat(left.getWidth()).isEqualTo(300);
+        assertThat(structure.getWidth()).isEqualTo(350);
+        dragVertically(pane.getSplit(left), top, top + 50);
+        assertThat(left.getWeight()).isEqualTo(ToolWindow.DEFAULT_WEIGHT);
     }
 
     @Test

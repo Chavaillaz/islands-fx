@@ -333,8 +333,9 @@ public final class Workbench extends Control {
      * @param position   its place among the other tool windows docked on that side, from the first one
      */
     void move(ToolWindow toolWindow, ToolWindowAnchor anchor, int position) {
+        boolean moving = toolWindow.getAnchor() != anchor;
         List<ToolWindow> order = new ArrayList<>(toolWindows);
-        if (!order.remove(toolWindow)) {
+        if (moving && toolWindow.anchorProperty().isBound() || !order.remove(toolWindow)) {
             return;
         }
         List<ToolWindow> side = order.stream().filter(each -> each.getAnchor() == anchor).toList();
@@ -345,7 +346,9 @@ public final class Workbench extends Control {
             index = side.isEmpty() ? order.size() : order.indexOf(side.getLast()) + 1;
         }
         order.add(index, toolWindow);
-        toolWindow.setAnchor(anchor);
+        if (moving) {
+            toolWindow.setAnchor(anchor);
+        }
         if (!order.equals(toolWindows)) {
             toolWindows.setAll(order);
         }
@@ -558,13 +561,13 @@ public final class Workbench extends Control {
 
     /**
      * Gives the focus back to the content on the escape key left to the tool window, hiding it as well with the shift
-     * key down.
+     * key down unless the application binds its visibility.
      */
     private void escape(ToolWindow toolWindow, KeyEvent event) {
         if (event.getCode() != KeyCode.ESCAPE || event.isControlDown() || event.isAltDown() || event.isMetaDown()) {
             return;
         }
-        if (event.isShiftDown()) {
+        if (event.isShiftDown() && !toolWindow.visibleProperty().isBound()) {
             hide(toolWindow);
         } else {
             focusInto(contentIsland);
