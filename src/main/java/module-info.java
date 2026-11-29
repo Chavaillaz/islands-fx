@@ -12,6 +12,10 @@
  *     <li>{@link com.chavaillaz.fx.islands.control}: controls completing those of JavaFX, such as badges, banners,
  *     switches, segmented buttons and popovers, and the marks of validation</li>
  * </ul>
+ * The controls of the module are styled through the colors, style classes and pseudo-classes its stylesheets name,
+ * which the styling reference of the README lists: their skins are internal, and may change from one release to the
+ * next.
+ * <p>
  * JavaFX, which the application provides, JSpecify, and the preferences of Java, where the state of the main window is
  * kept, are required transitively, the API of this module exposing their types.
  */

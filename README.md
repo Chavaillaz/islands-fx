@@ -309,7 +309,8 @@ A few controls complete those of JavaFX:
   selected, such as the configuration an application runs.
 
 Like the workbench, its main toolbar and its status bar, they are controls of JavaFX: an application changes them
-through their properties, their parts standing in a skin, which a stylesheet can replace (`-fx-skin`).
+through their properties, and styles them through the colors, style classes and pseudo-classes of the
+[styling reference](docs/css-reference.md). Their skins are internal, and may change from one release to the next.
 
 ```java
 Banner stale = new Banner(Tone.WARNING, "The records are two hours old");
