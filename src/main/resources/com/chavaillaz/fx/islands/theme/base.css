@@ -130,7 +130,7 @@
 }
 
 /* The tab naming what the content shows, as the selected tab of an editor */
-.content-tab {
+.content-header-tab {
     -fx-background-color: -tab-selected-border, -tab-selected-bg;
     -fx-background-insets: 0, 1px;
     -fx-background-radius: 6px, 5px;
@@ -266,7 +266,7 @@
 
 .notification:success .notification-icon .icon-shape,
 .banner:success .banner-icon .icon-shape {
-    -fx-stroke: -badge-success-text;
+    -fx-stroke: -tone-success-text;
 }
 
 .notification:warning .notification-icon .icon-shape,
@@ -441,27 +441,27 @@
 
 .table-row-cell:neutral,
 .tree-table-row-cell:neutral {
-    -row-tint: -badge-neutral-bg;
+    -row-tint: -tone-neutral-bg;
 }
 
 .table-row-cell:info,
 .tree-table-row-cell:info {
-    -row-tint: -badge-info-bg;
+    -row-tint: -tone-info-bg;
 }
 
 .table-row-cell:success,
 .tree-table-row-cell:success {
-    -row-tint: -badge-success-bg;
+    -row-tint: -tone-success-bg;
 }
 
 .table-row-cell:warning,
 .tree-table-row-cell:warning {
-    -row-tint: -badge-warning-bg;
+    -row-tint: -tone-warning-bg;
 }
 
 .table-row-cell:danger,
 .tree-table-row-cell:danger {
-    -row-tint: -badge-danger-bg;
+    -row-tint: -tone-danger-bg;
 }
 
 .table-row-cell:filled:hover,
@@ -1447,28 +1447,28 @@
 }
 
 .badge:neutral {
-    -fx-background-color: -badge-neutral-bg;
-    -fx-text-fill: -badge-neutral-text;
+    -fx-background-color: -tone-neutral-bg;
+    -fx-text-fill: -tone-neutral-text;
 }
 
 .badge:info {
-    -fx-background-color: -badge-info-bg;
-    -fx-text-fill: -badge-info-text;
+    -fx-background-color: -tone-info-bg;
+    -fx-text-fill: -tone-info-text;
 }
 
 .badge:success {
-    -fx-background-color: -badge-success-bg;
-    -fx-text-fill: -badge-success-text;
+    -fx-background-color: -tone-success-bg;
+    -fx-text-fill: -tone-success-text;
 }
 
 .badge:warning {
-    -fx-background-color: -badge-warning-bg;
-    -fx-text-fill: -badge-warning-text;
+    -fx-background-color: -tone-warning-bg;
+    -fx-text-fill: -tone-warning-text;
 }
 
 .badge:danger {
-    -fx-background-color: -badge-danger-bg;
-    -fx-text-fill: -badge-danger-text;
+    -fx-background-color: -tone-danger-bg;
+    -fx-text-fill: -tone-danger-text;
 }
 
 /* A switch, its track taking the accent once on, its thumb sliding to its end (see ToggleSwitch) */
@@ -1548,7 +1548,7 @@
 
 /* A bar telling something about its view, tinted after its tone, square along the edge of an island (see Banner) */
 .banner {
-    -fx-background-color: -badge-info-bg;
+    -fx-background-color: -tone-info-bg;
     -fx-background-radius: 6px;
     -fx-padding: 6px 6px 6px 10px;
 }
@@ -1558,19 +1558,19 @@
 }
 
 .banner:neutral {
-    -fx-background-color: -badge-neutral-bg;
+    -fx-background-color: -tone-neutral-bg;
 }
 
 .banner:success {
-    -fx-background-color: -badge-success-bg;
+    -fx-background-color: -tone-success-bg;
 }
 
 .banner:warning {
-    -fx-background-color: -badge-warning-bg;
+    -fx-background-color: -tone-warning-bg;
 }
 
 .banner:danger {
-    -fx-background-color: -badge-danger-bg;
+    -fx-background-color: -tone-danger-bg;
 }
 
 .banner-text {

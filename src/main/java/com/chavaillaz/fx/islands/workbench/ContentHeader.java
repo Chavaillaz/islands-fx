@@ -21,8 +21,8 @@ import com.chavaillaz.fx.islands.icon.Icon;
  * file under its tab, then the buttons of the actions applying to it. It stands as high as the header of a tool
  * window.
  * <p>
- * It carries the style class {@code content-header}, and its tab {@code content-tab}. An FXML file declares it as
- * {@code <ContentHeader title="SO-10042" icon="RECORD"/>}.
+ * It carries the style class {@code content-header}, and its tab {@code content-header-tab}. An FXML file declares it
+ * as {@code <ContentHeader title="SO-10042" icon="RECORD"/>}.
  */
 public final class ContentHeader extends Control {
 

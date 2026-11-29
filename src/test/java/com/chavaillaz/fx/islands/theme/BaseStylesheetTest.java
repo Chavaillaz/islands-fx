@@ -225,13 +225,13 @@ class BaseStylesheetTest {
                 .toList();
 
         assertThat(rows).hasSize(2);
-        assertThat(fills(rows.get(0))).containsExactly(color(scene, "-badge-danger-bg"));
+        assertThat(fills(rows.get(0))).containsExactly(color(scene, "-tone-danger-bg"));
         assertThat(fills(rows.get(1))).containsExactly(color(scene, "-island-bg"));
 
         rows.get(0).pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), true);
         rows.get(0).applyCss();
         assertThat(fills(rows.get(0)))
-                .containsExactly(color(scene, "-badge-danger-bg"), color(scene, "-selection-hovered"));
+                .containsExactly(color(scene, "-tone-danger-bg"), color(scene, "-selection-hovered"));
 
         table.getSelectionModel().select(0);
         rows.get(0).applyCss();
@@ -327,7 +327,7 @@ class BaseStylesheetTest {
         Scene scene = themed(ThemeMode.LIGHT, banner);
 
         assertThat(fills(banner))
-                .containsExactly(color(scene, "-badge-" + tone.name().toLowerCase(Locale.ROOT) + "-bg"));
+                .containsExactly(color(scene, "-tone-" + tone.name().toLowerCase(Locale.ROOT) + "-bg"));
     }
 
     @Test

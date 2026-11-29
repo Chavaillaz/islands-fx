@@ -56,15 +56,15 @@
     -feedback-warning-bg: #44321D;
     -feedback-warning-border: #694820;
 
-    /* Badges, after the feedback colors */
-    -badge-neutral-text: #9FA2A8;
-    -badge-neutral-bg: #33353B;
-    -badge-info-text: #71A1FE;
-    -badge-info-bg: #233558;
-    -badge-success-text: #6DB083;
-    -badge-success-bg: #203B2A;
-    -badge-warning-text: #D59637;
-    -badge-warning-bg: #44321D;
-    -badge-danger-text: #F57E84;
-    -badge-danger-bg: #56272B;
+    /* How things stand after a tone: badges, banners, tinted rows and notifications */
+    -tone-neutral-text: #9FA2A8;
+    -tone-neutral-bg: #33353B;
+    -tone-info-text: #71A1FE;
+    -tone-info-bg: #233558;
+    -tone-success-text: #6DB083;
+    -tone-success-bg: #203B2A;
+    -tone-warning-text: #D59637;
+    -tone-warning-bg: #44321D;
+    -tone-danger-text: #F57E84;
+    -tone-danger-bg: #56272B;
 }

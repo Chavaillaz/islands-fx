@@ -27,7 +27,7 @@ final class ContentHeaderSkin extends FillingSkin<ContentHeader> {
 
     ContentHeaderSkin(ContentHeader header) {
         super(header);
-        tab.getStyleClass().add("content-tab");
+        tab.getStyleClass().add("content-header-tab");
         tab.setMnemonicParsing(false);
         tab.textProperty().bind(header.titleProperty());
         tab.visibleProperty().bind(tab.textProperty().isNotEmpty());

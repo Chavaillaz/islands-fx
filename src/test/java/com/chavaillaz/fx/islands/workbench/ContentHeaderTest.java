@@ -40,7 +40,7 @@ class ContentHeaderTest {
         assertThat(header.getStyleClass()).contains("content-header");
         assertThat(header.getSkin()).isInstanceOf(ContentHeaderSkin.class);
         assertThat(header.isFocusTraversable()).isFalse();
-        assertThat(header.lookup(".content-tab")).isInstanceOfSatisfying(Label.class, tab -> {
+        assertThat(header.lookup(".content-header-tab")).isInstanceOfSatisfying(Label.class, tab -> {
             assertThat(tab.getText()).isEqualTo("SO-10042");
             assertThat(((IconView) tab.getGraphic()).getIcon()).isEqualTo(Icons.RECORD);
         });
@@ -54,7 +54,7 @@ class ContentHeaderTest {
     @DisplayName("Hides its tab while it has no title")
     void hidesTabWithoutTitle() {
         ContentHeader header = skinned(new ContentHeader());
-        Label tab = (Label) header.lookup(".content-tab");
+        Label tab = (Label) header.lookup(".content-header-tab");
         assertThat(tab.isManaged()).isFalse();
         assertThat(header.getIcon()).isNull();
 
@@ -74,6 +74,6 @@ class ContentHeaderTest {
         ContentHeader header = skinned(new ContentHeader("SO-10042", Icons.RECORD));
         header.setSkin(new ContentHeaderSkin(header));
 
-        assertThat(header.lookupAll(".content-tab")).hasSize(1);
+        assertThat(header.lookupAll(".content-header-tab")).hasSize(1);
     }
 }
