@@ -65,16 +65,16 @@ public final class ActionButtons {
     }
 
     /**
-     * Makes a button follow the text of its action: its own text when it shows no icon, its tooltip, and the text
-     * standing for it in the screen readers.
+     * Makes a button follow the text of its action: its own text when it shows no icon, its tooltip, which gives the
+     * shortcut of the action as well, and the text standing for it in the screen readers.
      */
     private static void follow(ButtonBase button, Action action) {
         if (action.getIcon() == null) {
             button.textProperty().bind(action.textProperty());
         }
         button.accessibleTextProperty().bind(action.textProperty());
-        button.getTooltip().textProperty().bind(
-                Bindings.createStringBinding(action::tooltip, action.textProperty(), action.descriptionProperty()));
+        button.getTooltip().textProperty().bind(Bindings.createStringBinding(action::tooltip,
+                action.textProperty(), action.descriptionProperty(), action.acceleratorProperty()));
     }
 
     /**

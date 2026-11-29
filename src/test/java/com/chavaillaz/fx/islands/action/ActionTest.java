@@ -11,6 +11,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.scene.Scene;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.StackPane;
@@ -129,6 +130,36 @@ class ActionTest {
         assertThatNullPointerException()
                 .isThrownBy(builder::build)
                 .withMessageContaining("test.nothing");
+    }
+
+    @Test
+    @DisplayName("Changes its shortcut once built, its menu items, tooltips and links following, keeping its default")
+    void changesShortcut() {
+        KeyCombination refreshKey = KeyCombination.keyCombination("Shortcut+R");
+        Action refresh = Action.builder("test.refresh", "Refresh").icon(Icons.REFRESH).accelerator(refreshKey)
+                .handler(() -> { }).build();
+        MenuItem item = ActionMenus.createItem(refresh);
+        ButtonBase button = ActionButtons.create(refresh);
+        EmptyState empty = new EmptyState();
+        empty.getActions().add(refresh);
+        new Scene(new StackPane(empty));
+        empty.applyCss();
+
+        KeyCombination other = KeyCombination.keyCombination("F5");
+        refresh.setAccelerator(other);
+        assertThat(refresh.getAccelerator()).isEqualTo(other);
+        assertThat(refresh.acceleratorProperty().get()).isEqualTo(other);
+        assertThat(refresh.getDefaultAccelerator()).isEqualTo(refreshKey);
+        assertThat(item.getAccelerator()).isEqualTo(other);
+        assertThat(button.getTooltip().getText()).isEqualTo("Refresh  " + other.getDisplayText());
+        assertThat(empty.lookupAll(".empty-state-shortcut")).singleElement()
+                .satisfies(label -> assertThat(((Label) label).getText()).isEqualTo(other.getDisplayText()));
+
+        refresh.setAccelerator(null);
+        assertThat(item.getAccelerator()).isNull();
+        assertThat(button.getTooltip().getText()).isEqualTo("Refresh");
+        assertThat(empty.lookupAll(".empty-state-shortcut")).singleElement()
+                .satisfies(label -> assertThat(((Label) label).getText()).isEmpty());
     }
 
     @Test

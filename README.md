@@ -221,6 +221,8 @@ workbench.registerActions(refresh, save);
 ```
 
 The actions of a view the application closes are forgotten with `unregisterActions`, their shortcuts then stopping.
+A shortcut can change once the action is built (`setAccelerator`), such as to keys the user chose, the menu items and
+tooltips following.
 
 `Shortcut+Shift+A` opens the search of these actions over the window: the words typed list the actions whose text,
 menu or description holds them, the best matches first, and the enter key performs the one selected. The action

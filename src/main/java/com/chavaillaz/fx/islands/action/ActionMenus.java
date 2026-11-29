@@ -101,7 +101,7 @@ public final class ActionMenus {
         item.getProperties().put(Action.class, action);
         item.textProperty().bind(action.textProperty());
         item.setMnemonicParsing(false);
-        item.setAccelerator(action.getAccelerator());
+        item.acceleratorProperty().bind(action.acceleratorProperty());
         item.disableProperty().bind(action.disabledProperty());
         if (action.getIcon() != null) {
             item.setGraphic(new IconView(action.getIcon()));

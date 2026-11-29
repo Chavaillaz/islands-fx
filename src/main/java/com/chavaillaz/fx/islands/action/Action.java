@@ -6,10 +6,12 @@ import static java.util.Objects.requireNonNullElse;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableBooleanValue;
 import javafx.beans.value.ObservableStringValue;
@@ -28,7 +30,8 @@ import com.chavaillaz.fx.islands.icon.Icon;
  * changes. A toggle action, given whether it is {@link Builder#selected(ObservableBooleanValue) selected}, is shown as
  * a check menu item or a toggle button reflecting that value: choosing it runs the handler, which changes the value.
  * Its text can follow a value as well ({@link Builder#text(ObservableStringValue)}), such as the title of a tool window
- * the application renames, and so do the menu items, buttons and links showing it.
+ * the application renames, and so do the menu items, buttons and links showing it. Its shortcut can change once built,
+ * such as when the user binds it to other keys, the menu items and tooltips showing it following.
  */
 public final class Action implements ActionElement {
 
@@ -39,7 +42,9 @@ public final class Action implements ActionElement {
     private final ReadOnlyStringWrapper text = new ReadOnlyStringWrapper(this, "text");
     private final ReadOnlyStringWrapper description = new ReadOnlyStringWrapper(this, "description");
     private final @Nullable Icon icon;
-    private final @Nullable KeyCombination accelerator;
+    private final @Nullable KeyCombination defaultAccelerator;
+    private final ObjectProperty<@Nullable KeyCombination> accelerator =
+            new SimpleObjectProperty<>(this, "accelerator");
     private final boolean toggle;
     private final ReadOnlyBooleanWrapper selected = new ReadOnlyBooleanWrapper(this, "selected");
     private final ReadOnlyBooleanWrapper disabled = new ReadOnlyBooleanWrapper(this, "disabled");
@@ -56,7 +61,8 @@ public final class Action implements ActionElement {
             description.bind(builder.followedDescription);
         }
         icon = builder.icon;
-        accelerator = builder.accelerator;
+        defaultAccelerator = builder.accelerator;
+        accelerator.set(builder.accelerator);
         toggle = builder.selected != null;
         handler = requireNonNull(builder.handler, () -> "The action " + id + " has no handler");
         if (builder.selected != null) {
@@ -134,12 +140,39 @@ public final class Action implements ActionElement {
     }
 
     /**
-     * Gives the shortcut performing the action.
+     * Gives the shortcut performing the action, which its menu items and tooltips show.
      *
      * @return the combination of keys, or {@code null} for none
      */
     public @Nullable KeyCombination getAccelerator() {
+        return accelerator.get();
+    }
+
+    /**
+     * Gives the shortcut performing the action, which the user can change, such as to keys of their liking.
+     *
+     * @return the property of the shortcut, holding {@code null} for none
+     */
+    public ObjectProperty<@Nullable KeyCombination> acceleratorProperty() {
         return accelerator;
+    }
+
+    /**
+     * Changes the shortcut performing the action, the menu items and tooltips showing it following.
+     *
+     * @param accelerator the combination of keys, or {@code null} for none
+     */
+    public void setAccelerator(@Nullable KeyCombination accelerator) {
+        this.accelerator.set(accelerator);
+    }
+
+    /**
+     * Gives the shortcut the action was built with, which the one it has differs from once the user changed it.
+     *
+     * @return the combination of keys, or {@code null} for none
+     */
+    public @Nullable KeyCombination getDefaultAccelerator() {
+        return defaultAccelerator;
     }
 
     /**
@@ -203,8 +236,9 @@ public final class Action implements ActionElement {
      */
     public String tooltip() {
         StringBuilder tooltip = new StringBuilder(getText());
-        if (accelerator != null) {
-            tooltip.append("  ").append(accelerator.getDisplayText());
+        KeyCombination shortcut = getAccelerator();
+        if (shortcut != null) {
+            tooltip.append("  ").append(shortcut.getDisplayText());
         }
         String about = getDescription();
         if (about != null) {
@@ -299,7 +333,8 @@ public final class Action implements ActionElement {
         }
 
         /**
-         * Gives the action a shortcut, which performs it from anywhere in the window.
+         * Gives the action a shortcut, which performs it from anywhere in the window once a workbench knows the
+         * action, and which its menu items show: the default one, which the action keeps until told another one.
          *
          * @param accelerator the combination of keys, such as {@code Shortcut+R}
          * @return this builder

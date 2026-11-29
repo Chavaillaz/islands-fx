@@ -78,8 +78,10 @@ final class EmptyStateSkin extends FillingSkin<EmptyState> {
             link.setMnemonicParsing(false);
             link.disableProperty().bind(action.disabledProperty());
             link.setOnAction(event -> action.perform());
-            KeyCombination accelerator = action.getAccelerator();
-            Label shortcut = new Label(accelerator == null ? "" : accelerator.getDisplayText());
+            Label shortcut = new Label();
+            shortcut.textProperty().bind(action.acceleratorProperty()
+                    .map(KeyCombination::getDisplayText)
+                    .orElse(""));
             shortcut.getStyleClass().add("empty-state-shortcut");
             GridPane.setHalignment(link, HPos.RIGHT);
             actionGrid.addRow(row, link, shortcut);
