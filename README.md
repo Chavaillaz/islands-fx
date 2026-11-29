@@ -30,7 +30,7 @@ right corner](docs/screenshots/workbench-dark.png)
 - **Icons**: outlines drawn on a grid of 16 pixels and colored by the theme, to which an application adds its own.
 
 It is not a framework: an application keeps its own structure, controllers and FXML, and builds its main window from
-these parts.
+these parts, which are controls of JavaFX.
 
 ## Requirements
 
@@ -287,8 +287,8 @@ A few controls complete those of JavaFX:
 - `ActionButtons.createDropdown(group)`: a toolbar button opening the menu of a group, showing its toggle action
   selected, such as the configuration an application runs.
 
-Like the widgets of the workbench, they are controls of JavaFX: an application changes them through their properties,
-their parts standing in a skin, which a stylesheet can replace (`-fx-skin`).
+Like the workbench, its main toolbar and its status bar, they are controls of JavaFX: an application changes them
+through their properties, their parts standing in a skin, which a stylesheet can replace (`-fx-skin`).
 
 ```java
 Banner stale = new Banner(Tone.WARNING, "The records are two hours old");
@@ -312,6 +312,12 @@ The controls of the library can be declared in FXML, an icon by the name of one 
 `fx:constant` for one of the application:
 
 ```xml
+<Workbench fx:id="workbench">
+    <ContentTabs/>
+</Workbench>
+<StatusBar>
+    <widgets><TaskStatus/></widgets>
+</StatusBar>
 <TitleWidget title="Record Explorer"/>
 <IconView icon="SAVE" size="20"/>
 <Badge text="Paid" tone="SUCCESS"/>

@@ -3,24 +3,34 @@ package com.chavaillaz.fx.islands.workbench;
 import static java.util.Objects.requireNonNull;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import javafx.beans.DefaultProperty;
+import javafx.beans.binding.Bindings;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.value.WritableValue;
+import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
-import javafx.css.PseudoClass;
+import javafx.collections.ModifiableObservableListBase;
+import javafx.collections.ObservableList;
+import javafx.css.StyleableProperty;
 import javafx.event.EventHandler;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
+import javafx.scene.control.Skin;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TreeTableView;
 import javafx.scene.control.TreeView;
@@ -32,7 +42,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.HeaderBar;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Subscription;
@@ -56,36 +65,29 @@ import com.chavaillaz.fx.islands.internal.Texts;
  * the application registers: their shortcuts work wherever the focus stands in the window, and the
  * {@link #getSearchAction() search of the actions} finds them.
  * <p>
- * A tool window the user shows through its button, menu item or shortcut takes the focus, on the node of its content
- * it last held, or the first one taking the focus. Hiding it gives the focus back to the content of the window when
- * the tool window held it, and so does the escape key in the tool window, which stays shown: {@code Shift+Escape}
- * hides it as well.
+ * A tool window the user shows, through its button, menu item or shortcut, takes the focus: on the node that last held
+ * it there, or else the first one taking it. Hiding it gives the focus back to the content when the tool window held
+ * it, and so does the escape key in the tool window, which stays shown: {@code Shift+Escape} hides it as well.
  * <p>
  * It carries the style class {@code workbench}, the island of the content {@code content-island}, and those of the
  * tool windows {@code tool-window}. The islands carry the pseudo-classes {@code :left-stripe} and
  * {@code :right-stripe} while the stripe on that side shows, the stylesheets spacing them from the edges of the window
- * where no stripe does.
+ * where no stripe does. An FXML file declares its content as its child.
  */
-public final class Workbench {
-
-    private static final PseudoClass LEFT_STRIPE = PseudoClass.getPseudoClass("left-stripe");
-    private static final PseudoClass RIGHT_STRIPE = PseudoClass.getPseudoClass("right-stripe");
+@DefaultProperty("content")
+public final class Workbench extends Control {
 
     private final boolean systemMenuBar;
-    private final StackPane root = new StackPane();
-    private final BorderPane layout = new BorderPane();
     private final MainToolbar mainToolbar = new MainToolbar();
     private final StatusBar statusBar = new StatusBar();
-    private final Island content = new Island();
-    private final IslandsPane islands = new IslandsPane(content);
-    private final ToolWindowStripe leftStripe = new ToolWindowStripe(ToolWindowAnchor.LEFT);
-    private final ToolWindowStripe rightStripe = new ToolWindowStripe(ToolWindowAnchor.RIGHT);
-    private final List<ToolWindow> toolWindows = new ArrayList<>();
-    private final Map<ToolWindow, Subscription> dockings = new HashMap<>();
-    private final Map<ToolWindow, Island> toolWindowIslands = new HashMap<>();
-    private final Map<Node, Node> lastFocus = new HashMap<>();
-    private Subscription focusFollowing = Subscription.EMPTY;
-    private List<Menu> mainMenu = List.of();
+    private final ObjectProperty<@Nullable Node> content = new SimpleObjectProperty<>(this, "content");
+    private final Island contentIsland = new Island();
+    private final ObservableList<ToolWindow> toolWindows = new ToolWindows();
+    private final ObservableList<ToolWindow> shownToolWindows;
+    private final Map<ToolWindow, Docked> docked = new HashMap<>();
+    private final ObservableList<Menu> mainMenu = FXCollections.observableArrayList();
+    private final MenuBar systemMenu = new MenuBar();
+    private final Button mainMenuButton;
     private final ActionRegistry actionRegistry = new ActionRegistry(this);
     private final NotificationLayer notifications = new NotificationLayer();
     private final ActionSearch search = new ActionSearch(actionRegistry::searchEntries);
@@ -94,6 +96,7 @@ public final class Workbench {
             .accelerator(KeyCombination.keyCombination("Shortcut+Shift+A"))
             .handler(search::open)
             .build();
+    private final Map<Node, Node> lastFocus = new HashMap<>();
     private final EventHandler<KeyEvent> onShortcut = event -> {
         if (actionRegistry.handle(event)) {
             event.consume();
@@ -125,36 +128,49 @@ public final class Workbench {
      */
     Workbench(boolean systemMenuBar) {
         this.systemMenuBar = systemMenuBar;
-        root.getStyleClass().add("workbench");
-        root.getChildren().addAll(layout, notifications, search);
-        content.getStyleClass().add("content-island");
-        layout.setTop(mainToolbar.getNode());
-        layout.setLeft(leftStripe);
-        layout.setCenter(islands);
-        layout.setRight(rightStripe);
-        layout.setBottom(statusBar.getNode());
-        leftStripe.visibleProperty().subscribe(shown -> islands.pseudoClassStateChanged(LEFT_STRIPE, shown));
-        rightStripe.visibleProperty().subscribe(shown -> islands.pseudoClassStateChanged(RIGHT_STRIPE, shown));
-        root.sceneProperty().subscribe((previous, scene) -> {
-            focusFollowing.unsubscribe();
-            focusFollowing = Subscription.EMPTY;
+        getStyleClass().add("workbench");
+        // Takes no focus, as a layout pane: given as a style, so that a stylesheet can still change it
+        WritableValue<Boolean> focusTraversable = focusTraversableProperty();
+        ((StyleableProperty<Boolean>) focusTraversable).applyStyle(null, Boolean.FALSE);
+        contentIsland.getStyleClass().add("content-island");
+        content.subscribe(node -> {
+            lastFocus.remove(contentIsland);
+            contentIsland.setContent(node);
+        });
+        ContextMenu toolbarMenu = new ContextMenu();
+        mainMenuButton = ActionButtons.createMenuButton(Texts.get("workbench.mainMenu"), Icons.MENU, toolbarMenu,
+                MainToolbar.ICON_SIZE);
+        if (systemMenuBar) {
+            Bindings.bindContent(systemMenu.getMenus(), mainMenu);
+            systemMenu.setUseSystemMenuBar(true);
+            // Laid out nowhere: the node only carries the menus to the menu bar of the system
+            systemMenu.setManaged(false);
+        } else {
+            Bindings.bindContent(toolbarMenu.getItems(), mainMenu);
+            mainMenu.addListener((ListChangeListener<Menu>) change -> showMainMenuButton());
+        }
+        toolWindows.addListener((ListChangeListener<ToolWindow>) change -> {
+            List<ToolWindow> removed = new ArrayList<>();
+            List<ToolWindow> added = new ArrayList<>();
+            while (change.next()) {
+                removed.addAll(change.getRemoved());
+                added.addAll(change.getAddedSubList());
+            }
+            // A tool window removed and added again only moved
+            removed.stream().filter(toolWindow -> !toolWindows.contains(toolWindow)).forEach(this::undock);
+            added.stream().filter(toolWindow -> !docked.containsKey(toolWindow)).forEach(this::dock);
+        });
+        // Made once the workbench follows its tool windows, so that it docks one before its skin is told of it
+        shownToolWindows = FXCollections.unmodifiableObservableList(toolWindows);
+        sceneProperty().subscribe((previous, scene) -> {
             if (previous != null) {
                 previous.removeEventHandler(KeyEvent.KEY_PRESSED, onShortcut);
             }
             if (scene != null) {
                 scene.addEventHandler(KeyEvent.KEY_PRESSED, onShortcut);
-                focusFollowing = scene.focusOwnerProperty().subscribe(this::rememberFocus);
             }
         });
-    }
-
-    /**
-     * Gives the node showing the workbench, the root of the scene of its window.
-     *
-     * @return the root of the workbench
-     */
-    public Region getNode() {
-        return root;
+        sceneProperty().flatMap(Scene::focusOwnerProperty).subscribe(this::rememberFocus);
     }
 
     /**
@@ -176,13 +192,30 @@ public final class Workbench {
     }
 
     /**
+     * Gives what the island in the middle shows, beside the tool windows.
+     *
+     * @return the property of the content, holding {@code null} for none
+     */
+    public ObjectProperty<@Nullable Node> contentProperty() {
+        return content;
+    }
+
+    /**
+     * Gives what the island in the middle shows.
+     *
+     * @return the content, or {@code null} for none
+     */
+    public @Nullable Node getContent() {
+        return content.get();
+    }
+
+    /**
      * Shows a content in the island in the middle, beside the tool windows.
      *
-     * @param node the content, filling the island
+     * @param node the content, filling the island, or {@code null} for none
      */
-    public void setContent(Node node) {
-        lastFocus.remove(content);
-        content.setContent(node);
+    public void setContent(@Nullable Node node) {
+        content.set(node);
     }
 
     /**
@@ -195,19 +228,7 @@ public final class Workbench {
      *                                  window docks in another workbench
      */
     public void addToolWindow(ToolWindow toolWindow) {
-        if (toolWindows.stream().anyMatch(each -> each.getId().equals(toolWindow.getId()))) {
-            throw new IllegalArgumentException("A tool window named " + toolWindow.getId() + " is already docked");
-        }
-        if (toolWindow.getWorkbench() != null) {
-            throw new IllegalArgumentException("The tool window " + toolWindow.getId() + " docks in another workbench");
-        }
-        toolWindow.setWorkbench(this);
-        Subscription docking = toolWindow.getAnchor() == ToolWindowAnchor.BOTTOM
-                ? showAloneAtBottom(toolWindow)
-                : Subscription.EMPTY;
         toolWindows.add(toolWindow);
-        dockings.put(toolWindow, docking.and(dockIsland(toolWindow)));
-        stripe(toolWindow).add(toolWindow);
     }
 
     /**
@@ -219,19 +240,7 @@ public final class Workbench {
      * @return {@code true} when it was docked
      */
     public boolean removeToolWindow(ToolWindow toolWindow) {
-        if (!toolWindows.remove(toolWindow)) {
-            return false;
-        }
-        Island island = toolWindowIslands.remove(toolWindow);
-        if (holdsFocus(island)) {
-            focusInto(content);
-        }
-        lastFocus.remove(island);
-        toolWindow.setWorkbench(null);
-        dockings.remove(toolWindow).unsubscribe();
-        islands.undock(toolWindow);
-        stripe(toolWindow).remove(toolWindow);
-        return true;
+        return toolWindows.remove(toolWindow);
     }
 
     /**
@@ -249,8 +258,19 @@ public final class Workbench {
      *
      * @return the unmodifiable list of the tool windows, in the order they were docked
      */
-    public List<ToolWindow> getToolWindows() {
-        return Collections.unmodifiableList(toolWindows);
+    public ObservableList<ToolWindow> getToolWindows() {
+        return shownToolWindows;
+    }
+
+    /**
+     * Gives the window its main menu: in the menu bar of the system where it {@link #hasSystemMenuBar() stands there},
+     * otherwise in a menu opened by a button heading the main toolbar while it holds a menu. Their shortcuts work while
+     * the menus are closed, and the search of the actions finds their items, under the path of their menus.
+     *
+     * @param menus the menus, in the order of the menu bar
+     */
+    public void setMainMenu(List<Menu> menus) {
+        mainMenu.setAll(menus);
     }
 
     /**
@@ -276,7 +296,7 @@ public final class Workbench {
 
     /**
      * Gives the action opening the search of the actions, whose shortcut is {@code Shortcut+Shift+A}: a field over the
-     * window, listing the actions the workbench knows whose text, menu or description holds the words typed, and
+     * window, listing the actions the window knows whose text, menu or description holds the words typed, and
      * performing the one chosen. An application can show it in a menu or a toolbar as well.
      *
      * @return the action
@@ -296,31 +316,6 @@ public final class Workbench {
     }
 
     /**
-     * Gives the window its main menu, once: in the menu bar of the system where it {@link #hasSystemMenuBar() stands
-     * there}, otherwise in a menu opened by a button heading the main toolbar. Their shortcuts work while the menus
-     * are closed, and the search of the actions finds their items, under the path of their menus.
-     *
-     * @param menus the menus, in the order of the menu bar
-     */
-    public void setMainMenu(List<Menu> menus) {
-        mainMenu = List.copyOf(menus);
-        if (systemMenuBar) {
-            MenuBar menuBar = new MenuBar();
-            menuBar.getMenus().setAll(menus);
-            menuBar.setUseSystemMenuBar(true);
-            // Laid out nowhere: the node only carries the menus to the menu bar of the system
-            menuBar.setManaged(false);
-            root.getChildren().add(menuBar);
-        } else {
-            ContextMenu menu = new ContextMenu();
-            menu.getItems().setAll(menus);
-            mainToolbar.getLeftItems().addFirst(
-                    ActionButtons.createMenuButton(Texts.get("workbench.mainMenu"), Icons.MENU, menu,
-                            MainToolbar.ICON_SIZE));
-        }
-    }
-
-    /**
      * Makes the workbench the scene of a stage, its main toolbar standing in the title bar: the stage takes the
      * {@link StageStyle#EXTENDED extended} style, and the buttons of the operating system the height of the main
      * toolbar. The stage is not shown, so that the theme can be applied to the scene before.
@@ -329,11 +324,168 @@ public final class Workbench {
      * @return the scene showing the workbench
      */
     public Scene createScene(Stage stage) {
-        Scene scene = new Scene(root);
+        Scene scene = new Scene(this);
         stage.initStyle(StageStyle.EXTENDED);
         HeaderBar.setSystemButtonHeight(stage, MainToolbar.HEIGHT);
         stage.setScene(scene);
         return scene;
+    }
+
+    @Override
+    protected Skin<?> createDefaultSkin() {
+        return new WorkbenchSkin(this);
+    }
+
+    /**
+     * Takes no focus: {@inheritDoc}
+     */
+    @Override
+    protected Boolean getInitialFocusTraversable() {
+        return Boolean.FALSE;
+    }
+
+    /**
+     * Shows a tool window and gives it the focus when hidden, or hides it when shown, as the user asked through its
+     * toggle action.
+     */
+    void toggle(ToolWindow toolWindow) {
+        if (toolWindow.isVisible()) {
+            hide(toolWindow);
+        } else {
+            toolWindow.setVisible(true);
+            focusInto(getIsland(toolWindow));
+        }
+    }
+
+    /**
+     * Hides a tool window as the user asked, giving the focus back to the content when the tool window held it.
+     */
+    void hide(ToolWindow toolWindow) {
+        boolean focused = holdsFocus(getIsland(toolWindow));
+        toolWindow.setVisible(false);
+        if (focused) {
+            focusInto(contentIsland);
+        }
+    }
+
+    /**
+     * Gives the menus of the main menu, for the registry to look into.
+     */
+    ObservableList<Menu> getMainMenu() {
+        return mainMenu;
+    }
+
+    /**
+     * Gives the node holding the focus in the window, for the registry to look up the actions of its parts.
+     */
+    @Nullable Node getFocusOwner() {
+        Scene scene = getScene();
+        return scene == null ? null : scene.getFocusOwner();
+    }
+
+    /**
+     * Gives the island of the content, for the skin to lay it out.
+     */
+    Island getContentIsland() {
+        return contentIsland;
+    }
+
+    /**
+     * Gives the island of a tool window docked, for the skin to lay it out.
+     */
+    @Nullable Island getIsland(ToolWindow toolWindow) {
+        Docked each = docked.get(toolWindow);
+        return each == null ? null : each.island();
+    }
+
+    /**
+     * Gives the node carrying the main menu to the menu bar of the system, for the skin to put it in the scene.
+     */
+    MenuBar getSystemMenu() {
+        return systemMenu;
+    }
+
+    /**
+     * Gives the layer of the notifications, for the skin to lay it out over the window.
+     */
+    NotificationLayer getNotifications() {
+        return notifications;
+    }
+
+    /**
+     * Gives the search of the actions, for the skin to lay it out over the window.
+     */
+    ActionSearch getSearch() {
+        return search;
+    }
+
+    /**
+     * Heads the main toolbar with the button of the main menu while it holds a menu.
+     */
+    private void showMainMenuButton() {
+        ObservableList<Node> items = mainToolbar.getLeftItems();
+        if (mainMenu.isEmpty()) {
+            items.remove(mainMenuButton);
+        } else if (!items.contains(mainMenuButton)) {
+            items.addFirst(mainMenuButton);
+        }
+    }
+
+    /**
+     * Docks the island of a tool window, headed by its title and the buttons of its actions, which follow the tool
+     * window as the application changes them. A tool window docked at the bottom shows alone there.
+     */
+    private void dock(ToolWindow toolWindow) {
+        toolWindow.setWorkbench(this);
+        Label title = new Label();
+        title.getStyleClass().add("tool-window-title");
+        title.textProperty().bind(toolWindow.titleProperty());
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox header = new HBox();
+        header.getStyleClass().add("tool-window-header");
+        Runnable showActions = () -> {
+            header.getChildren().setAll(title, spacer);
+            toolWindow.getActions().forEach(action -> header.getChildren().add(ActionButtons.create(action)));
+            header.getChildren().add(ActionButtons.create(toolWindow.getHideAction()));
+        };
+        showActions.run();
+        ListChangeListener<Action> followActions = change -> showActions.run();
+        toolWindow.getActions().addListener(followActions);
+
+        BorderPane toolWindowLayout = new BorderPane(toolWindow.getContent());
+        toolWindowLayout.setTop(header);
+        Island island = new Island(toolWindowLayout);
+        island.getStyleClass().add("tool-window");
+        // Lists, tables and trees consume the escape key even while editing nothing: the island takes it first
+        island.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (inViewEditingNothing(event.getTarget())) {
+                escape(toolWindow, event);
+            }
+        });
+        island.addEventHandler(KeyEvent.KEY_PRESSED, event -> escape(toolWindow, event));
+        Subscription docking = toolWindow.getAnchor() == ToolWindowAnchor.BOTTOM
+                ? showAloneAtBottom(toolWindow)
+                : Subscription.EMPTY;
+        Subscription following = docking.and(() -> toolWindow.getActions().removeListener(followActions));
+        docked.put(toolWindow, new Docked(island, following));
+    }
+
+    /**
+     * Undocks a tool window, the focus going back to the content when the tool window held it.
+     */
+    private void undock(ToolWindow toolWindow) {
+        Docked each = docked.remove(toolWindow);
+        if (each == null) {
+            return;
+        }
+        if (holdsFocus(each.island())) {
+            focusInto(contentIsland);
+        }
+        lastFocus.remove(each.island());
+        each.following().unsubscribe();
+        each.island().setContent(null);
+        toolWindow.setWorkbench(null);
     }
 
     /**
@@ -354,27 +506,10 @@ public final class Workbench {
     }
 
     /**
-     * Shows a tool window and gives it the focus when hidden, or hides it when shown, as the user asked through its
-     * toggle action.
+     * Gives the tool windows docked at the bottom before the one docking.
      */
-    void toggle(ToolWindow toolWindow) {
-        if (toolWindow.isVisible()) {
-            hide(toolWindow);
-        } else {
-            toolWindow.setVisible(true);
-            focusInto(toolWindowIslands.get(toolWindow));
-        }
-    }
-
-    /**
-     * Hides a tool window as the user asked, giving the focus back to the content when the tool window held it.
-     */
-    void hide(ToolWindow toolWindow) {
-        boolean focused = holdsFocus(toolWindowIslands.get(toolWindow));
-        toolWindow.setVisible(false);
-        if (focused) {
-            focusInto(content);
-        }
+    private Stream<ToolWindow> bottomToolWindows() {
+        return docked.keySet().stream().filter(each -> each.getAnchor() == ToolWindowAnchor.BOTTOM);
     }
 
     /**
@@ -382,22 +517,25 @@ public final class Workbench {
      */
     private void rememberFocus(@Nullable Node owner) {
         for (Node node = owner; node != null; node = node.getParent()) {
-            if (node == content || toolWindowIslands.containsValue(node)) {
+            if (node == contentIsland || node instanceof Island island && docked.values().stream()
+                    .anyMatch(each -> each.island() == island)) {
                 lastFocus.put(node, owner);
                 return;
             }
         }
     }
 
-    private boolean holdsFocus(Node island) {
-        Scene scene = root.getScene();
-        return scene != null && within(scene.getFocusOwner(), island);
+    private boolean holdsFocus(@Nullable Node island) {
+        return island != null && within(getFocusOwner(), island);
     }
 
     /**
      * Gives the focus to an island: to the node it last held, or else to the first one of the island taking the focus.
      */
-    private void focusInto(Node island) {
+    private void focusInto(@Nullable Node island) {
+        if (island == null) {
+            return;
+        }
         Node last = lastFocus.get(island);
         Node target = last != null && within(last, island) && showing(last, island) && !last.isDisabled()
                 ? last
@@ -405,6 +543,22 @@ public final class Workbench {
         if (target != null) {
             target.requestFocus();
         }
+    }
+
+    /**
+     * Gives the focus back to the content on the escape key left to the tool window, hiding it as well with the shift
+     * key down.
+     */
+    private void escape(ToolWindow toolWindow, KeyEvent event) {
+        if (event.getCode() != KeyCode.ESCAPE || event.isControlDown() || event.isAltDown() || event.isMetaDown()) {
+            return;
+        }
+        if (event.isShiftDown()) {
+            hide(toolWindow);
+        } else {
+            focusInto(contentIsland);
+        }
+        event.consume();
     }
 
     /**
@@ -469,95 +623,58 @@ public final class Workbench {
         return null;
     }
 
-    private ToolWindowStripe stripe(ToolWindow toolWindow) {
-        return toolWindow.getAnchor() == ToolWindowAnchor.RIGHT ? rightStripe : leftStripe;
-    }
-
-    private Stream<ToolWindow> bottomToolWindows() {
-        return toolWindows.stream().filter(each -> each.getAnchor() == ToolWindowAnchor.BOTTOM);
+    /**
+     * The island of a tool window docked, and what follows the tool window for it.
+     */
+    private record Docked(Island island, Subscription following) {
     }
 
     /**
-     * Gives the menus of the main menu, for the registry to look into.
+     * The tool windows docked, refusing one of the identifier of another one, or docked in another workbench.
      */
-    List<Menu> getMainMenu() {
-        return mainMenu;
-    }
+    private final class ToolWindows extends ModifiableObservableListBase<ToolWindow> {
 
-    /**
-     * Gives the node holding the focus in the window, for the registry to look up the actions of its parts.
-     */
-    @Nullable Node getFocusOwner() {
-        Scene scene = root.getScene();
-        return scene == null ? null : scene.getFocusOwner();
-    }
+        private final List<ToolWindow> list = new ArrayList<>();
 
-    /**
-     * Gives the layer of the notifications, for the tests to look into.
-     */
-    NotificationLayer getNotifications() {
-        return notifications;
-    }
+        @Override
+        public ToolWindow get(int index) {
+            return list.get(index);
+        }
 
-    /**
-     * Gives the search of the actions, for the tests to look into.
-     */
-    ActionSearch getSearch() {
-        return search;
-    }
+        @Override
+        public int size() {
+            return list.size();
+        }
 
-    /**
-     * Docks the island of a tool window, headed by its title and the buttons of its actions, which follow the tool
-     * window as the application changes them.
-     *
-     * @return the subscription, which stops following the actions once unsubscribed
-     */
-    private Subscription dockIsland(ToolWindow toolWindow) {
-        Label title = new Label();
-        title.getStyleClass().add("tool-window-title");
-        title.textProperty().bind(toolWindow.titleProperty());
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox header = new HBox();
-        header.getStyleClass().add("tool-window-header");
-        Runnable showActions = () -> {
-            header.getChildren().setAll(title, spacer);
-            toolWindow.getActions().forEach(action -> header.getChildren().add(ActionButtons.create(action)));
-            header.getChildren().add(ActionButtons.create(toolWindow.getHideAction()));
-        };
-        showActions.run();
-        ListChangeListener<Action> followActions = change -> showActions.run();
-        toolWindow.getActions().addListener(followActions);
+        @Override
+        protected void doAdd(int index, ToolWindow toolWindow) {
+            check(toolWindow, null);
+            list.add(index, toolWindow);
+        }
 
-        BorderPane toolWindowLayout = new BorderPane(toolWindow.getContent());
-        toolWindowLayout.setTop(header);
-        Island island = new Island(toolWindowLayout);
-        island.getStyleClass().add("tool-window");
-        // Lists, tables and trees take the escape key even while editing nothing, which they are then left without
-        island.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-            if (inViewEditingNothing(event.getTarget())) {
-                escape(toolWindow, event);
+        @Override
+        protected ToolWindow doSet(int index, ToolWindow toolWindow) {
+            check(toolWindow, list.get(index));
+            return list.set(index, toolWindow);
+        }
+
+        @Override
+        protected ToolWindow doRemove(int index) {
+            return list.remove(index);
+        }
+
+        private void check(ToolWindow toolWindow, @Nullable ToolWindow replaced) {
+            requireNonNull(toolWindow, "toolWindow");
+            if (toolWindow.getWorkbench() != null && toolWindow.getWorkbench() != Workbench.this) {
+                throw new IllegalArgumentException("The tool window " + toolWindow.getId()
+                        + " docks in another workbench");
             }
-        });
-        island.addEventHandler(KeyEvent.KEY_PRESSED, event -> escape(toolWindow, event));
-        toolWindowIslands.put(toolWindow, island);
-        islands.dock(toolWindow, island);
-        return () -> toolWindow.getActions().removeListener(followActions);
-    }
-
-    /**
-     * Gives the focus back to the content on the escape key left to the tool window, hiding it as well with the shift
-     * key down.
-     */
-    private void escape(ToolWindow toolWindow, KeyEvent event) {
-        if (event.getCode() != KeyCode.ESCAPE || event.isControlDown() || event.isAltDown() || event.isMetaDown()) {
-            return;
+            for (ToolWindow other : list) {
+                if (other != replaced && other.getId().equals(toolWindow.getId())) {
+                    throw new IllegalArgumentException("A tool window named " + toolWindow.getId()
+                            + " is already docked");
+                }
+            }
         }
-        if (event.isShiftDown()) {
-            hide(toolWindow);
-        } else {
-            focusInto(content);
-        }
-        event.consume();
     }
 }

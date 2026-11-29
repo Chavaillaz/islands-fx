@@ -130,7 +130,7 @@ class BaseStylesheetTest {
                 .build());
         workbench.addToolWindow(ToolWindow.builder("tabs", "Tabs", Icons.RECORD,
                 new ContentTabs(new Tab("Lines", tabContent))).anchor(ToolWindowAnchor.RIGHT).build());
-        themed(ThemeMode.DARK, workbench.getNode());
+        themed(ThemeMode.DARK, workbench);
 
         assertThat(List.of(content, toolWindowContent, deeper, tabContent))
                 .allSatisfy(view -> assertThat(fills(view)).containsOnly(Color.TRANSPARENT));

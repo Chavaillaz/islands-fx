@@ -46,8 +46,8 @@ class ActionRegistryTest {
         stage.setWidth(900);
         stage.setHeight(600);
         stage.show();
-        workbench.getNode().applyCss();
-        workbench.getNode().layout();
+        workbench.applyCss();
+        workbench.layout();
         return scene;
     }
 

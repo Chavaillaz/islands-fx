@@ -1,0 +1,56 @@
+package com.chavaillaz.fx.islands.workbench;
+
+import javafx.beans.binding.Bindings;
+import javafx.scene.Node;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.HeaderBar;
+import javafx.scene.layout.HeaderDragType;
+
+import com.chavaillaz.fx.islands.internal.FillingSkin;
+
+/**
+ * The skin of a {@link MainToolbar}: the header bar of the window, holding the items of the toolbar in a row on its
+ * left and on its right.
+ */
+final class MainToolbarSkin extends FillingSkin<MainToolbar> {
+
+    private final HeaderBar bar = new HeaderBar();
+    private final HBox left = new HBox();
+    private final HBox right = new HBox();
+
+    MainToolbarSkin(MainToolbar toolbar) {
+        super(toolbar);
+        left.getStyleClass().addAll("toolbar-items", "toolbar-left");
+        right.getStyleClass().addAll("toolbar-items", "toolbar-right");
+        // The room between the items moves the window as well, the items themselves handling their own clicks
+        HeaderBar.setDragType(left, HeaderDragType.DRAGGABLE);
+        HeaderBar.setDragType(right, HeaderDragType.DRAGGABLE);
+        bar.setLeft(left);
+        bar.setRight(right);
+    }
+
+    @Override
+    public void install() {
+        Bindings.bindContent(left.getChildren(), getSkinnable().getLeftItems());
+        Bindings.bindContent(right.getChildren(), getSkinnable().getRightItems());
+        getChildren().setAll(bar);
+    }
+
+    @Override
+    protected Node node() {
+        return bar;
+    }
+
+    @Override
+    public void dispose() {
+        if (getSkinnable() == null) {
+            return;
+        }
+        Bindings.unbindContent(left.getChildren(), getSkinnable().getLeftItems());
+        Bindings.unbindContent(right.getChildren(), getSkinnable().getRightItems());
+        left.getChildren().clear();
+        right.getChildren().clear();
+        getChildren().remove(bar);
+        super.dispose();
+    }
+}

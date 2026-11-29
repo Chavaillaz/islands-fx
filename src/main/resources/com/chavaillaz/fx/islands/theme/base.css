@@ -135,7 +135,6 @@
 }
 
 .status-bar {
-    -fx-alignment: center-left;
     -fx-min-height: 30px;
     -fx-pref-height: 30px;
     -fx-padding: 0 12px 0 12px;
@@ -145,7 +144,6 @@
 .status-bar .label {
     -fx-text-fill: -text-muted;
 }
-
 
 .breadcrumbs {
     -fx-alignment: center-left;
