@@ -1,6 +1,7 @@
 package com.chavaillaz.fx.islands.workbench;
 
 import javafx.beans.binding.Bindings;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.HeaderBar;
@@ -10,28 +11,34 @@ import com.chavaillaz.fx.islands.internal.FillingSkin;
 
 /**
  * The skin of a {@link MainToolbar}: the header bar of the window, holding the items of the toolbar in a row on its
- * left and on its right.
+ * left, in its middle and on its right.
  */
 final class MainToolbarSkin extends FillingSkin<MainToolbar> {
 
     private final HeaderBar bar = new HeaderBar();
     private final HBox left = new HBox();
+    private final HBox center = new HBox();
     private final HBox right = new HBox();
 
     MainToolbarSkin(MainToolbar toolbar) {
         super(toolbar);
         left.getStyleClass().addAll("toolbar-items", "toolbar-left");
+        center.getStyleClass().addAll("toolbar-items", "toolbar-center");
         right.getStyleClass().addAll("toolbar-items", "toolbar-right");
+        center.setAlignment(Pos.CENTER);
         // The room between the items moves the window as well, the items themselves handling their own clicks
-        HeaderBar.setDragType(left, HeaderDragType.DRAGGABLE);
-        HeaderBar.setDragType(right, HeaderDragType.DRAGGABLE);
+        for (HBox items : new HBox[] {left, center, right}) {
+            HeaderBar.setDragType(items, HeaderDragType.DRAGGABLE);
+        }
         bar.setLeft(left);
+        bar.setCenter(center);
         bar.setRight(right);
     }
 
     @Override
     public void install() {
         Bindings.bindContent(left.getChildren(), getSkinnable().getLeftItems());
+        Bindings.bindContent(center.getChildren(), getSkinnable().getCenterItems());
         Bindings.bindContent(right.getChildren(), getSkinnable().getRightItems());
         getChildren().setAll(bar);
     }
@@ -47,8 +54,10 @@ final class MainToolbarSkin extends FillingSkin<MainToolbar> {
             return;
         }
         Bindings.unbindContent(left.getChildren(), getSkinnable().getLeftItems());
+        Bindings.unbindContent(center.getChildren(), getSkinnable().getCenterItems());
         Bindings.unbindContent(right.getChildren(), getSkinnable().getRightItems());
         left.getChildren().clear();
+        center.getChildren().clear();
         right.getChildren().clear();
         getChildren().remove(bar);
         super.dispose();

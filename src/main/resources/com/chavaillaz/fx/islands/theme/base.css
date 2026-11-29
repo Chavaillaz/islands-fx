@@ -58,6 +58,10 @@
     -fx-spacing: 4px;
 }
 
+.toolbar-center {
+    -fx-alignment: center;
+}
+
 .title-widget {
     -fx-padding: 0 8px 0 6px;
 }

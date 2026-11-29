@@ -9,8 +9,8 @@ import javafx.scene.control.Control;
 import javafx.scene.control.Skin;
 
 /**
- * The toolbar along the top of the window: the widgets naming what the window shows on the left, the actions applying
- * to the whole window on the right.
+ * The toolbar along the top of the window: the widgets naming what the window shows on the left, those of the middle,
+ * such as a search, centered in the window, and the actions applying to the whole window on the right.
  * <p>
  * It stands in the title bar of a window of the {@link javafx.stage.StageStyle#EXTENDED extended} style, beside the
  * buttons of the operating system, its skin being the header bar of the window: dragging its free room moves the
@@ -26,6 +26,7 @@ public final class MainToolbar extends Control {
     public static final double ICON_SIZE = 20;
 
     private final ObservableList<Node> leftItems = FXCollections.observableArrayList();
+    private final ObservableList<Node> centerItems = FXCollections.observableArrayList();
     private final ObservableList<Node> rightItems = FXCollections.observableArrayList();
 
     /**
@@ -48,6 +49,15 @@ public final class MainToolbar extends Control {
      */
     public ObservableList<Node> getLeftItems() {
         return leftItems;
+    }
+
+    /**
+     * Gives the items in the middle of the toolbar, centered in the window while the room allows, such as a search.
+     *
+     * @return the modifiable list of the items, from left to right
+     */
+    public ObservableList<Node> getCenterItems() {
+        return centerItems;
     }
 
     /**

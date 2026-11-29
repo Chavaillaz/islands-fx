@@ -400,12 +400,14 @@ class WorkbenchTest {
     }
 
     @Test
-    @DisplayName("Holds the items of the main toolbar on its left and on its right")
+    @DisplayName("Holds the items of the main toolbar on its left, in its middle and on its right")
     void holdsToolbarItems() {
         MainToolbar toolbar = workbench.getMainToolbar();
         Node left = new Label("Left");
+        Node center = new Label("Center");
         Node right = new Label("Right");
         toolbar.getLeftItems().add(left);
+        toolbar.getCenterItems().add(center);
         toolbar.getRightItems().add(right);
         scene();
 
@@ -413,6 +415,7 @@ class WorkbenchTest {
         assertThat(toolbar.getMinHeight()).isEqualTo(MainToolbar.HEIGHT);
         assertThat(toolbar.isFocusTraversable()).isFalse();
         assertThat(left.getParent().getStyleClass()).contains("toolbar-left");
+        assertThat(center.getParent().getStyleClass()).contains("toolbar-center");
         assertThat(right.getParent().getStyleClass()).contains("toolbar-right");
 
         toolbar.setSkin(new MainToolbarSkin(toolbar));
