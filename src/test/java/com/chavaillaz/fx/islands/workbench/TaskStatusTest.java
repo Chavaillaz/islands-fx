@@ -74,6 +74,26 @@ class TaskStatusTest {
     }
 
     @Test
+    @DisplayName("Follows the last worker it is given, those before it left alone, even once unsubscribed")
+    void followsLastWorker() {
+        DrivenWorker first = new DrivenWorker();
+        first.title.set("Loading");
+        first.state.set(Worker.State.RUNNING);
+        Subscription firstFollowed = status.follow(first);
+        DrivenWorker second = new DrivenWorker();
+        second.title.set("Loading again");
+        second.state.set(Worker.State.RUNNING);
+        status.follow(second);
+
+        first.state.set(Worker.State.SUCCEEDED);
+        firstFollowed.unsubscribe();
+        assertThat(status.isVisible()).isTrue();
+        assertThat(status.getText()).isEqualTo("Loading again");
+        second.state.set(Worker.State.SUCCEEDED);
+        assertThat(status.isVisible()).isFalse();
+    }
+
+    @Test
     @DisplayName("Follows a worker of JavaFX failing, until unsubscribed")
     void followsWorkerFailing() {
         DrivenWorker worker = new DrivenWorker();

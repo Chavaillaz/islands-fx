@@ -25,6 +25,7 @@ public final class TaskStatus extends Label {
 
     private final ProgressIndicator indicator = new ProgressIndicator();
     private final IconView failure = new IconView(Icons.ERROR);
+    private Subscription following = Subscription.EMPTY;
 
     /**
      * Creates a widget of no task, taking no room.
@@ -81,16 +82,36 @@ public final class TaskStatus extends Label {
     }
 
     /**
-     * Tells how a worker of JavaFX stands, from now on: running while scheduled or running, under its message, or its
-     * title while it has no message, failed with the message of its exception, done once succeeded or cancelled.
+     * Tells how a worker of JavaFX stands, from now on and in place of the one followed before: running while
+     * scheduled or running, under its message, or its title while it has no message, failed with the message of its
+     * exception, done once succeeded or cancelled.
      *
      * @param worker the worker, such as a task or a service
      * @return the subscription, which stops following the worker once unsubscribed
      */
     public Subscription follow(Worker<?> worker) {
-        Subscription subscription = worker.stateProperty().subscribe(state -> show(worker))
+        following.unsubscribe();
+        Subscription listening = worker.stateProperty().subscribe(state -> show(worker))
                 .and(worker.messageProperty().subscribe(message -> show(worker)));
-        return subscription.and(this::done);
+        Subscription followed = new Subscription() {
+
+            private boolean active = true;
+
+            @Override
+            public void unsubscribe() {
+                if (active) {
+                    active = false;
+                    listening.unsubscribe();
+                    // A worker followed since is left alone
+                    if (following == this) {
+                        following = Subscription.EMPTY;
+                        done();
+                    }
+                }
+            }
+        };
+        following = followed;
+        return followed;
     }
 
     private void show(Worker<?> worker) {
