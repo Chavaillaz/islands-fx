@@ -2,6 +2,7 @@ package com.chavaillaz.fx.islands.workbench;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
@@ -35,11 +36,14 @@ final class ContentTabsSkin extends TabPaneSkin {
     private final ContextMenu menu = new ContextMenu();
     private final EventHandler<ContextMenuEvent> onMenuRequested = this::showMenu;
     private final EventHandler<MouseEvent> onPinPressed = this::unpinOnPress;
+    private @Nullable Tab menuTab;
 
     ContentTabsSkin(ContentTabs tabs) {
         super(tabs);
         actionBar.getStyleClass().add("content-tabs-actions");
         actionBar.setAlignment(Pos.CENTER_RIGHT);
+        // A hidden menu keeps its items: they act on the tab the menu shows for, forgotten once it hides
+        menu.setOnHidden(event -> menuTab = null);
         showActions();
         registerListChangeListener(tabs.getActions(), change -> showActions());
     }
@@ -92,20 +96,24 @@ final class ContentTabsSkin extends TabPaneSkin {
      */
     void fillMenu(Tab tab) {
         ContentTabs tabs = (ContentTabs) getSkinnable();
+        menuTab = tab;
         List<Tab> all = tabs.getTabs();
         List<Tab> right = all.subList(all.indexOf(tab) + 1, all.size());
-        MenuItem close = item("close", () -> tabs.close(tab), !tabs.canClose(tab));
-        MenuItem closeOthers = item("tabs.closeOthers", () -> tabs.closeOthers(tab),
+        MenuItem close = item("close", tabs::close, !tabs.canClose(tab));
+        MenuItem closeOthers = item("tabs.closeOthers", tabs::closeOthers,
                 all.stream().noneMatch(other -> other != tab && closableUnpinned(tabs, other)));
-        MenuItem closeRight = item("tabs.closeRight", () -> tabs.closeToTheRight(tab),
+        MenuItem closeRight = item("tabs.closeRight", tabs::closeToTheRight,
                 right.stream().noneMatch(other -> closableUnpinned(tabs, other)));
-        MenuItem closeAll = item("tabs.closeAll", tabs::closeAll,
+        MenuItem closeAll = item("tabs.closeAll", shown -> tabs.closeAll(),
                 all.stream().noneMatch(other -> closableUnpinned(tabs, other)));
         List<MenuItem> items = new ArrayList<>(List.of(close, closeOthers, closeRight, closeAll));
         if (tab instanceof EditorTab editor) {
-            boolean pinned = editor.isPinned();
             items.add(new SeparatorMenuItem());
-            items.add(item(pinned ? "tabs.unpin" : "tabs.pin", () -> editor.setPinned(!pinned), false));
+            items.add(item(editor.isPinned() ? "tabs.unpin" : "tabs.pin", shown -> {
+                if (shown instanceof EditorTab pinnable) {
+                    pinnable.setPinned(!pinnable.isPinned());
+                }
+            }, false));
         }
         menu.getItems().setAll(items);
     }
@@ -114,11 +122,16 @@ final class ContentTabsSkin extends TabPaneSkin {
         return tabs.canClose(tab) && !ContentTabs.isPinned(tab);
     }
 
-    private static MenuItem item(String key, Runnable action, boolean disabled) {
+    private MenuItem item(String key, Consumer<Tab> action, boolean disabled) {
         MenuItem item = new MenuItem(Texts.get(key));
         item.setMnemonicParsing(false);
         item.setDisable(disabled);
-        item.setOnAction(event -> action.run());
+        item.setOnAction(event -> {
+            Tab shown = menuTab;
+            if (shown != null) {
+                action.accept(shown);
+            }
+        });
         return item;
     }
 

@@ -6,6 +6,8 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -26,6 +28,7 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Region;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -353,6 +356,45 @@ class ContentTabsTest {
         }
         assertThat(closed.get()).isNull();
         modified.set(true);
+    }
+
+    @Test
+    @DisplayName("Lets a tab closed from its menu go once the menu hides")
+    void releasesTabsClosedFromMenu() throws InterruptedException {
+        EditorTab tab = new EditorTab("SO-10044", new Label("Grace Hopper"));
+        tabs.getTabs().add(tab);
+        // Closed at once, rather than once its header shrank to nothing
+        tabs.setStyle("-fx-close-tab-animation: none;");
+        Scene scene = shown(600);
+        Stage stage = new Stage();
+        stage.setScene(scene);
+        stage.show();
+        try {
+            ContentTabsSkin skin = (ContentTabsSkin) tabs.getSkin();
+            requestMenu(header(tab));
+            skin.getMenu().getItems().getFirst().fire();
+            skin.getMenu().hide();
+            assertThat(tabs.getTabs()).containsExactly(first, second);
+            // Hidden, the menu acts on no tab
+            skin.getMenu().getItems().get(3).fire();
+            assertThat(tabs.getTabs()).containsExactly(first, second);
+
+            WeakReference<Tab> closed = new WeakReference<>(tab);
+            tab = null;
+            // JavaFX lets go of the header and the content of a tab removed from the scene on the next pulses
+            Object pulses = new Object();
+            PauseTransition pause = new PauseTransition(Duration.millis(200));
+            pause.setOnFinished(event -> Platform.exitNestedEventLoop(pulses, null));
+            pause.play();
+            Platform.enterNestedEventLoop(pulses);
+            for (int attempt = 0; attempt < 20 && closed.get() != null; attempt++) {
+                System.gc();
+                Thread.sleep(20);
+            }
+            assertThat(closed.get()).isNull();
+        } finally {
+            stage.hide();
+        }
     }
 
     @Test
