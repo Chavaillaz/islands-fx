@@ -14,9 +14,10 @@ right corner](docs/screenshots/workbench-dark.png)
 
 - **Workbench**: the main toolbar standing in the title bar of the window, beside the buttons of the operating system,
   the tool windows docked in rounded islands beside the content or under it, their buttons on stripes along the sides,
-  and the status bar with its breadcrumbs. The main menu stands in the menu bar of macOS, and elsewhere in a menu
-  opened by the first button of the main toolbar. The tabs of the content pin, and ask before closing with changes not
-  saved. Notifications show over the window, a search finds any action, and the window opens as the user left it.
+  and the status bar with its breadcrumbs and the tasks running. The main menu stands in the menu bar of macOS, and
+  elsewhere in a menu opened by the first button of the main toolbar. The tabs of the content pin, and ask before
+  closing with changes not saved. Notifications show over the window, a search finds any action, and the window opens
+  as the user left it.
 - **Themes**: a light and a dark one, or the one following the appearance of the operating system, applied to every
   window of the application, its dialogs included, with the standard controls of JavaFX styled flat to match. An
   application derives its own from them, and chooses their accent color.
@@ -152,15 +153,18 @@ left showing, leaves the focus where it stands.
 
 The content can be headed by a `ContentHeader`, a tab naming what it shows beside the buttons of its actions, and the
 status bar can tell how a task of the application stands with a `TaskStatus`, which follows a `Task` of JavaFX by
-itself:
+itself. Tasks running side by side show in `BackgroundTasks`: the latest one beside its progress, how many others
+run, and a click listing them all in a popover, each beside a button cancelling it. A task leaves it once done:
 
 ```java
 ContentHeader header = new ContentHeader("SO-10042", Icons.RECORD);
 header.getActions().setAll(expandAll, collapseAll);
 
 TaskStatus loading = new TaskStatus();
-workbench.getStatusBar().getWidgets().add(loading);
+BackgroundTasks tasks = new BackgroundTasks();
+workbench.getStatusBar().getWidgets().addAll(tasks, loading);
 loading.follow(loadTask);
+tasks.getWorkers().add(exportTask);
 ```
 
 The items an application opens side by side show in `ContentTabs`, a tab pane whose tabs look as those of an editor:

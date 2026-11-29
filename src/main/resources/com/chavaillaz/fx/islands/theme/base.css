@@ -179,6 +179,25 @@
     -fx-text-fill: -text-error;
 }
 
+/* The tasks running in the background, and the popover listing them (see BackgroundTasks) */
+.background-tasks-summary {
+    -fx-padding: 2px 6px 2px 6px;
+}
+
+.background-tasks .progress-bar > .bar,
+.background-task .progress-bar > .bar {
+    -fx-padding: 2px;
+}
+
+.status-bar .background-tasks-others,
+.background-task-message {
+    -fx-text-fill: -text-secondary;
+}
+
+.background-task-title {
+    -fx-font-weight: bold;
+}
+
 /* The search of the actions, popping up under the main toolbar as a menu does */
 .action-search {
     -fx-background-color: -popup-border, -popup-bg;

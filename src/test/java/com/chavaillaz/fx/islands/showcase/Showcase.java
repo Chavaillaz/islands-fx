@@ -59,6 +59,7 @@ import com.chavaillaz.fx.islands.icon.IconView;
 import com.chavaillaz.fx.islands.icon.Icons;
 import com.chavaillaz.fx.islands.theme.ThemeManager;
 import com.chavaillaz.fx.islands.theme.ThemeMode;
+import com.chavaillaz.fx.islands.workbench.BackgroundTasks;
 import com.chavaillaz.fx.islands.workbench.ContentTabs;
 import com.chavaillaz.fx.islands.workbench.Notification;
 import com.chavaillaz.fx.islands.workbench.TaskStatus;
@@ -88,6 +89,7 @@ public final class Showcase {
     private final Workbench workbench;
     private final ThemeManager themes;
     private final TaskStatus status = new TaskStatus();
+    private final BackgroundTasks tasks = new BackgroundTasks();
     private final ObjectProperty<Order.@Nullable Status> statusShown = new SimpleObjectProperty<>();
     private final StringProperty searched = new SimpleStringProperty("");
     private final TableView<Order> orderTable = new TableView<>();
@@ -111,8 +113,7 @@ public final class Showcase {
         Action newOrder = action("orders.new", "New Order", Icons.ADD, "Shortcut+N",
                 () -> tell(Tone.INFO, "Order SO-10046 created"));
         Action refresh = action("orders.refresh", "Refresh Orders", Icons.REFRESH, "Shortcut+R", this::refresh);
-        Action export = action("orders.export", "Export Orders", Icons.EXPORT, null,
-                () -> tell(Tone.SUCCESS, "Orders exported to orders.csv"));
+        Action export = action("orders.export", "Export Orders", Icons.EXPORT, null, this::export);
         ActionGroup shown = ActionGroup.of("Orders Shown", filter("orders.all", "All Orders", null),
                 filter("orders.late", "Late Orders", Order.Status.LATE),
                 filter("orders.drafts", "Drafts", Order.Status.DRAFT));
@@ -176,7 +177,7 @@ public final class Showcase {
                 ActionButtons.create(export)));
         workbench.getMainToolbar().getRightItems().addAll(List.of(ActionButtons.create(workbench.getSearchAction()),
                 ActionButtons.create(gallery)));
-        workbench.getStatusBar().getWidgets().setAll(List.of(status, new Label(orders.size() + " orders")));
+        workbench.getStatusBar().getWidgets().setAll(List.of(tasks, status, new Label(orders.size() + " orders")));
         workbench.setMainMenu(ActionMenus.createMenus(List.of(
                 ActionGroup.of("File", newOrder, refresh, export),
                 ActionGroup.of("Order", edit, copy, delete, close),
@@ -338,6 +339,29 @@ public final class Showcase {
         status.follow(task);
         task.setOnSucceeded(event -> tell(Tone.SUCCESS, "Orders synchronized"));
         Thread thread = new Thread(task, "orders-synchronization");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    /**
+     * Exports the orders in the background, which the status bar lists until done.
+     */
+    private void export() {
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() throws InterruptedException {
+                updateTitle("Exporting the orders");
+                for (int step = 1; step <= 20; step++) {
+                    updateMessage("Order " + step + " of 20");
+                    Thread.sleep(150);
+                    updateProgress(step, 20);
+                }
+                return null;
+            }
+        };
+        tasks.getWorkers().add(task);
+        task.setOnSucceeded(event -> tell(Tone.SUCCESS, "Orders exported to orders.csv"));
+        Thread thread = new Thread(task, "orders-export");
         thread.setDaemon(true);
         thread.start();
     }
