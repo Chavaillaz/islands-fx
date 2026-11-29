@@ -2,12 +2,13 @@ package com.chavaillaz.fx.islands.workbench;
 
 import static java.util.Objects.requireNonNull;
 import static java.util.Objects.requireNonNullElse;
+import static javafx.beans.binding.Bindings.createStringBinding;
+import static javafx.collections.FXCollections.observableArrayList;
 
 import java.util.List;
 import java.util.function.Supplier;
 
 import javafx.beans.NamedArg;
-import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
@@ -16,7 +17,6 @@ import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
-import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Node;
 import javafx.scene.input.KeyCombination;
@@ -71,7 +71,7 @@ public final class ToolWindow {
             new SimpleObjectProperty<>(this, "anchor", ToolWindowAnchor.LEFT);
     private final ObjectProperty<@Nullable Node> content = new SimpleObjectProperty<>(this, "content");
     private @Nullable Supplier<? extends Node> contentFactory;
-    private final ObservableList<Action> actions = FXCollections.observableArrayList();
+    private final ObservableList<Action> actions = observableArrayList();
     private final BooleanProperty visible = new SimpleBooleanProperty(this, "visible", true);
     private final DoubleProperty width = new SimpleDoubleProperty(this, "width", DEFAULT_WIDTH);
     private final DoubleProperty height = new SimpleDoubleProperty(this, "height", DEFAULT_HEIGHT);
@@ -102,7 +102,7 @@ public final class ToolWindow {
         content.subscribe((previous, current) -> contentFactory = null);
         toggleAction = new Action(id + ".toggle", title, icon, accelerator, true);
         toggleAction.textProperty().bind(this.title);
-        toggleAction.descriptionProperty().bind(Bindings.createStringBinding(
+        toggleAction.descriptionProperty().bind(createStringBinding(
                 () -> Texts.format("toolWindow.toggle", getTitle()), this.title));
         toggleAction.selectedProperty().bind(visible);
         toggleAction.setOnAction(event -> toggle());

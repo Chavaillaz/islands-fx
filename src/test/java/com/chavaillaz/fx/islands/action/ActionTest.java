@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.action;
 
+import static javafx.scene.input.KeyCombination.keyCombination;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
@@ -91,7 +92,7 @@ class ActionTest {
     @Test
     @DisplayName("Presents its text, shortcut and description in its tooltip")
     void presentsItselfInTooltip() {
-        KeyCombination accelerator = KeyCombination.keyCombination("Shortcut+R");
+        KeyCombination accelerator = keyCombination("Shortcut+R");
         Action action = Action.builder("test.refresh", "Refresh")
                 .description("Loads the records again")
                 .icon(Icons.REFRESH)
@@ -143,7 +144,7 @@ class ActionTest {
     @Test
     @DisplayName("Changes its shortcut once built, its menu items, tooltips and links following, keeping its default")
     void changesShortcut() {
-        KeyCombination refreshKey = KeyCombination.keyCombination("Shortcut+R");
+        KeyCombination refreshKey = keyCombination("Shortcut+R");
         Action refresh = Action.builder("test.refresh", "Refresh").icon(Icons.REFRESH).accelerator(refreshKey)
                 .handler(() -> { }).build();
         MenuItem item = ActionMenus.createItem(refresh);
@@ -153,7 +154,7 @@ class ActionTest {
         new Scene(new StackPane(empty));
         empty.applyCss();
 
-        KeyCombination other = KeyCombination.keyCombination("F5");
+        KeyCombination other = keyCombination("F5");
         refresh.setAccelerator(other);
         assertThat(refresh.getAccelerator()).isEqualTo(other);
         assertThat(refresh.acceleratorProperty().get()).isEqualTo(other);
@@ -201,7 +202,7 @@ class ActionTest {
     @Test
     @DisplayName("Takes its identity from its constructor and its state from its properties, as FXML gives them")
     void takesStateFromProperties() {
-        KeyCombination accelerator = KeyCombination.keyCombination("Shortcut+R");
+        KeyCombination accelerator = keyCombination("Shortcut+R");
         Action action = new Action("test.refresh", "Refresh", Icons.REFRESH, accelerator, false);
         action.perform();
 

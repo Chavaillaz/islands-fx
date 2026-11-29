@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.control;
 
+import static javafx.scene.input.KeyCombination.keyCombination;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
@@ -53,7 +54,7 @@ class EmptyStateTest {
     @DisplayName("Links to the actions helping, beside their shortcut")
     void linksToActions() {
         SimpleBooleanProperty performed = new SimpleBooleanProperty();
-        KeyCombination accelerator = KeyCombination.keyCombination("Shortcut+R");
+        KeyCombination accelerator = keyCombination("Shortcut+R");
         EmptyState emptyState = skinned(new EmptyState());
         emptyState.setText("Select a record");
         assertThat(emptyState.getText()).isEqualTo("Select a record");

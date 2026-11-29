@@ -1,10 +1,10 @@
 package com.chavaillaz.fx.islands.theme;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -47,7 +47,7 @@ class ThemeManagerTest {
     }
 
     private static String decode(String url) {
-        return new String(Base64.getDecoder().decode(url.substring(url.indexOf(',') + 1)), StandardCharsets.UTF_8);
+        return new String(Base64.getDecoder().decode(url.substring(url.indexOf(',') + 1)), UTF_8);
     }
 
     @Test
@@ -255,7 +255,7 @@ class ThemeManagerTest {
     @DisplayName("Keeps the stylesheets the application gives as data, replacing only those it builds")
     void keepsDataStylesheetsOfApplication() {
         String larger = "data:text/css;charset=utf-8;base64,"
-                + Base64.getEncoder().encodeToString(".root { -fx-font-size: 15px; }".getBytes(StandardCharsets.UTF_8));
+                + Base64.getEncoder().encodeToString(".root { -fx-font-size: 15px; }".getBytes(UTF_8));
         Scene scene = new Scene(new StackPane());
         scene.getStylesheets().add(larger);
         ThemeManager themes = new ThemeManager(ThemeMode.DARK, system);

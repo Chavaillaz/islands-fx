@@ -1,11 +1,11 @@
 package com.chavaillaz.fx.islands.workbench;
 
 import static java.util.Objects.requireNonNull;
+import static java.util.stream.Collectors.joining;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import javafx.application.Platform;
 import javafx.event.Event;
@@ -229,7 +229,7 @@ public final class WorkbenchWindow {
                 : new ButtonType[] {discard, cancel};
         String titles = modified.size() == 1 ? "" : modified.stream()
                 .map(Tab::getText)
-                .collect(Collectors.joining("\n", "", "\n\n"));
+                .collect(joining("\n", "", "\n\n"));
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, titles + Texts.get("tabs.unsaved"), choices);
         alert.setHeaderText(Texts.format("window.saveChanges", modified.size(), modified.getFirst().getText()));
         alert.initOwner(stage);

@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static javafx.scene.input.KeyCombination.keyCombination;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
@@ -39,7 +40,7 @@ class ToolWindowTest {
     @Test
     @DisplayName("Shows and hides through its toggle action, which reflects whether it shows")
     void togglesThroughItsAction() {
-        KeyCombination accelerator = KeyCombination.keyCombination("Shortcut+1");
+        KeyCombination accelerator = keyCombination("Shortcut+1");
         Action refresh = Action.builder("test.refresh", "Refresh").handler(() -> { }).build();
         ToolWindow toolWindow = ToolWindow.builder("records", "Orders", Icons.RECORDS, new StackPane())
                 .anchor(ToolWindowAnchor.RIGHT)
@@ -122,7 +123,7 @@ class ToolWindowTest {
     @Test
     @DisplayName("Takes its identity from its constructor, as FXML gives it, its content and actions afterwards")
     void takesIdentityFromConstructor() {
-        KeyCombination accelerator = KeyCombination.keyCombination("Shortcut+9");
+        KeyCombination accelerator = keyCombination("Shortcut+9");
         ToolWindow toolWindow = new ToolWindow("log", "Log", Icons.LIST, accelerator);
         StackPane content = new StackPane();
         toolWindow.setContent(content);

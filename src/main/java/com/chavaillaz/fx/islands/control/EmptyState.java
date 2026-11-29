@@ -1,9 +1,10 @@
 package com.chavaillaz.fx.islands.control;
 
+import static javafx.collections.FXCollections.observableArrayList;
+
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.WritableValue;
-import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.css.StyleableProperty;
 import javafx.scene.control.Control;
@@ -23,7 +24,7 @@ public final class EmptyState extends Control {
 
     private final StringProperty title = new SimpleStringProperty(this, "title", "");
     private final StringProperty text = new SimpleStringProperty(this, "text", "");
-    private final ObservableList<Action> actions = FXCollections.observableArrayList();
+    private final ObservableList<Action> actions = observableArrayList();
 
     /**
      * Creates an empty state showing nothing yet.

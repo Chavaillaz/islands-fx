@@ -1,6 +1,9 @@
 package com.chavaillaz.fx.islands.workbench;
 
 import static java.util.Objects.requireNonNull;
+import static javafx.beans.binding.Bindings.bindContent;
+import static javafx.collections.FXCollections.observableArrayList;
+import static javafx.scene.input.KeyCombination.keyCombination;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -10,11 +13,9 @@ import java.util.Locale;
 import java.util.Map;
 
 import javafx.beans.DefaultProperty;
-import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.WritableValue;
-import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ModifiableObservableListBase;
 import javafx.collections.ObservableList;
@@ -35,7 +36,6 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TreeTableView;
 import javafx.scene.control.TreeView;
 import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -87,7 +87,7 @@ public final class Workbench extends Control {
     private final Island contentIsland = new Island();
     private final ObservableList<ToolWindow> toolWindows = new ToolWindows();
     private final Map<ToolWindow, Docked> docked = new HashMap<>();
-    private final ObservableList<Menu> mainMenu = FXCollections.observableArrayList();
+    private final ObservableList<Menu> mainMenu = observableArrayList();
     private final MenuBar systemMenu = new MenuBar();
     private final Button mainMenuButton;
     private final ActionRegistry actionRegistry = new ActionRegistry(this);
@@ -95,7 +95,7 @@ public final class Workbench extends Control {
     private final ActionSearch search = new ActionSearch(actionRegistry::searchEntries);
     private final Action searchAction = Action.builder("workbench.searchActions", Texts.get("search.action"))
             .icon(Icons.SEARCH)
-            .accelerator(KeyCombination.keyCombination("Shortcut+Shift+A"))
+            .accelerator(keyCombination("Shortcut+Shift+A"))
             .handler(search::open)
             .build();
     /** The node of each island which last held the focus, held weakly so that a node the island dropped goes. */
@@ -144,12 +144,12 @@ public final class Workbench extends Control {
         mainMenuButton = ActionButtons.createMenuButton(Texts.get("workbench.mainMenu"), Icons.MENU, toolbarMenu,
                 MainToolbar.ICON_SIZE);
         if (systemMenuBar) {
-            Bindings.bindContent(systemMenu.getMenus(), mainMenu);
+            bindContent(systemMenu.getMenus(), mainMenu);
             systemMenu.setUseSystemMenuBar(true);
             // Laid out nowhere: the node only carries the menus to the menu bar of the system
             systemMenu.setManaged(false);
         } else {
-            Bindings.bindContent(toolbarMenu.getItems(), mainMenu);
+            bindContent(toolbarMenu.getItems(), mainMenu);
             mainMenu.addListener((ListChangeListener<Menu>) change -> showMainMenuButton());
         }
         toolWindows.addListener((ListChangeListener<ToolWindow>) change -> {

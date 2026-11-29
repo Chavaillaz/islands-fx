@@ -1,7 +1,8 @@
 package com.chavaillaz.fx.islands.control;
 
+import static javafx.collections.FXCollections.observableArrayList;
+
 import javafx.beans.DefaultProperty;
-import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Control;
@@ -20,7 +21,7 @@ import javafx.scene.control.ToggleGroup;
 @DefaultProperty("buttons")
 public final class SegmentedButton extends Control {
 
-    private final ObservableList<ToggleButton> buttons = FXCollections.observableArrayList();
+    private final ObservableList<ToggleButton> buttons = observableArrayList();
     private final ToggleGroup toggleGroup = new ToggleGroup();
 
     /**

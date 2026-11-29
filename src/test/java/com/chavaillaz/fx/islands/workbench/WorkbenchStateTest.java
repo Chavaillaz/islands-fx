@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static javafx.scene.input.KeyCombination.keyCombination;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIOException;
 import static org.assertj.core.api.Assertions.assertThatNoException;
@@ -184,13 +185,13 @@ class WorkbenchStateTest {
     @DisplayName("Keeps the shortcuts the user changed, giving them back to their actions by identifier")
     void keepsShortcutsChanged() {
         Action refresh = Action.builder("records.refresh", "Refresh")
-                .accelerator(KeyCombination.keyCombination("Ctrl+R")).handler(() -> { }).build();
+                .accelerator(keyCombination("Ctrl+R")).handler(() -> { }).build();
         Action save = Action.builder("records.save", "Save")
-                .accelerator(KeyCombination.keyCombination("Ctrl+S")).handler(() -> { }).build();
+                .accelerator(keyCombination("Ctrl+S")).handler(() -> { }).build();
         workbench.getActionRegistry().getActions().addAll(refresh, save);
         WorkbenchState state = new WorkbenchState(store);
         state.restore(stage, workbench, themes);
-        refresh.setAccelerator(KeyCombination.keyCombination("F5"));
+        refresh.setAccelerator(keyCombination("F5"));
         save.setAccelerator(null);
         state.save();
 
@@ -201,7 +202,7 @@ class WorkbenchStateTest {
         refresh.setAccelerator(refresh.getDefaultAccelerator());
         save.setAccelerator(save.getDefaultAccelerator());
         new WorkbenchState(store).restore(stage, workbench, themes);
-        assertThat(refresh.getAccelerator()).isEqualTo(KeyCombination.keyCombination("F5"));
+        assertThat(refresh.getAccelerator()).isEqualTo(keyCombination("F5"));
         assertThat(save.getAccelerator()).isNull();
     }
 
@@ -294,7 +295,7 @@ class WorkbenchStateTest {
         WindowState state = new WindowState(new Rectangle2D(10, 20, 800, 600), true, ThemeMode.DARK,
                 List.of(new WindowState.ToolWindowState("records", 0, ToolWindowAnchor.RIGHT, false, 320.0, 200.0,
                         1.5)),
-                Map.of("records.refresh", KeyCombination.keyCombination("F5"), "records.save", KeyCombination.NO_MATCH),
+                Map.of("records.refresh", keyCombination("F5"), "records.save", KeyCombination.NO_MATCH),
                 List.of(new WindowState.TabState("SO-10042", true, true)));
 
         WindowState read = WindowState.fromValues(state.toValues());

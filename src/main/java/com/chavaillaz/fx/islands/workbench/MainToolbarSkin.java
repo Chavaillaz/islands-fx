@@ -1,9 +1,11 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static javafx.beans.binding.Bindings.bindContent;
+import static javafx.beans.binding.Bindings.unbindContent;
+
 import java.util.ArrayList;
 import java.util.List;
 
-import javafx.beans.binding.Bindings;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.layout.HBox;
@@ -43,8 +45,8 @@ final class MainToolbarSkin extends FillingSkin<MainToolbar> {
     @Override
     public void install() {
         showLeft();
-        Bindings.bindContent(center.getChildren(), getSkinnable().getCenterItems());
-        Bindings.bindContent(right.getChildren(), getSkinnable().getRightItems());
+        bindContent(center.getChildren(), getSkinnable().getCenterItems());
+        bindContent(right.getChildren(), getSkinnable().getRightItems());
         getChildren().setAll(bar);
     }
 
@@ -58,8 +60,8 @@ final class MainToolbarSkin extends FillingSkin<MainToolbar> {
         if (getSkinnable() == null) {
             return;
         }
-        Bindings.unbindContent(center.getChildren(), getSkinnable().getCenterItems());
-        Bindings.unbindContent(right.getChildren(), getSkinnable().getRightItems());
+        unbindContent(center.getChildren(), getSkinnable().getCenterItems());
+        unbindContent(right.getChildren(), getSkinnable().getRightItems());
         left.getChildren().clear();
         center.getChildren().clear();
         right.getChildren().clear();

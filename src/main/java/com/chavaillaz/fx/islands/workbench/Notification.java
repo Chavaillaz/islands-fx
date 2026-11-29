@@ -2,6 +2,7 @@ package com.chavaillaz.fx.islands.workbench;
 
 import static java.util.Objects.requireNonNull;
 import static java.util.Objects.requireNonNullElse;
+import static javafx.collections.FXCollections.observableArrayList;
 
 import java.util.List;
 
@@ -9,7 +10,6 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
-import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.util.Duration;
 import org.jspecify.annotations.Nullable;
@@ -42,7 +42,7 @@ public final class Notification {
         tone = new SimpleObjectProperty<>(this, "tone", builder.tone);
         title = new SimpleStringProperty(this, "title", builder.title);
         text = new SimpleStringProperty(this, "text", builder.text);
-        actions = FXCollections.observableArrayList(builder.actions);
+        actions = observableArrayList(builder.actions);
         timeout = new SimpleObjectProperty<>(this, "timeout", builder.timeout);
     }
 

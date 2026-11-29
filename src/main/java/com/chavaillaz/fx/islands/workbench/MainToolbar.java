@@ -1,9 +1,10 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static javafx.collections.FXCollections.observableArrayList;
+
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.WritableValue;
-import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.css.StyleableProperty;
 import javafx.scene.Node;
@@ -28,9 +29,9 @@ public final class MainToolbar extends Control {
     /** The size of the icons of the buttons of the toolbar, in pixels. */
     public static final double ICON_SIZE = 20;
 
-    private final ObservableList<Node> leftItems = FXCollections.observableArrayList();
-    private final ObservableList<Node> centerItems = FXCollections.observableArrayList();
-    private final ObservableList<Node> rightItems = FXCollections.observableArrayList();
+    private final ObservableList<Node> leftItems = observableArrayList();
+    private final ObservableList<Node> centerItems = observableArrayList();
+    private final ObservableList<Node> rightItems = observableArrayList();
     private final ObjectProperty<@Nullable Node> menuButton = new SimpleObjectProperty<>(this, "menuButton");
 
     /**

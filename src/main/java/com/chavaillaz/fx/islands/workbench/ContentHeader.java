@@ -1,12 +1,13 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static javafx.collections.FXCollections.observableArrayList;
+
 import javafx.beans.NamedArg;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.WritableValue;
-import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.css.StyleableProperty;
 import javafx.scene.control.Control;
@@ -28,7 +29,7 @@ public final class ContentHeader extends Control {
 
     private final StringProperty title = new SimpleStringProperty(this, "title", "");
     private final ObjectProperty<@Nullable Icon> icon = new SimpleObjectProperty<>(this, "icon");
-    private final ObservableList<Action> actions = FXCollections.observableArrayList();
+    private final ObservableList<Action> actions = observableArrayList();
 
     /**
      * Creates a header of no title, icon nor action yet.

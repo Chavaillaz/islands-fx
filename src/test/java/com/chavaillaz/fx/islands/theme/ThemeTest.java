@@ -1,16 +1,16 @@
 package com.chavaillaz.fx.islands.theme;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import javafx.application.ColorScheme;
@@ -46,12 +46,12 @@ class ThemeTest {
         String base = read(Theme.BASE_STYLESHEET);
         Set<String> used = COLOR_USED.matcher(base).results()
                 .map(match -> match.group())
-                .collect(Collectors.toSet());
+                .collect(toSet());
         // The colors the base stylesheet looks up from its own rules, such as the tint of a row
         COLOR_DEFINED.matcher(base).results().map(match -> match.group(1)).forEach(used::remove);
         Set<String> defined = COLOR_DEFINED.matcher(read(theme.stylesheets().getFirst())).results()
                 .map(match -> match.group(1))
-                .collect(Collectors.toSet());
+                .collect(toSet());
 
         assertThat(defined).isEqualTo(used);
     }
@@ -79,7 +79,7 @@ class ThemeTest {
 
     private static String read(String url) throws IOException {
         try (InputStream input = URI.create(url).toURL().openStream()) {
-            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
+            return new String(input.readAllBytes(), UTF_8);
         }
     }
 }

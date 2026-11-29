@@ -1,8 +1,9 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static java.util.stream.Collectors.joining;
+
 import java.util.Arrays;
 import java.util.Locale;
-import java.util.stream.Collectors;
 
 import javafx.beans.NamedArg;
 import javafx.beans.property.SimpleStringProperty;
@@ -95,7 +96,7 @@ public final class TitleWidget extends Control {
     static String initials(String title) {
         String[] words = title.strip().split("\\s+");
         String initials = words.length > 1
-                ? Arrays.stream(words).limit(2).map(word -> start(word, 1)).collect(Collectors.joining())
+                ? Arrays.stream(words).limit(2).map(word -> start(word, 1)).collect(joining())
                 : start(words[0], 2);
         return initials.toUpperCase(Locale.ROOT);
     }

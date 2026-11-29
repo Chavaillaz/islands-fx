@@ -1,10 +1,11 @@
 package com.chavaillaz.fx.islands;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static javafx.scene.input.KeyCombination.keyCombination;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 import javafx.event.ActionEvent;
@@ -14,7 +15,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TableView;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.VBox;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -118,7 +118,7 @@ class FxmlTest {
 
     private VBox load() throws IOException {
         loader.setController(controller);
-        return loader.load(new ByteArrayInputStream(FXML.getBytes(StandardCharsets.UTF_8)));
+        return loader.load(new ByteArrayInputStream(FXML.getBytes(UTF_8)));
     }
 
     @Test
@@ -166,7 +166,7 @@ class FxmlTest {
         assertThat(refresh.getId()).isEqualTo("records.refresh");
         assertThat(refresh.getText()).isEqualTo("Refresh");
         assertThat(refresh.getIcon()).isEqualTo(Icons.REFRESH);
-        assertThat(refresh.getDefaultAccelerator()).isEqualTo(KeyCombination.keyCombination("Shortcut+R"));
+        assertThat(refresh.getDefaultAccelerator()).isEqualTo(keyCombination("Shortcut+R"));
         assertThat(refresh.isToggle()).isFalse();
         refresh.perform();
         assertThat(controller.refreshed).isEqualTo(1);
@@ -181,7 +181,7 @@ class FxmlTest {
         assertThat(records.getContent()).isSameAs(namespace.get("records")).isInstanceOf(TableView.class);
         assertThat(records.getActions()).containsExactly(refresh);
         assertThat(records.getToggleAction().getDefaultAccelerator())
-                .isEqualTo(KeyCombination.keyCombination("Shortcut+1"));
+                .isEqualTo(keyCombination("Shortcut+1"));
         assertThat(workbench.getMainMenu()).singleElement().satisfies(menu -> {
             assertThat(ActionMenus.getGroup(menu)).isSameAs(namespace.get("view"));
             assertThat(menu.getText()).isEqualTo("View");

@@ -1,8 +1,9 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static javafx.beans.binding.Bindings.createStringBinding;
+
 import java.util.List;
 
-import javafx.beans.binding.Bindings;
 import javafx.beans.binding.StringBinding;
 import javafx.concurrent.Worker;
 import javafx.geometry.Pos;
@@ -138,14 +139,14 @@ final class BackgroundTasksSkin extends FillingSkin<BackgroundTasks> {
         Label title = new Label();
         title.getStyleClass().add("background-task-title");
         title.setMnemonicParsing(false);
-        title.textProperty().bind(Bindings.createStringBinding(
+        title.textProperty().bind(createStringBinding(
                 () -> hasTitle(worker) ? worker.getTitle() : worker.getMessage(),
                 worker.titleProperty(), worker.messageProperty()));
         Label message = new Label();
         message.getStyleClass().add("background-task-message");
         message.setMnemonicParsing(false);
         message.setWrapText(true);
-        message.textProperty().bind(Bindings.createStringBinding(
+        message.textProperty().bind(createStringBinding(
                 () -> hasTitle(worker) ? worker.getMessage() : "",
                 worker.titleProperty(), worker.messageProperty()));
         message.visibleProperty().bind(message.textProperty().isNotEmpty());
@@ -170,7 +171,7 @@ final class BackgroundTasksSkin extends FillingSkin<BackgroundTasks> {
      * Gives what the summary tells of a task: its message, or its title while it has none.
      */
     private static StringBinding describe(Worker<?> worker) {
-        return Bindings.createStringBinding(
+        return createStringBinding(
                 () -> isEmpty(worker.getMessage()) ? worker.getTitle() : worker.getMessage(),
                 worker.messageProperty(), worker.titleProperty());
     }

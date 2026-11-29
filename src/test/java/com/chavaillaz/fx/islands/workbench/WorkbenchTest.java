@@ -1,5 +1,7 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static javafx.collections.FXCollections.observableArrayList;
+import static javafx.scene.input.KeyCombination.keyCombination;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
@@ -13,7 +15,6 @@ import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleIntegerProperty;
-import javafx.collections.FXCollections;
 import javafx.css.PseudoClass;
 import javafx.event.EventType;
 import javafx.geometry.Bounds;
@@ -36,7 +37,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
@@ -104,7 +104,7 @@ class WorkbenchTest {
     }
 
     private static Action action(String id, String accelerator, Runnable handler) {
-        return Action.builder(id, id).accelerator(KeyCombination.keyCombination(accelerator)).handler(handler).build();
+        return Action.builder(id, id).accelerator(keyCombination(accelerator)).handler(handler).build();
     }
 
     /**
@@ -180,7 +180,7 @@ class WorkbenchTest {
     void followsToolWindowChanges() {
         SimpleBooleanProperty refreshed = new SimpleBooleanProperty();
         Action refresh = Action.builder("test.refresh", "Refresh").icon(Icons.REFRESH)
-                .accelerator(KeyCombination.keyCombination("Ctrl+R")).handler(() -> refreshed.set(true)).build();
+                .accelerator(keyCombination("Ctrl+R")).handler(() -> refreshed.set(true)).build();
         StackPane content = new StackPane();
         ToolWindow toolWindow = ToolWindow.builder("problems", "Problems", Icons.WARNING, content).build();
         workbench.getToolWindows().add(toolWindow);
@@ -346,7 +346,7 @@ class WorkbenchTest {
     @Test
     @DisplayName("Leaves the escape key with a modifier, and the one of a cell edited, to the tool window")
     void leavesOtherEscapesToToolWindow() {
-        TableView<String> table = new TableView<>(FXCollections.observableArrayList("SO-10042"));
+        TableView<String> table = new TableView<>(observableArrayList("SO-10042"));
         TableColumn<String, String> number = new TableColumn<>("Number");
         number.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue()));
         number.setCellFactory(TextFieldTableCell.forTableColumn());
@@ -418,7 +418,7 @@ class WorkbenchTest {
         Action refresh = action("orders.refresh", "Ctrl+R", () -> refreshed.set(refreshed.get() + 1));
         StackPane content = new StackPane();
         ToolWindow orders = ToolWindow.builder("orders", "Orders", Icons.RECORDS, content)
-                .anchor(ToolWindowAnchor.BOTTOM).accelerator(KeyCombination.keyCombination("Ctrl+1"))
+                .anchor(ToolWindowAnchor.BOTTOM).accelerator(keyCombination("Ctrl+1"))
                 .actions(refresh).build();
         workbench.getToolWindows().add(orders);
         Scene scene = scene();
@@ -671,7 +671,7 @@ class WorkbenchTest {
     void opensMainMenuFromToolbar() {
         SimpleBooleanProperty refreshed = new SimpleBooleanProperty();
         MenuItem refresh = new MenuItem("Refresh");
-        refresh.setAccelerator(KeyCombination.keyCombination("Ctrl+R"));
+        refresh.setAccelerator(keyCombination("Ctrl+R"));
         refresh.setOnAction(event -> refreshed.set(true));
         Menu file = new Menu("File");
         file.getItems().add(new Menu("Recent", null, refresh));
@@ -702,10 +702,10 @@ class WorkbenchTest {
     @DisplayName("Chooses the items of its main menu by their shortcuts as a menu bar does: validated, unless disabled")
     void choosesMenuItemsByShortcuts() {
         CheckMenuItem wrap = new CheckMenuItem("Word Wrap");
-        wrap.setAccelerator(KeyCombination.keyCombination("Ctrl+W"));
+        wrap.setAccelerator(keyCombination("Ctrl+W"));
         SimpleBooleanProperty closed = new SimpleBooleanProperty();
         MenuItem close = new MenuItem("Close");
-        close.setAccelerator(KeyCombination.keyCombination("Ctrl+F4"));
+        close.setAccelerator(keyCombination("Ctrl+F4"));
         close.setDisable(true);
         close.setOnAction(event -> closed.set(true));
         workbench.getMainMenu().add(new Menu("View", null, wrap, close));
@@ -799,7 +799,7 @@ class WorkbenchTest {
     void performsShortcutsOutOfMenus() {
         SimpleBooleanProperty refreshed = new SimpleBooleanProperty();
         ToolWindow records = ToolWindow.builder("records", "Orders", Icons.RECORDS, new StackPane())
-                .accelerator(KeyCombination.keyCombination("Ctrl+1"))
+                .accelerator(keyCombination("Ctrl+1"))
                 .build();
         workbench.getToolWindows().add(records);
         Scene scene = scene();

@@ -1,10 +1,12 @@
 package com.chavaillaz.fx.islands.action;
 
+import static javafx.beans.binding.Bindings.createObjectBinding;
+import static javafx.beans.binding.Bindings.createStringBinding;
+
 import java.util.List;
 import java.util.stream.Stream;
 
 import javafx.beans.Observable;
-import javafx.beans.binding.Bindings;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Side;
 import javafx.scene.control.Button;
@@ -111,7 +113,7 @@ public final class ActionButtons {
         }
         button.accessibleTextProperty().bind(action.textProperty());
         Tooltip tooltip = new Tooltip();
-        tooltip.textProperty().bind(Bindings.createStringBinding(action::tooltip,
+        tooltip.textProperty().bind(createStringBinding(action::tooltip,
                 action.textProperty(), action.descriptionProperty(), action.acceleratorProperty()));
         button.setTooltip(tooltip);
     }
@@ -161,7 +163,7 @@ public final class ActionButtons {
      */
     public static Button createDropdown(ActionGroup group) {
         ContextMenu menu = ActionMenus.createContextMenu(group);
-        ObservableValue<List<Action>> toggles = Bindings.createObjectBinding(() -> group.getElements().stream()
+        ObservableValue<List<Action>> toggles = createObjectBinding(() -> group.getElements().stream()
                 .filter(Action.class::isInstance)
                 .map(Action.class::cast)
                 .filter(Action::isToggle)
@@ -169,7 +171,7 @@ public final class ActionButtons {
         Button button = new Button();
         button.getStyleClass().setAll("action-button", "dropdown-button");
         // The text follows the toggle actions the group holds, and their state, as they change
-        button.textProperty().bind(toggles.flatMap(actions -> Bindings.createStringBinding(() -> actions.stream()
+        button.textProperty().bind(toggles.flatMap(actions -> createStringBinding(() -> actions.stream()
                 .filter(Action::isSelected)
                 .findFirst()
                 .map(Action::getText)

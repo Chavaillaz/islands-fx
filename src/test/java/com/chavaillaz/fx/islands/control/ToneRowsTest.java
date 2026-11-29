@@ -1,8 +1,8 @@
 package com.chavaillaz.fx.islands.control;
 
+import static javafx.collections.FXCollections.observableArrayList;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import javafx.collections.FXCollections;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TreeItem;
@@ -21,7 +21,7 @@ class ToneRowsTest {
     @Test
     @DisplayName("Tints a row of a table after the tone of its item, and again when its item changes")
     void tintsTableRows() {
-        TableView<String> table = new TableView<>(FXCollections.observableArrayList("late", "paid"));
+        TableView<String> table = new TableView<>(observableArrayList("late", "paid"));
         TableRow<String> row = ToneRows.<String>forTable(item -> item.equals("late") ? Tone.DANGER : null).call(table);
         row.updateTableView(table);
 

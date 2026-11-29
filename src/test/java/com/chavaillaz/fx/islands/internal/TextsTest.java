@@ -1,12 +1,12 @@
 package com.chavaillaz.fx.islands.internal;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Properties;
 
@@ -48,7 +48,7 @@ class TextsTest {
     private static Properties read(String file) throws IOException {
         Properties properties = new Properties();
         try (InputStream input = Texts.class.getResourceAsStream(file);
-             Reader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
+             Reader reader = new InputStreamReader(input, UTF_8)) {
             properties.load(reader);
         }
         return properties;

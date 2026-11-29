@@ -1,5 +1,10 @@
 package com.chavaillaz.fx.islands.showcase;
 
+import static javafx.beans.binding.Bindings.createBooleanBinding;
+import static javafx.beans.binding.Bindings.createObjectBinding;
+import static javafx.collections.FXCollections.observableArrayList;
+import static javafx.scene.input.KeyCombination.keyCombination;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -17,7 +22,6 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
-import javafx.collections.FXCollections;
 import javafx.collections.transformation.FilteredList;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
@@ -35,7 +39,6 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -130,26 +133,26 @@ public final class Showcase {
         details = action("payment.details", "Show the Log", Icons.LIST, null, () -> getLog().setVisible(true));
 
         ToolWindow ordersWindow = ToolWindow.builder("orders", "Orders", Icons.RECORDS, orders(orders))
-                .accelerator(KeyCombination.keyCombination("Shortcut+1"))
+                .accelerator(keyCombination("Shortcut+1"))
                 .width(420)
                 .actions(newOrder, refresh)
                 .build();
         ToolWindow customers = ToolWindow.builder("customers", "Customers", Icons.FOLDER, customers(orders))
-                .accelerator(KeyCombination.keyCombination("Shortcut+2"))
+                .accelerator(keyCombination("Shortcut+2"))
                 .build();
         ToolWindow properties = ToolWindow.builder("properties", "Properties", Icons.PROPERTY, form.getNode())
                 .anchor(ToolWindowAnchor.RIGHT)
-                .accelerator(KeyCombination.keyCombination("Shortcut+3"))
+                .accelerator(keyCombination("Shortcut+3"))
                 .width(290)
                 .build();
         log = ToolWindow.builder("log", "Log", Icons.LIST, log())
                 .anchor(ToolWindowAnchor.BOTTOM)
-                .accelerator(KeyCombination.keyCombination("Shortcut+4"))
+                .accelerator(keyCombination("Shortcut+4"))
                 .height(150)
                 .build();
         ToolWindow problems = ToolWindow.builder("problems", "Problems", Icons.WARNING, problems(refresh))
                 .anchor(ToolWindowAnchor.BOTTOM)
-                .accelerator(KeyCombination.keyCombination("Shortcut+5"))
+                .accelerator(keyCombination("Shortcut+5"))
                 .build();
         workbench.getToolWindows().addAll(ordersWindow, customers, properties, log, problems);
         customers.setVisible(false);
@@ -381,7 +384,7 @@ public final class Showcase {
      */
     private Action filter(String id, String text, Order.@Nullable Status shown) {
         return Action.builder(id, text)
-                .selected(Bindings.createBooleanBinding(() -> statusShown.get() == shown, statusShown))
+                .selected(createBooleanBinding(() -> statusShown.get() == shown, statusShown))
                 .handler(() -> statusShown.set(shown))
                 .build();
     }
@@ -401,7 +404,7 @@ public final class Showcase {
     private static Action action(String id, String text, Icon icon, String accelerator, Runnable handler) {
         Action.Builder builder = Action.builder(id, text).icon(icon).handler(handler);
         if (accelerator != null) {
-            builder.accelerator(KeyCombination.keyCombination(accelerator));
+            builder.accelerator(keyCombination(accelerator));
         }
         return builder.build();
     }
@@ -414,8 +417,8 @@ public final class Showcase {
         SearchField search = new SearchField();
         search.setPromptText("Search orders");
         searched.bind(search.textProperty());
-        FilteredList<Order> found = new FilteredList<>(FXCollections.observableArrayList(orders));
-        found.predicateProperty().bind(Bindings.createObjectBinding(() -> order -> order.matches(searched.get())
+        FilteredList<Order> found = new FilteredList<>(observableArrayList(orders));
+        found.predicateProperty().bind(createObjectBinding(() -> order -> order.matches(searched.get())
                 && (statusShown.get() == null || order.status() == statusShown.get()), searched, statusShown));
 
         orderTable.setItems(found);
@@ -433,7 +436,7 @@ public final class Showcase {
     }
 
     private static Node customers(List<Order> orders) {
-        return new ListView<>(FXCollections.observableArrayList(
+        return new ListView<>(observableArrayList(
                 orders.stream().map(Order::customer).distinct().sorted().toList()));
     }
 
@@ -451,7 +454,7 @@ public final class Showcase {
                 + DAY.format(order.placed().plusDays(5)));
         placed.getStyleClass().add("text-secondary");
 
-        TableView<Line> lines = new TableView<>(FXCollections.observableArrayList(lines(order)));
+        TableView<Line> lines = new TableView<>(observableArrayList(lines(order)));
         lines.getColumns().setAll(List.of(
                 column("Item", Line::item, 220, false),
                 column("Quantity", line -> Integer.toString(line.quantity()), 80, true),
@@ -472,7 +475,7 @@ public final class Showcase {
         note.setWrapText(true);
         note.setPrefRowCount(2);
         note.setMinHeight(Region.USE_PREF_SIZE);
-        ListView<String> history = new ListView<>(FXCollections.observableArrayList(history(order)));
+        ListView<String> history = new ListView<>(observableArrayList(history(order)));
         history.setPrefHeight(110);
         VBox.setVgrow(history, Priority.ALWAYS);
 
@@ -541,7 +544,7 @@ public final class Showcase {
     }
 
     private static Node log() {
-        ListView<String> log = new ListView<>(FXCollections.observableArrayList(
+        ListView<String> log = new ListView<>(observableArrayList(
                 "10:41:58  INFO   Synchronizing the orders",
                 "10:42:01  INFO   Loaded 16 orders in 412 ms",
                 "10:42:05  WARN   Order SO-10042 is 2 days late",
@@ -583,7 +586,7 @@ public final class Showcase {
         private final VBox node;
 
         OrderForm() {
-            ComboBox<String> currency = new ComboBox<>(FXCollections.observableArrayList("CHF", "EUR", "USD"));
+            ComboBox<String> currency = new ComboBox<>(observableArrayList("CHF", "EUR", "USD"));
             currency.setValue("EUR");
             Validation.setWarning(currency, "The shop invoices in CHF");
             CheckBox gift = new CheckBox("Gift wrapped");

@@ -1,9 +1,11 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static java.util.Comparator.comparing;
+import static java.util.Objects.requireNonNull;
+
 import java.io.IOException;
 import java.lang.System.Logger.Level;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,7 +56,7 @@ public final class WorkbenchState {
      * @param store the store, such as {@code StateStore.of(Preferences.userNodeForPackage(App.class))}
      */
     public WorkbenchState(StateStore store) {
-        this.store = Objects.requireNonNull(store, "store");
+        this.store = requireNonNull(store, "store");
     }
 
     /**
@@ -259,7 +261,7 @@ public final class WorkbenchState {
             }
         }
         List<ToolWindow> order = new ArrayList<>(workbench.getToolWindows());
-        order.sort(Comparator.comparing(toolWindow -> {
+        order.sort(comparing(toolWindow -> {
             WindowState.ToolWindowState each = saved.toolWindow(toolWindow.getId());
             return each == null || each.order() == null ? Integer.MAX_VALUE : each.order();
         }));

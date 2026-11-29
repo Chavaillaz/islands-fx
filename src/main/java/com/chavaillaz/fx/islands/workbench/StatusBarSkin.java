@@ -1,9 +1,11 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static javafx.beans.binding.Bindings.bindContent;
+import static javafx.beans.binding.Bindings.unbindContent;
+
 import java.util.ArrayList;
 import java.util.List;
 
-import javafx.beans.binding.Bindings;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -40,7 +42,7 @@ final class StatusBarSkin extends FillingSkin<StatusBar> {
     @Override
     public void install() {
         showPath();
-        Bindings.bindContent(widgets.getChildren(), getSkinnable().getWidgets());
+        bindContent(widgets.getChildren(), getSkinnable().getWidgets());
         getChildren().setAll(row);
     }
 
@@ -54,7 +56,7 @@ final class StatusBarSkin extends FillingSkin<StatusBar> {
         if (getSkinnable() == null) {
             return;
         }
-        Bindings.unbindContent(widgets.getChildren(), getSkinnable().getWidgets());
+        unbindContent(widgets.getChildren(), getSkinnable().getWidgets());
         widgets.getChildren().clear();
         getChildren().remove(row);
         super.dispose();

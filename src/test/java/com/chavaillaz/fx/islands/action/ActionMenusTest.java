@@ -1,11 +1,12 @@
 package com.chavaillaz.fx.islands.action;
 
+import static java.util.Comparator.comparing;
+import static javafx.scene.input.KeyCombination.keyCombination;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import java.lang.ref.WeakReference;
-import java.util.Comparator;
 import java.util.List;
 
 import javafx.beans.property.SimpleBooleanProperty;
@@ -29,7 +30,7 @@ class ActionMenusTest {
 
     private final SimpleBooleanProperty disabled = new SimpleBooleanProperty();
     private final SimpleBooleanProperty shown = new SimpleBooleanProperty(true);
-    private final KeyCombination accelerator = KeyCombination.keyCombination("Shortcut+R");
+    private final KeyCombination accelerator = keyCombination("Shortcut+R");
     private final Action refresh = Action.builder("test.refresh", "Refresh")
             .icon(Icons.REFRESH)
             .accelerator(accelerator)
@@ -124,7 +125,7 @@ class ActionMenusTest {
 
         assertThat(menu.getItems().getFirst()).isSameAs(openItem);
 
-        recent.getElements().sort(Comparator.comparing(element -> element == close ? 0 : 1));
+        recent.getElements().sort(comparing(element -> element == close ? 0 : 1));
         assertThat(menu.getItems()).extracting(ActionMenus::getAction).containsExactly(close, open);
     }
 

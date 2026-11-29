@@ -1,10 +1,10 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static java.util.Comparator.comparingInt;
 import static java.util.Objects.requireNonNullElse;
 
 import java.text.Normalizer;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
@@ -187,7 +187,7 @@ final class ActionSearch extends StackPane {
         return entries.stream()
                 .map(entry -> new Scored(entry, score(entry, normalized, words)))
                 .filter(scored -> scored.score() > 0)
-                .sorted(Comparator.comparingInt((Scored scored) -> scored.score()).reversed())
+                .sorted(comparingInt((Scored scored) -> scored.score()).reversed())
                 .map(Scored::entry)
                 .toList();
     }

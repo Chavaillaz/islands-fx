@@ -1,9 +1,10 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -108,7 +109,7 @@ public interface StateStore {
                     return Map.of();
                 }
                 Properties properties = new Properties();
-                try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+                try (Reader reader = Files.newBufferedReader(file, UTF_8)) {
                     properties.load(reader);
                 } catch (IllegalArgumentException damaged) {
                     throw new IOException("The file " + file + " holds no properties", damaged);
@@ -128,7 +129,7 @@ public interface StateStore {
                 }
                 Path written = Files.createTempFile(folder, file.getFileName().toString(), ".tmp");
                 try {
-                    try (Writer writer = Files.newBufferedWriter(written, StandardCharsets.UTF_8)) {
+                    try (Writer writer = Files.newBufferedWriter(written, UTF_8)) {
                         properties.store(writer, "The state of the main window");
                     }
                     try {

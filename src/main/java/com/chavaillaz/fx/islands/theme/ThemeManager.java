@@ -1,8 +1,9 @@
 package com.chavaillaz.fx.islands.theme;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.requireNonNullElse;
+import static javafx.beans.binding.Bindings.createObjectBinding;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collection;
@@ -15,7 +16,6 @@ import java.util.Set;
 
 import javafx.application.ColorScheme;
 import javafx.application.Platform;
-import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -94,7 +94,7 @@ public final class ThemeManager {
      */
     public ThemeManager(ThemeMode mode, ObservableValue<ColorScheme> systemColorScheme) {
         this.mode = new SimpleObjectProperty<>(this, "mode", mode);
-        theme.bind(Bindings.createObjectBinding(
+        theme.bind(createObjectBinding(
                 () -> requireNonNullElse(this.mode.get(), ThemeMode.SYSTEM).resolve(systemColorScheme.getValue())
                         == ColorScheme.DARK ? getDarkTheme() : getLightTheme(),
                 this.mode, systemColorScheme, lightTheme, darkTheme));
@@ -357,7 +357,7 @@ public final class ThemeManager {
     }
 
     private static String stylesheet(String css) {
-        return GENERATED_PREFIX + Base64.getEncoder().encodeToString(css.getBytes(StandardCharsets.UTF_8));
+        return GENERATED_PREFIX + Base64.getEncoder().encodeToString(css.getBytes(UTF_8));
     }
 
     private static String rgba(Color color, double opacity) {

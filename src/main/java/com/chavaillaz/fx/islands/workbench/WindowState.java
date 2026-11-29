@@ -1,9 +1,11 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 import static java.util.Objects.requireNonNull;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -178,7 +180,7 @@ public record WindowState(@Nullable Rectangle2D bounds, boolean maximized, @Null
                     size(part.get("height")),
                     size(part.get("weight"))));
         });
-        toolWindows.sort(Comparator.comparing(ToolWindowState::order, Comparator.nullsLast(Comparator.naturalOrder())));
+        toolWindows.sort(comparing(ToolWindowState::order, nullsLast(naturalOrder())));
         return toolWindows;
     }
 

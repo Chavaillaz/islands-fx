@@ -1,9 +1,10 @@
 package com.chavaillaz.fx.islands.showcase;
 
+import static java.nio.charset.StandardCharsets.US_ASCII;
+
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.zip.CRC32;
@@ -126,7 +127,7 @@ final class Png {
     }
 
     private static void chunk(DataOutputStream out, String type, byte[] data) throws IOException {
-        byte[] name = type.getBytes(StandardCharsets.US_ASCII);
+        byte[] name = type.getBytes(US_ASCII);
         CRC32 checksum = new CRC32();
         checksum.update(name);
         checksum.update(data);

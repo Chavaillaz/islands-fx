@@ -1,5 +1,7 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static javafx.collections.FXCollections.observableArrayList;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -8,7 +10,6 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 
-import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.Event;
@@ -45,7 +46,7 @@ public final class ContentTabs extends TabPane {
     /** The key keeping, in the properties of a tab, the tooltip this class gave it. */
     private static final String TOOLTIP_KEY = ContentTabs.class.getName() + ".tooltip";
 
-    private final ObservableList<Action> actions = FXCollections.observableArrayList();
+    private final ObservableList<Action> actions = observableArrayList();
     private final Map<EditorTab, Subscription> pinning = new HashMap<>();
     private Function<EditorTab, SaveChoice> savePrompt = this::askToSave;
 

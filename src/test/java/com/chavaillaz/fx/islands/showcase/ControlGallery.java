@@ -1,12 +1,14 @@
 package com.chavaillaz.fx.islands.showcase;
 
+import static javafx.collections.FXCollections.observableArrayList;
+import static javafx.scene.input.KeyCombination.keyCombination;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
-import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Accordion;
@@ -41,7 +43,6 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
-import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
@@ -188,13 +189,13 @@ final class ControlGallery {
     }
 
     private static Node pickers() {
-        ComboBox<String> currency = new ComboBox<>(FXCollections.observableArrayList("CHF", "EUR", "USD"));
+        ComboBox<String> currency = new ComboBox<>(observableArrayList("CHF", "EUR", "USD"));
         currency.setValue("CHF");
-        ComboBox<String> city = new ComboBox<>(FXCollections.observableArrayList("Geneva", "Lausanne", "Zurich"));
+        ComboBox<String> city = new ComboBox<>(observableArrayList("Geneva", "Lausanne", "Zurich"));
         city.setEditable(true);
         city.setValue("Geneva");
         ChoiceBox<String> delivery = new ChoiceBox<>(
-                FXCollections.observableArrayList("Standard delivery", "Express delivery"));
+                observableArrayList("Standard delivery", "Express delivery"));
         delivery.setValue("Express delivery");
         Spinner<Integer> quantity = new Spinner<>(1, 99, 3);
         DatePicker date = new DatePicker(LocalDate.of(2026, 11, 25));
@@ -215,7 +216,7 @@ final class ControlGallery {
         Label error = new Label("The name is required");
         error.getStyleClass().addAll("text-error", "text-small");
 
-        ComboBox<String> currency = new ComboBox<>(FXCollections.observableArrayList("CHF", "EUR"));
+        ComboBox<String> currency = new ComboBox<>(observableArrayList("CHF", "EUR"));
         currency.setValue("EUR");
         currency.setMaxWidth(Double.MAX_VALUE);
         Validation.setWarning(currency, "The shop invoices in CHF");
@@ -236,7 +237,7 @@ final class ControlGallery {
     }
 
     private static Node list() {
-        ListView<String> list = new ListView<>(FXCollections.observableArrayList("Ada Lovelace", "Alan Turing",
+        ListView<String> list = new ListView<>(observableArrayList("Ada Lovelace", "Alan Turing",
                 "Grace Hopper", "Katherine Johnson", "Margaret Hamilton"));
         list.getSelectionModel().select(1);
         list.setPrefHeight(160);
@@ -264,7 +265,7 @@ final class ControlGallery {
     }
 
     private static Node table() {
-        TableView<Order> table = new TableView<>(FXCollections.observableArrayList(Order.samples().subList(9, 14)));
+        TableView<Order> table = new TableView<>(observableArrayList(Order.samples().subList(9, 14)));
         table.getColumns().setAll(Order.columns());
         table.setRowFactory(ToneRows.forTable(order -> switch (order.status()) {
             case LATE -> Tone.DANGER;
@@ -335,7 +336,7 @@ final class ControlGallery {
         empty.setTitle("No order yet");
         empty.setText("The orders placed online show here");
         empty.getActions().setAll(Action.builder("gallery.new-order", "New Order").icon(Icons.ADD)
-                .accelerator(KeyCombination.keyCombination("Shortcut+N")).handler(() -> { }).build());
+                .accelerator(keyCombination("Shortcut+N")).handler(() -> { }).build());
         return empty;
     }
 

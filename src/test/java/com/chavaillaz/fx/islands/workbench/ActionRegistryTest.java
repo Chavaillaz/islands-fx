@@ -1,5 +1,6 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static javafx.scene.input.KeyCombination.keyCombination;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
@@ -11,7 +12,6 @@ import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -51,7 +51,7 @@ class ActionRegistryTest {
     }
 
     private Action action(String id, String accelerator) {
-        return Action.builder(id, id).accelerator(KeyCombination.keyCombination(accelerator))
+        return Action.builder(id, id).accelerator(keyCombination(accelerator))
                 .handler(() -> performed.set(id)).build();
     }
 
@@ -156,33 +156,33 @@ class ActionRegistryTest {
         registry.getActions().add(refresh);
         Scene scene = shown();
 
-        refresh.setAccelerator(KeyCombination.keyCombination("Ctrl+U"));
+        refresh.setAccelerator(keyCombination("Ctrl+U"));
         pressControl(scene, KeyCode.R);
         assertThat(performed.get()).isEmpty();
         pressControl(scene, KeyCode.U);
         assertThat(performed.get()).isEqualTo("records.refresh");
-        assertThat(refresh.getDefaultAccelerator()).isEqualTo(KeyCombination.keyCombination("Ctrl+R"));
+        assertThat(refresh.getDefaultAccelerator()).isEqualTo(keyCombination("Ctrl+R"));
     }
 
     @Test
     @DisplayName("Changes the shortcut of an item of the main menu the application made through the action of the item")
     void changesShortcutsOfMenuItems() {
         CheckMenuItem wrap = new CheckMenuItem("Word Wrap");
-        wrap.setAccelerator(KeyCombination.keyCombination("Ctrl+W"));
+        wrap.setAccelerator(keyCombination("Ctrl+W"));
         workbench.getMainMenu().add(new Menu("View", null, wrap));
         Scene scene = shown();
         Action action = registry.getAction("menu.View.Word Wrap");
 
-        action.setAccelerator(KeyCombination.keyCombination("Ctrl+J"));
-        assertThat(wrap.getAccelerator()).isEqualTo(KeyCombination.keyCombination("Ctrl+J"));
-        assertThat(action.getDefaultAccelerator()).isEqualTo(KeyCombination.keyCombination("Ctrl+W"));
+        action.setAccelerator(keyCombination("Ctrl+J"));
+        assertThat(wrap.getAccelerator()).isEqualTo(keyCombination("Ctrl+J"));
+        assertThat(action.getDefaultAccelerator()).isEqualTo(keyCombination("Ctrl+W"));
         pressControl(scene, KeyCode.W);
         assertThat(wrap.isSelected()).isFalse();
         pressControl(scene, KeyCode.J);
         assertThat(wrap.isSelected()).isTrue();
 
-        wrap.setAccelerator(KeyCombination.keyCombination("Ctrl+K"));
-        assertThat(action.getAccelerator()).isEqualTo(KeyCombination.keyCombination("Ctrl+K"));
+        wrap.setAccelerator(keyCombination("Ctrl+K"));
+        assertThat(action.getAccelerator()).isEqualTo(keyCombination("Ctrl+K"));
     }
 
     @Test

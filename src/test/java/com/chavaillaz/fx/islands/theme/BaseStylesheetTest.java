@@ -1,9 +1,10 @@
 package com.chavaillaz.fx.islands.theme;
 
+import static java.util.Comparator.comparingInt;
+import static javafx.collections.FXCollections.observableArrayList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -13,7 +14,6 @@ import java.util.stream.Stream;
 import javafx.application.ColorScheme;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
-import javafx.collections.FXCollections;
 import javafx.css.CssParser;
 import javafx.css.PseudoClass;
 import javafx.geometry.Bounds;
@@ -211,7 +211,7 @@ class BaseStylesheetTest {
     @Test
     @DisplayName("Tints the rows of a table after the tone of their item, under the row hovered and the selection")
     void tintsRows() {
-        TableView<String> table = new TableView<>(FXCollections.observableArrayList("late", "paid"));
+        TableView<String> table = new TableView<>(observableArrayList("late", "paid"));
         table.getColumns().add(new TableColumn<>("Order"));
         table.setRowFactory(ToneRows.forTable(item -> item.equals("late") ? Tone.DANGER : null));
         Scene scene = themed(ThemeMode.DARK, table);
@@ -221,7 +221,7 @@ class BaseStylesheetTest {
                 .filter(node -> node.getStyleClass().contains("table-row-cell"))
                 .map(Region.class::cast)
                 .filter(row -> !((TableRow<?>) row).isEmpty() && row.isVisible())
-                .sorted(Comparator.comparingInt(row -> ((TableRow<?>) row).getIndex()))
+                .sorted(comparingInt(row -> ((TableRow<?>) row).getIndex()))
                 .toList();
 
         assertThat(rows).hasSize(2);

@@ -1,6 +1,7 @@
 package com.chavaillaz.fx.islands.control;
 
 import static java.util.Objects.requireNonNullElse;
+import static javafx.collections.FXCollections.observableArrayList;
 
 import javafx.beans.NamedArg;
 import javafx.beans.property.BooleanProperty;
@@ -10,7 +11,6 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.WritableValue;
-import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.css.StyleableProperty;
 import javafx.scene.control.Control;
@@ -34,7 +34,7 @@ public final class Banner extends Control {
     private final ObjectProperty<Tone> tone = new SimpleObjectProperty<>(this, "tone", Tone.INFO);
     private final StringProperty text = new SimpleStringProperty(this, "text", "");
     private final BooleanProperty closable = new SimpleBooleanProperty(this, "closable");
-    private final ObservableList<Action> actions = FXCollections.observableArrayList();
+    private final ObservableList<Action> actions = observableArrayList();
 
     /**
      * Creates a banner informing of nothing yet, which cannot be closed.

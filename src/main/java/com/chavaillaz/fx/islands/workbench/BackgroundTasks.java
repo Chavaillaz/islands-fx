@@ -1,5 +1,7 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static javafx.collections.FXCollections.observableArrayList;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -7,7 +9,6 @@ import java.util.Map;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.WritableValue;
-import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Worker;
@@ -29,7 +30,7 @@ import javafx.util.Subscription;
  */
 public final class BackgroundTasks extends Control {
 
-    private final ObservableList<Worker<?>> workers = FXCollections.observableArrayList();
+    private final ObservableList<Worker<?>> workers = observableArrayList();
     private final Map<Worker<?>, Subscription> following = new HashMap<>();
 
     /**

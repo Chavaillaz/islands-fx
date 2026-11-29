@@ -1,7 +1,8 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import static javafx.collections.FXCollections.observableArrayList;
+
 import javafx.beans.value.WritableValue;
-import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.css.StyleableProperty;
 import javafx.scene.Node;
@@ -18,8 +19,8 @@ import javafx.scene.control.Skin;
  */
 public final class StatusBar extends Control {
 
-    private final ObservableList<String> path = FXCollections.observableArrayList();
-    private final ObservableList<Node> widgets = FXCollections.observableArrayList();
+    private final ObservableList<String> path = observableArrayList();
+    private final ObservableList<Node> widgets = observableArrayList();
 
     /**
      * Creates a status bar showing no path and no widget yet.
