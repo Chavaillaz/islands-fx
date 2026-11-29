@@ -205,12 +205,24 @@ workbench.showNotification(Notification.builder(Tone.DANGER, "Could not load the
         .build());
 ```
 
-The window opens as the user left it, its bounds, its tool windows and the theme chosen kept in the preferences of
-the application, once the tool windows are docked and before the stage shows:
+The window opens as the user left it: its bounds, the theme chosen, the side, place, sizes and visibility of each
+tool window, the shortcuts the user changed, and the tabs open. The state is restored before the stage shows, once
+the tool windows are docked and the actions registered. It is saved once the window hides, and from
+`Application.stop()`, since `Platform.exit()` hides no window:
 
 ```java
-new WorkbenchState(Preferences.userNodeForPackage(App.class)).manage(stage, workbench, themes);
+state = new WorkbenchState(StateStore.of(Preferences.userNodeForPackage(App.class)));
+state.restore(stage, workbench, themes);
+state.restoreTabs(tabs, id -> openOrder(id));    // a tab is kept through its identifier, Tab.getId()
+
+@Override
+public void stop() {
+    state.save();
+}
 ```
+
+The state is plain data (`WindowState`), which a `StateStore` keeps as text values: in the preferences of the user,
+under a node of their own, in a file of properties (`StateStore.of(path)`), or anywhere an application implements.
 
 ### Actions
 
@@ -248,7 +260,8 @@ ActionRegistry.getContextActions(editorNode).setAll(saveThisDocument, format);
 ```
 
 The registry gives an action by its identifier (`getAction("records.refresh")`). A shortcut can change once the action
-is built (`setAccelerator`), such as to keys the user chose, the menu items and tooltips following.
+is built (`setAccelerator`), such as to keys the user chose, the menu items and tooltips following, and the state of
+the window keeps the shortcuts changed.
 
 `Shortcut+Shift+A` opens the search of these actions over the window: the words typed list the actions whose text,
 menu or description holds them, the best matches first, and the enter key performs the one selected. The action

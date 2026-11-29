@@ -3,7 +3,7 @@
  * standing in the title bar, beside the tool windows and status bar.
  * <ul>
  *     <li>{@link com.chavaillaz.fx.islands.workbench}: the layout of the main window, its toolbar, tool windows and
- *     status bar, and the registry of its actions</li>
+ *     status bar, the registry of its actions, and its state kept from one run to the next</li>
  *     <li>{@link com.chavaillaz.fx.islands.action}: the actions of the user, shown as menu items and toolbar
  *     buttons</li>
  *     <li>{@link com.chavaillaz.fx.islands.theme}: the themes, and the manager applying the one chosen to every

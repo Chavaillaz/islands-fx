@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.prefs.Preferences;
 
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
@@ -62,11 +63,13 @@ import com.chavaillaz.fx.islands.theme.ThemeMode;
 import com.chavaillaz.fx.islands.workbench.BackgroundTasks;
 import com.chavaillaz.fx.islands.workbench.ContentTabs;
 import com.chavaillaz.fx.islands.workbench.Notification;
+import com.chavaillaz.fx.islands.workbench.StateStore;
 import com.chavaillaz.fx.islands.workbench.TaskStatus;
 import com.chavaillaz.fx.islands.workbench.TitleWidget;
 import com.chavaillaz.fx.islands.workbench.ToolWindow;
 import com.chavaillaz.fx.islands.workbench.ToolWindowAnchor;
 import com.chavaillaz.fx.islands.workbench.Workbench;
+import com.chavaillaz.fx.islands.workbench.WorkbenchState;
 
 /**
  * The showcase of the library: the main window of an application taking orders, which a workbench lays out, and the
@@ -200,6 +203,8 @@ public final class Showcase {
             stage.setWidth(WIDTH);
             stage.setHeight(HEIGHT);
             showcase.createScene(stage);
+            new WorkbenchState(StateStore.of(Preferences.userNodeForPackage(Showcase.class)))
+                    .restore(stage, showcase.getWorkbench(), themes);
             stage.show();
             showcase.refresh();
             showcase.reportPaymentFailure();

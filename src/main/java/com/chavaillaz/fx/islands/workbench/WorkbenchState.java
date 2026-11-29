@@ -1,205 +1,313 @@
 package com.chavaillaz.fx.islands.workbench;
 
+import java.io.IOException;
 import java.lang.System.Logger.Level;
-import java.util.prefs.BackingStoreException;
-import java.util.prefs.Preferences;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
 
 import javafx.beans.InvalidationListener;
 import javafx.event.EventHandler;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.control.Tab;
+import javafx.scene.input.KeyCombination;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Subscription;
 import org.jspecify.annotations.Nullable;
 
+import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.theme.ThemeManager;
-import com.chavaillaz.fx.islands.theme.ThemeMode;
 
 /**
- * Keeps how the user left the main window from one run to the next: its bounds, whether it was maximized, the theme
- * chosen, and for each tool window whether it showed and its size. The state is kept in a node of preferences, such as
- * the one of the user for the package of the application.
+ * Keeps how the user left the main window from one run to the next, in a {@link StateStore}: its bounds, whether it
+ * was maximized, the theme chosen, the side, place, sizes and visibility of each tool window, the shortcuts the user
+ * changed, and the tabs open.
  * <p>
- * The state {@link #manage(Stage, Workbench, ThemeManager) restored} before the window shows is saved once it hides.
- * The bounds saved are those of the window neither maximized, iconified nor in full screen, which it gets back once
- * restored, and bounds standing on no screen any more are left out, the window then opening where the application
- * places it. A value that cannot be read, missing or damaged, leaves its part as the application made it.
+ * The window is {@link #restore(Stage, Workbench, ThemeManager) restored} before it shows. It is saved once it hides,
+ * and by {@link #save()}, which an application calls from {@code Application.stop()}, since {@code Platform.exit()}
+ * hides no window. The bounds saved are those of the window neither maximized, iconified nor in full screen, and bounds
+ * standing on no screen any more are left out. What was saved of a tool window or an action the window no longer holds
+ * is kept for the next run. A store that cannot be read or written is logged rather than failing.
  */
 public final class WorkbenchState {
 
     private static final System.Logger LOGGER = System.getLogger(WorkbenchState.class.getName());
 
-    private static final String THEME = "theme";
-    private static final String WINDOW = "window.";
-    private static final String TOOL_WINDOW = "toolWindow.";
-
-    private final Preferences preferences;
+    private final StateStore store;
+    private WindowState state = WindowState.EMPTY;
+    private boolean loaded;
+    private @Nullable Stage stage;
+    private @Nullable Workbench workbench;
+    private @Nullable ThemeManager themes;
+    private @Nullable ContentTabs tabs;
+    private @Nullable Rectangle2D normalBounds;
 
     /**
-     * Creates the state kept in a node of preferences.
+     * Creates the state kept in a store.
      *
-     * @param preferences the node, such as {@code Preferences.userNodeForPackage(Application.class)}
+     * @param store the store, such as {@code StateStore.of(Preferences.userNodeForPackage(App.class))}
      */
-    public WorkbenchState(Preferences preferences) {
-        this.preferences = preferences;
+    public WorkbenchState(StateStore store) {
+        this.store = Objects.requireNonNull(store, "store");
     }
 
     /**
-     * Restores the state of a window, then saves it once the window hides. It is called once the tool windows are
+     * Reads the state kept in the store.
+     *
+     * @return the state, the one of a window never saved when the store cannot be read
+     */
+    public WindowState load() {
+        loaded = true;
+        try {
+            state = WindowState.fromValues(store.read());
+        } catch (IOException failure) {
+            LOGGER.log(Level.WARNING, "Could not read the state of the window", failure);
+            state = WindowState.EMPTY;
+        }
+        return state;
+    }
+
+    /**
+     * Restores the window as the user left it, then saves it once it hides. It is called once the tool windows are
      * docked, before the window shows.
      *
      * @param stage     the window
-     * @param workbench the workbench it shows, whose tool windows are restored
+     * @param workbench the workbench it shows, whose tool windows and shortcuts are restored
      * @param themes    the manager of the themes, whose choice is restored
-     * @return the subscription, which stops saving the state once unsubscribed
+     * @return the subscription, which stops saving the window once it hides when unsubscribed
      */
-    public Subscription manage(Stage stage, Workbench workbench, ThemeManager themes) {
-        restore(themes);
-        restore(workbench);
-        Tracker tracker = new Tracker(stage);
-        tracker.restore();
-        EventHandler<WindowEvent> onHidden = event -> {
-            save(themes);
-            save(workbench);
-            tracker.save();
-            flush();
-        };
+    public Subscription restore(Stage stage, Workbench workbench, ThemeManager themes) {
+        this.stage = stage;
+        this.workbench = workbench;
+        this.themes = themes;
+        WindowState saved = load();
+        if (saved.theme() != null) {
+            themes.setMode(saved.theme());
+        }
+        restoreToolWindows(saved);
+        restoreShortcuts(saved);
+        restoreBounds(saved);
+        InvalidationListener rememberBounds = observable -> rememberBounds();
+        stage.xProperty().addListener(rememberBounds);
+        stage.yProperty().addListener(rememberBounds);
+        stage.widthProperty().addListener(rememberBounds);
+        stage.heightProperty().addListener(rememberBounds);
+        EventHandler<WindowEvent> onHidden = event -> save();
         stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, onHidden);
-        return tracker.subscription.and(() -> stage.removeEventHandler(WindowEvent.WINDOW_HIDDEN, onHidden));
+        return () -> {
+            stage.xProperty().removeListener(rememberBounds);
+            stage.yProperty().removeListener(rememberBounds);
+            stage.widthProperty().removeListener(rememberBounds);
+            stage.heightProperty().removeListener(rememberBounds);
+            stage.removeEventHandler(WindowEvent.WINDOW_HIDDEN, onHidden);
+        };
     }
 
     /**
-     * Restores the theme the user chose, unless none was saved.
+     * Opens again the tabs the user left open, in their order, pinned or selected as they were, then saves them along
+     * with the window. A tab is kept through its identifier ({@link Tab#getId()}), which the opener opens again: a tab
+     * without identifier is left out, and so is one the opener no longer opens.
      *
-     * @param themes the manager of the themes
+     * @param contentTabs the tabs of the content, into which the tabs open again
+     * @param opener      opens the tab of an identifier, or gives {@code null} when the item is gone
      */
-    public void restore(ThemeManager themes) {
-        String name = preferences.get(THEME, null);
-        for (ThemeMode mode : ThemeMode.values()) {
-            if (mode.name().equals(name)) {
-                themes.setMode(mode);
+    public void restoreTabs(ContentTabs contentTabs, Function<String, @Nullable Tab> opener) {
+        tabs = contentTabs;
+        if (!loaded) {
+            load();
+        }
+        Tab selected = null;
+        for (WindowState.TabState saved : state.tabs()) {
+            Tab tab = opener.apply(saved.id());
+            if (tab == null) {
+                continue;
             }
+            if (tab.getId() == null) {
+                tab.setId(saved.id());
+            }
+            contentTabs.getTabs().add(tab);
+            contentTabs.setPinned(tab, saved.pinned());
+            if (saved.selected()) {
+                selected = tab;
+            }
+        }
+        if (selected != null) {
+            contentTabs.getSelectionModel().select(selected);
         }
     }
 
     /**
-     * Restores whether each tool window showed and its size, for those saved.
-     *
-     * @param workbench the workbench, its tool windows docked
+     * Saves the window as it stands, such as from {@code Application.stop()}.
      */
-    public void restore(Workbench workbench) {
-        for (ToolWindow toolWindow : workbench.getToolWindows()) {
-            String key = TOOL_WINDOW + toolWindow.getId() + '.';
-            double width = preferences.getDouble(key + "width", Double.NaN);
-            double height = preferences.getDouble(key + "height", Double.NaN);
-            if (width > 0) {
-                toolWindow.setWidth(width);
-            }
-            if (height > 0) {
-                toolWindow.setHeight(height);
-            }
-            if (preferences.get(key + "visible", null) != null) {
-                toolWindow.setVisible(preferences.getBoolean(key + "visible", true));
-            }
-        }
-    }
-
-    /**
-     * Saves the theme the user chose.
-     *
-     * @param themes the manager of the themes
-     */
-    public void save(ThemeManager themes) {
-        preferences.put(THEME, themes.getMode().name());
-    }
-
-    /**
-     * Saves whether each tool window shows and its size.
-     *
-     * @param workbench the workbench
-     */
-    public void save(Workbench workbench) {
-        for (ToolWindow toolWindow : workbench.getToolWindows()) {
-            String key = TOOL_WINDOW + toolWindow.getId() + '.';
-            preferences.putBoolean(key + "visible", toolWindow.isVisible());
-            preferences.putDouble(key + "width", toolWindow.getWidth());
-            preferences.putDouble(key + "height", toolWindow.getHeight());
-        }
-    }
-
-    /**
-     * Writes the state saved to the store of the preferences, logging rather than failing when it cannot, the state
-     * being worth less than the work of the user.
-     */
-    public void flush() {
+    public void save() {
+        WindowState captured = capture();
         try {
-            preferences.flush();
-        } catch (BackingStoreException exception) {
-            LOGGER.log(Level.WARNING, "Could not save the state of the window", exception);
+            store.write(captured.toValues());
+            state = captured;
+        } catch (IOException failure) {
+            LOGGER.log(Level.WARNING, "Could not save the state of the window", failure);
         }
     }
 
     /**
-     * Follows the bounds of a window while neither maximized, iconified nor in full screen, the ones it gets back
-     * once restored, and those saved.
+     * Gives the state of the window as it stands, what was saved of the tool windows and actions it does not hold
+     * any more kept.
+     *
+     * @return the state
      */
-    private final class Tracker {
-
-        private final Stage stage;
-        private final Subscription subscription;
-        private @Nullable Rectangle2D normal;
-
-        private Tracker(Stage stage) {
-            this.stage = stage;
-            InvalidationListener listener = observable -> remember();
-            stage.xProperty().addListener(listener);
-            stage.yProperty().addListener(listener);
-            stage.widthProperty().addListener(listener);
-            stage.heightProperty().addListener(listener);
-            subscription = () -> {
-                stage.xProperty().removeListener(listener);
-                stage.yProperty().removeListener(listener);
-                stage.widthProperty().removeListener(listener);
-                stage.heightProperty().removeListener(listener);
-            };
+    public WindowState capture() {
+        Rectangle2D bounds = normalBounds;
+        if (bounds == null && stage != null) {
+            bounds = bounds(stage);
         }
+        return new WindowState(bounds, stage != null && stage.isMaximized(),
+                themes == null ? state.theme() : themes.getMode(), captureToolWindows(), captureShortcuts(),
+                captureTabs());
+    }
 
-        /**
-         * Places the window where it was saved, unless no screen shows that place any more.
-         */
-        private void restore() {
-            double x = preferences.getDouble(WINDOW + "x", Double.NaN);
-            double y = preferences.getDouble(WINDOW + "y", Double.NaN);
-            double width = preferences.getDouble(WINDOW + "width", Double.NaN);
-            double height = preferences.getDouble(WINDOW + "height", Double.NaN);
-            if (Double.isNaN(x) || Double.isNaN(y) || !(width > 0) || !(height > 0)
-                    || Screen.getScreensForRectangle(x, y, width, height).isEmpty()) {
-                return;
-            }
-            stage.setX(x);
-            stage.setY(y);
-            stage.setWidth(width);
-            stage.setHeight(height);
-            normal = new Rectangle2D(x, y, width, height);
-            stage.setMaximized(preferences.getBoolean(WINDOW + "maximized", false));
-        }
-
-        private void remember() {
-            if (!stage.isMaximized() && !stage.isIconified() && !stage.isFullScreen()) {
-                normal = new Rectangle2D(stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight());
+    private List<WindowState.ToolWindowState> captureToolWindows() {
+        Map<String, WindowState.ToolWindowState> captured = new LinkedHashMap<>();
+        if (workbench != null) {
+            List<ToolWindow> toolWindows = workbench.getToolWindows();
+            for (int index = 0; index < toolWindows.size(); index++) {
+                ToolWindow toolWindow = toolWindows.get(index);
+                captured.put(toolWindow.getId(), new WindowState.ToolWindowState(toolWindow.getId(), index,
+                        toolWindow.getAnchor(), toolWindow.isVisible(), toolWindow.getWidth(),
+                        toolWindow.getHeight(), toolWindow.getWeight()));
             }
         }
+        state.toolWindows().forEach(saved -> captured.putIfAbsent(saved.id(), saved));
+        return List.copyOf(captured.values());
+    }
 
-        private void save() {
-            Rectangle2D bounds = normal != null
-                    ? normal
-                    : new Rectangle2D(stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight());
-            preferences.putDouble(WINDOW + "x", bounds.getMinX());
-            preferences.putDouble(WINDOW + "y", bounds.getMinY());
-            preferences.putDouble(WINDOW + "width", bounds.getWidth());
-            preferences.putDouble(WINDOW + "height", bounds.getHeight());
-            preferences.putBoolean(WINDOW + "maximized", stage.isMaximized());
+    private Map<String, KeyCombination> captureShortcuts() {
+        Map<String, KeyCombination> shortcuts = new LinkedHashMap<>(state.shortcuts());
+        if (workbench != null) {
+            for (Action action : workbench.getActionRegistry().getKnownActions()) {
+                KeyCombination shortcut = action.getAccelerator();
+                if (Objects.equals(shortcut, action.getDefaultAccelerator())) {
+                    shortcuts.remove(action.getId());
+                } else {
+                    shortcuts.put(action.getId(), shortcut == null ? KeyCombination.NO_MATCH : shortcut);
+                }
+            }
         }
+        return shortcuts;
+    }
+
+    private List<WindowState.TabState> captureTabs() {
+        if (tabs == null) {
+            return state.tabs();
+        }
+        List<WindowState.TabState> captured = new ArrayList<>();
+        for (Tab tab : tabs.getTabs()) {
+            if (tab.getId() != null && !tab.getId().isEmpty()) {
+                captured.add(new WindowState.TabState(tab.getId(), tabs.isPinned(tab), tab.isSelected()));
+            }
+        }
+        return captured;
+    }
+
+    /**
+     * Restores each tool window saved: its side, its sizes and whether it showed, then the order of all of them, those
+     * of which nothing was saved after the others.
+     */
+    private void restoreToolWindows(WindowState saved) {
+        if (workbench == null) {
+            return;
+        }
+        for (ToolWindow toolWindow : workbench.getToolWindows()) {
+            WindowState.ToolWindowState each = saved.toolWindow(toolWindow.getId());
+            if (each == null) {
+                continue;
+            }
+            if (each.anchor() != null) {
+                toolWindow.setAnchor(each.anchor());
+            }
+            if (each.width() != null) {
+                toolWindow.setWidth(each.width());
+            }
+            if (each.height() != null) {
+                toolWindow.setHeight(each.height());
+            }
+            if (each.weight() != null) {
+                toolWindow.setWeight(each.weight());
+            }
+            if (each.visible() != null) {
+                toolWindow.setVisible(each.visible());
+            }
+        }
+        List<ToolWindow> order = new ArrayList<>(workbench.getToolWindows());
+        order.sort(Comparator.comparing(toolWindow -> {
+            WindowState.ToolWindowState each = saved.toolWindow(toolWindow.getId());
+            return each == null || each.order() == null ? Integer.MAX_VALUE : each.order();
+        }));
+        if (!order.equals(workbench.getToolWindows())) {
+            workbench.getToolWindows().setAll(order);
+        }
+    }
+
+    /**
+     * Gives back the shortcuts the user changed to the actions the window knows.
+     */
+    private void restoreShortcuts(WindowState saved) {
+        if (workbench == null) {
+            return;
+        }
+        for (Action action : workbench.getActionRegistry().getKnownActions()) {
+            KeyCombination shortcut = saved.shortcuts().get(action.getId());
+            if (shortcut != null) {
+                action.setAccelerator(shortcut == KeyCombination.NO_MATCH ? null : shortcut);
+            }
+        }
+    }
+
+    /**
+     * Places the window where it was saved, unless no screen shows that place any more.
+     */
+    private void restoreBounds(WindowState saved) {
+        Rectangle2D bounds = saved.bounds();
+        if (stage == null || bounds == null || Screen.getScreensForRectangle(bounds).isEmpty()) {
+            return;
+        }
+        stage.setX(bounds.getMinX());
+        stage.setY(bounds.getMinY());
+        stage.setWidth(bounds.getWidth());
+        stage.setHeight(bounds.getHeight());
+        normalBounds = bounds;
+        stage.setMaximized(saved.maximized());
+    }
+
+    /**
+     * Remembers the bounds of the window while neither maximized, iconified nor in full screen, the ones it gets back
+     * once restored.
+     */
+    private void rememberBounds() {
+        if (stage != null && !stage.isMaximized() && !stage.isIconified() && !stage.isFullScreen()) {
+            Rectangle2D bounds = bounds(stage);
+            if (bounds != null) {
+                normalBounds = bounds;
+            }
+        }
+    }
+
+    /**
+     * Gives the bounds of a window, or {@code null} while it has none yet, such as before it first shows.
+     */
+    private static @Nullable Rectangle2D bounds(Stage stage) {
+        double x = stage.getX();
+        double y = stage.getY();
+        double width = stage.getWidth();
+        double height = stage.getHeight();
+        return Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(width) && width > 0
+                && Double.isFinite(height) && height > 0
+                ? new Rectangle2D(x, y, width, height)
+                : null;
     }
 }
