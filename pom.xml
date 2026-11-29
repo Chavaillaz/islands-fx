@@ -91,6 +91,12 @@
             <version>3.27.7</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>27.0.1.1</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

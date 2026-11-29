@@ -17,8 +17,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * It stands in the title bar of a window of the {@link javafx.stage.StageStyle#EXTENDED extended} style, beside the
  * buttons of the operating system, its skin being the header bar of the window: dragging its free room moves the
- * window. It carries the style class {@code main-toolbar}, and its groups of items {@code toolbar-items}. An FXML file
- * declares its items as those of its lists, {@code <MainToolbar><leftItems><TitleWidget/></leftItems></MainToolbar>}.
+ * window. It carries the style class {@code main-toolbar}, and its groups of items {@code toolbar-items}. The
+ * workbench creates its own, which the application fills from its code.
  */
 public final class MainToolbar extends Control {
 

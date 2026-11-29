@@ -338,9 +338,6 @@ The controls of the library can be declared in FXML, an icon by the name of one 
         <EditorTab text="SO-10042" pinned="true"/>
     </ContentTabs>
 </Workbench>
-<StatusBar>
-    <widgets><TaskStatus/></widgets>
-</StatusBar>
 <TitleWidget title="Record Explorer"/>
 <IconView icon="SAVE" size="20"/>
 <Badge text="Paid" tone="SUCCESS"/>

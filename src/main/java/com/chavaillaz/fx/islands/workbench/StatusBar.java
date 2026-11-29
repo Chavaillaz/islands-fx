@@ -13,8 +13,8 @@ import javafx.scene.control.Skin;
  * widgets telling how things stand on the right.
  * <p>
  * It carries the style class {@code status-bar}, its breadcrumbs {@code breadcrumb}, the chevrons between them
- * {@code breadcrumb-separator}, and the group of its widgets {@code status-widgets}. An FXML file declares its widgets
- * as those of its list, {@code <StatusBar><widgets><TaskStatus/></widgets></StatusBar>}.
+ * {@code breadcrumb-separator}, and the group of its widgets {@code status-widgets}. The workbench creates its own,
+ * which the application fills from its code.
  */
 public final class StatusBar extends Control {
 
