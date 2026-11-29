@@ -252,14 +252,22 @@ public final class ContentTabs extends TabPane {
     }
 
     /**
-     * Gives a tab without tooltip one giving its title, which a long title ends with an ellipsis.
+     * Gives a tab without tooltip one giving its title, which a long title ends with an ellipsis, while it has a title:
+     * a tooltip of no text shows as an empty box.
      */
     private static void title(Tab tab) {
-        if (tab.getTooltip() == null) {
+        if (tab.getTooltip() == null && !tab.getProperties().containsKey(TOOLTIP_KEY)) {
             Tooltip tooltip = new Tooltip();
             tooltip.textProperty().bind(tab.textProperty());
-            tab.setTooltip(tooltip);
-            tab.getProperties().put(TOOLTIP_KEY, tooltip);
+            Subscription showing = tab.textProperty().subscribe(title -> {
+                boolean titled = title != null && !title.isEmpty();
+                if (titled && tab.getTooltip() == null) {
+                    tab.setTooltip(tooltip);
+                } else if (!titled && tab.getTooltip() == tooltip) {
+                    tab.setTooltip(null);
+                }
+            });
+            tab.getProperties().put(TOOLTIP_KEY, new Titling(tooltip, showing));
         }
     }
 
@@ -267,10 +275,18 @@ public final class ContentTabs extends TabPane {
      * Takes back the tooltip given to a tab leaving, unless the application gave it another one.
      */
     private static void untitle(Tab tab) {
-        Object tooltip = tab.getProperties().remove(TOOLTIP_KEY);
-        if (tooltip != null && tab.getTooltip() == tooltip) {
-            tab.setTooltip(null);
+        if (tab.getProperties().remove(TOOLTIP_KEY) instanceof Titling titling) {
+            titling.showing().unsubscribe();
+            if (tab.getTooltip() == titling.tooltip()) {
+                tab.setTooltip(null);
+            }
         }
+    }
+
+    /**
+     * The tooltip given to a tab, and what shows it while the tab has a title.
+     */
+    private record Titling(Tooltip tooltip, Subscription showing) {
     }
 
     /**

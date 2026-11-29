@@ -386,6 +386,24 @@ class ContentTabsTest {
     }
 
     @Test
+    @DisplayName("Gives a tab without title no tooltip until it gets one, an empty tooltip showing as an empty box")
+    void titlesTabsOnceTitled() {
+        Tab untitled = new Tab();
+        tabs.getTabs().add(untitled);
+        assertThat(untitled.getTooltip()).isNull();
+
+        untitled.setText("SO-10044");
+        assertThat(untitled.getTooltip()).isNotNull()
+                .satisfies(tooltip -> assertThat(tooltip.getText()).isEqualTo("SO-10044"));
+        untitled.setText("");
+        assertThat(untitled.getTooltip()).isNull();
+
+        tabs.getTabs().remove(untitled);
+        untitled.setText("SO-10045");
+        assertThat(untitled.getTooltip()).isNull();
+    }
+
+    @Test
     @DisplayName("Leaves nothing of its skin behind once given another one")
     void replacesItsSkin() {
         tabs.getActions().add(action("test.edit", "Edit"));
