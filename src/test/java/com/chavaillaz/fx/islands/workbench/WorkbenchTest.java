@@ -436,6 +436,31 @@ class WorkbenchTest {
     }
 
     @Test
+    @DisplayName("Ends a drag the mouse released out of reach at the next press, or once its tool window leaves")
+    void endsDragsLeftOver() {
+        ToolWindow orders = toolWindow("orders", ToolWindowAnchor.LEFT);
+        ToolWindow customers = toolWindow("customers", ToolWindowAnchor.LEFT);
+        workbench.getToolWindows().addAll(orders, customers);
+        scene();
+        ButtonBase button = skin().getButton(orders);
+        Bounds start = button.localToScene(button.getLayoutBounds());
+
+        mouse(button, MouseEvent.MOUSE_PRESSED, start.getCenterX(), start.getCenterY());
+        mouse(button, MouseEvent.MOUSE_DRAGGED, start.getCenterX() + 40, start.getCenterY());
+        assertThat(skin().getStripe(Side.RIGHT).isVisible()).isTrue();
+        ButtonBase other = skin().getButton(customers);
+        mouse(other, MouseEvent.MOUSE_PRESSED, 0, 0);
+        assertThat(skin().getStripe(Side.RIGHT).isVisible()).isFalse();
+        assertThat(button.getPseudoClassStates()).doesNotContain(PseudoClass.getPseudoClass("dragged"));
+
+        mouse(other, MouseEvent.MOUSE_PRESSED, 0, 0);
+        mouse(other, MouseEvent.MOUSE_DRAGGED, 40, 0);
+        assertThat(skin().getStripe(Side.RIGHT).isVisible()).isTrue();
+        workbench.getToolWindows().remove(customers);
+        assertThat(skin().getStripe(Side.RIGHT).isVisible()).isFalse();
+    }
+
+    @Test
     @DisplayName("Drops a button at the bottom of the left stripe to dock its tool window under the content")
     void dropsAtBottomOfLeftStripe() {
         ToolWindow orders = toolWindow("orders", ToolWindowAnchor.LEFT);

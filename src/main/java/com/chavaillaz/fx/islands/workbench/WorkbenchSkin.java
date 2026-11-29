@@ -81,6 +81,7 @@ final class WorkbenchSkin extends SkinBase<Workbench> {
             return;
         }
         stripesShowing.unsubscribe();
+        endDrag();
         List.copyOf(shown.keySet()).forEach(this::forget);
         layout.getChildren().clear();
         getChildren().clear();
@@ -141,6 +142,9 @@ final class WorkbenchSkin extends SkinBase<Workbench> {
     private void forget(ToolWindow toolWindow) {
         Shown each = shown.remove(toolWindow);
         if (each != null) {
+            if (drag != null && drag.toolWindow() == toolWindow) {
+                endDrag();
+            }
             each.moving().unsubscribe();
             islands.undock(toolWindow);
         }
@@ -185,6 +189,8 @@ final class WorkbenchSkin extends SkinBase<Workbench> {
     }
 
     private void press(ToolWindow toolWindow, ButtonBase button, MouseEvent event) {
+        // A drag the mouse released out of reach, such as once the window lost the focus, ends at the next press
+        endDrag();
         drag = event.getButton() == MouseButton.PRIMARY
                 ? new Drag(toolWindow, button, event.getSceneX(), event.getSceneY())
                 : null;
@@ -220,19 +226,30 @@ final class WorkbenchSkin extends SkinBase<Workbench> {
      */
     private void drop(ButtonBase button, MouseEvent event) {
         Drag current = drag;
-        drag = null;
         if (current == null || current.button() != button || !current.started()) {
+            drag = null;
             return;
         }
         ToolWindowStripe.Target target = target(event, button);
-        button.pseudoClassStateChanged(DRAGGED, false);
-        leftStripe.setDragging(false);
-        rightStripe.setDragging(false);
+        endDrag();
         button.disarm();
         if (target != null) {
             getSkinnable().move(current.toolWindow(), target.anchor(), target.index());
         }
         event.consume();
+    }
+
+    /**
+     * Ends the drag of a button, if any: the button unmarked, and the stripes as they stand without a drag.
+     */
+    private void endDrag() {
+        Drag current = drag;
+        drag = null;
+        if (current != null && current.started()) {
+            current.button().pseudoClassStateChanged(DRAGGED, false);
+            leftStripe.setDragging(false);
+            rightStripe.setDragging(false);
+        }
     }
 
     private ToolWindowStripe.@Nullable Target target(MouseEvent event, ButtonBase button) {
