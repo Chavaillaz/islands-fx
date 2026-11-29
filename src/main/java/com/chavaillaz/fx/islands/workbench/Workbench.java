@@ -1,33 +1,26 @@
 package com.chavaillaz.fx.islands.workbench;
 
 import static java.util.Objects.requireNonNull;
-import static java.util.Objects.requireNonNullElse;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Stream;
 
 import javafx.collections.ListChangeListener;
 import javafx.css.PseudoClass;
+import javafx.event.EventHandler;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.RadioMenuItem;
-import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TreeTableView;
 import javafx.scene.control.TreeView;
@@ -47,7 +40,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.action.ActionButtons;
-import com.chavaillaz.fx.islands.action.ActionMenus;
 import com.chavaillaz.fx.islands.icon.Icons;
 import com.chavaillaz.fx.islands.internal.Texts;
 
@@ -60,8 +52,8 @@ import com.chavaillaz.fx.islands.internal.Texts;
  * Its main menu stands in the menu bar of macOS, and elsewhere in a menu opened by the first button of the main
  * toolbar, unless the application keeps it there on macOS as well ({@link MainMenuPlacement#MAIN_TOOLBAR}).
  * <p>
- * The workbench knows the actions it shows, those of its tool windows and of its main menu, and those the application
- * {@link #registerActions(Action...) registers}: their shortcuts work wherever the focus stands in the window, and the
+ * The {@link #getActionRegistry() registry of its actions} knows those of its main menu and tool windows, and those
+ * the application registers: their shortcuts work wherever the focus stands in the window, and the
  * {@link #getSearchAction() search of the actions} finds them.
  * <p>
  * A tool window the user shows through its button, menu item or shortcut takes the focus, on the node of its content
@@ -93,18 +85,20 @@ public final class Workbench {
     private final Map<ToolWindow, Island> toolWindowIslands = new HashMap<>();
     private final Map<Node, Node> lastFocus = new HashMap<>();
     private Subscription focusFollowing = Subscription.EMPTY;
-    private final List<Action> actions = new ArrayList<>();
-    private final Map<Action, Runnable> performers = new HashMap<>();
-    private final List<ActionSearch.Entry> menuEntries = new ArrayList<>();
-    private final Map<KeyCombination, Runnable> shortcuts = new LinkedHashMap<>();
-    private final Set<KeyCombination> systemMenuShortcuts = new HashSet<>();
+    private List<Menu> mainMenu = List.of();
+    private final ActionRegistry actionRegistry = new ActionRegistry(this);
     private final NotificationLayer notifications = new NotificationLayer();
-    private final ActionSearch search = new ActionSearch(this::searchEntries);
+    private final ActionSearch search = new ActionSearch(actionRegistry::searchEntries);
     private final Action searchAction = Action.builder("workbench.searchActions", Texts.get("search.action"))
             .icon(Icons.SEARCH)
             .accelerator(KeyCombination.keyCombination("Shortcut+Shift+A"))
             .handler(search::open)
             .build();
+    private final EventHandler<KeyEvent> onShortcut = event -> {
+        if (actionRegistry.handle(event)) {
+            event.consume();
+        }
+    };
 
     /**
      * Creates a workbench without content nor tool window yet, its main menu standing in the menu bar of the system
@@ -141,15 +135,17 @@ public final class Workbench {
         layout.setBottom(statusBar.getNode());
         leftStripe.visibleProperty().subscribe(shown -> islands.pseudoClassStateChanged(LEFT_STRIPE, shown));
         rightStripe.visibleProperty().subscribe(shown -> islands.pseudoClassStateChanged(RIGHT_STRIPE, shown));
-        root.sceneProperty().subscribe(scene -> {
+        root.sceneProperty().subscribe((previous, scene) -> {
             focusFollowing.unsubscribe();
             focusFollowing = Subscription.EMPTY;
+            if (previous != null) {
+                previous.removeEventHandler(KeyEvent.KEY_PRESSED, onShortcut);
+            }
             if (scene != null) {
-                scene.getAccelerators().putAll(shortcuts);
+                scene.addEventHandler(KeyEvent.KEY_PRESSED, onShortcut);
                 focusFollowing = scene.focusOwnerProperty().subscribe(this::rememberFocus);
             }
         });
-        registerActions(searchAction);
     }
 
     /**
@@ -210,8 +206,6 @@ public final class Workbench {
                 ? showAloneAtBottom(toolWindow)
                 : Subscription.EMPTY;
         toolWindows.add(toolWindow);
-        registerActions(toolWindow.getToggleAction());
-        toolWindow.getActions().forEach(this::registerActions);
         dockings.put(toolWindow, docking.and(dockIsland(toolWindow)));
         stripe(toolWindow).add(toolWindow);
     }
@@ -235,8 +229,6 @@ public final class Workbench {
         lastFocus.remove(island);
         toolWindow.setWorkbench(null);
         dockings.remove(toolWindow).unsubscribe();
-        unregisterActions(toolWindow.getToggleAction());
-        toolWindow.getActions().forEach(this::unregisterActions);
         islands.undock(toolWindow);
         stripe(toolWindow).remove(toolWindow);
         return true;
@@ -262,38 +254,13 @@ public final class Workbench {
     }
 
     /**
-     * Registers actions the workbench does not show by itself, such as those of the toolbars and the headers of the
-     * application: their shortcuts work wherever the focus stands in the window, and the search of the actions finds
-     * them. An action registered already, and a shortcut the workbench knows already, are left as they are.
+     * Gives the registry of the actions of the window, whose shortcuts work wherever the focus stands, such as to
+     * register the actions of the toolbars of the application.
      *
-     * @param actions the actions
+     * @return the registry
      */
-    public void registerActions(Action... actions) {
-        for (Action action : actions) {
-            if (!this.actions.contains(action)) {
-                Runnable performer = action::perform;
-                this.actions.add(action);
-                performers.put(action, performer);
-                addShortcut(action.getAccelerator(), performer);
-            }
-        }
-    }
-
-    /**
-     * Forgets actions registered before, such as those of a view the application closed: their shortcuts stop
-     * working, and the search of the actions no longer finds them, unless they stand in the main menu.
-     *
-     * @param actions the actions
-     */
-    public void unregisterActions(Action... actions) {
-        for (Action action : actions) {
-            Runnable performer = performers.remove(action);
-            this.actions.remove(action);
-            KeyCombination accelerator = action.getAccelerator();
-            if (performer != null && accelerator != null && shortcuts.get(accelerator) == performer) {
-                removeShortcut(accelerator);
-            }
-        }
+    public ActionRegistry getActionRegistry() {
+        return actionRegistry;
     }
 
     /**
@@ -330,14 +297,13 @@ public final class Workbench {
 
     /**
      * Gives the window its main menu, once: in the menu bar of the system where it {@link #hasSystemMenuBar() stands
-     * there}, otherwise in a menu opened by a button heading the main toolbar, whose shortcuts are then given to the
-     * scene, so that they work while the menu is closed. The search of the actions finds the items of the menus, under
-     * the path of their menus.
+     * there}, otherwise in a menu opened by a button heading the main toolbar. Their shortcuts work while the menus
+     * are closed, and the search of the actions finds their items, under the path of their menus.
      *
      * @param menus the menus, in the order of the menu bar
      */
     public void setMainMenu(List<Menu> menus) {
-        addMenuEntries(menus, "");
+        mainMenu = List.copyOf(menus);
         if (systemMenuBar) {
             MenuBar menuBar = new MenuBar();
             menuBar.getMenus().setAll(menus);
@@ -512,17 +478,18 @@ public final class Workbench {
     }
 
     /**
-     * Gives the entries of the search for the actions the workbench knows: those of its main menu under the path of
-     * their menus, then the others, the action opening the search left out.
-     *
-     * @return the entries, each action once
+     * Gives the menus of the main menu, for the registry to look into.
      */
-    List<ActionSearch.Entry> searchEntries() {
-        Map<Action, ActionSearch.Entry> entries = new LinkedHashMap<>();
-        menuEntries.forEach(entry -> entries.putIfAbsent(entry.action(), entry));
-        actions.forEach(action -> entries.putIfAbsent(action, new ActionSearch.Entry(action, "")));
-        entries.remove(searchAction);
-        return List.copyOf(entries.values());
+    List<Menu> getMainMenu() {
+        return mainMenu;
+    }
+
+    /**
+     * Gives the node holding the focus in the window, for the registry to look up the actions of its parts.
+     */
+    @Nullable Node getFocusOwner() {
+        Scene scene = root.getScene();
+        return scene == null ? null : scene.getFocusOwner();
     }
 
     /**
@@ -540,78 +507,8 @@ public final class Workbench {
     }
 
     /**
-     * Makes the items of menus found by the search, and their shortcuts known: handled by the menu bar of the system
-     * where the main menu stands in it, otherwise firing the item from the scene, whatever action held the shortcut.
-     */
-    private void addMenuEntries(List<? extends MenuItem> items, String path) {
-        for (MenuItem item : items) {
-            String text = requireNonNullElse(item.getText(), "");
-            if (item instanceof Menu menu) {
-                addMenuEntries(menu.getItems(), path.isEmpty() ? text : path + " › " + text);
-            } else if (!(item instanceof SeparatorMenuItem) && !text.isEmpty()) {
-                Action action = ActionMenus.getAction(item);
-                menuEntries.add(new ActionSearch.Entry(action == null ? wrap(item, path) : action, path));
-                KeyCombination accelerator = item.getAccelerator();
-                if (accelerator != null && systemMenuBar) {
-                    systemMenuShortcuts.add(accelerator);
-                    removeShortcut(accelerator);
-                } else if (accelerator != null) {
-                    removeShortcut(accelerator);
-                    addShortcut(accelerator, item::fire);
-                }
-            }
-        }
-    }
-
-    private void addShortcut(@Nullable KeyCombination accelerator, Runnable runnable) {
-        if (accelerator != null && !systemMenuShortcuts.contains(accelerator) && !shortcuts.containsKey(accelerator)) {
-            shortcuts.put(accelerator, runnable);
-            Scene scene = root.getScene();
-            if (scene != null) {
-                scene.getAccelerators().put(accelerator, runnable);
-            }
-        }
-    }
-
-    private void removeShortcut(KeyCombination accelerator) {
-        Runnable runnable = shortcuts.remove(accelerator);
-        Scene scene = root.getScene();
-        if (runnable != null && scene != null) {
-            scene.getAccelerators().remove(accelerator, runnable);
-        }
-    }
-
-    /**
-     * Gives the action standing for an item of a menu the application made itself, choosing it as a click does.
-     */
-    private static Action wrap(MenuItem item, String path) {
-        Action.Builder builder = Action.builder("menu." + path + '.' + item.getText(), item.getText())
-                .text(item.textProperty())
-                .disabled(item.disableProperty())
-                .handler(() -> choose(item));
-        if (item.getAccelerator() != null) {
-            builder.accelerator(item.getAccelerator());
-        }
-        if (item instanceof CheckMenuItem check) {
-            builder.selected(check.selectedProperty());
-        } else if (item instanceof RadioMenuItem radio) {
-            builder.selected(radio.selectedProperty());
-        }
-        return builder.build();
-    }
-
-    private static void choose(MenuItem item) {
-        if (item instanceof CheckMenuItem check) {
-            check.setSelected(!check.isSelected());
-        } else if (item instanceof RadioMenuItem radio) {
-            radio.setSelected(true);
-        }
-        item.fire();
-    }
-
-    /**
      * Docks the island of a tool window, headed by its title and the buttons of its actions, which follow the tool
-     * window as the application changes them, the workbench knowing the actions added and forgetting those removed.
+     * window as the application changes them.
      *
      * @return the subscription, which stops following the actions once unsubscribed
      */
@@ -629,13 +526,7 @@ public final class Workbench {
             header.getChildren().add(ActionButtons.create(toolWindow.getHideAction()));
         };
         showActions.run();
-        ListChangeListener<Action> followActions = change -> {
-            while (change.next()) {
-                change.getRemoved().forEach(this::unregisterActions);
-                change.getAddedSubList().forEach(this::registerActions);
-            }
-            showActions.run();
-        };
+        ListChangeListener<Action> followActions = change -> showActions.run();
         toolWindow.getActions().addListener(followActions);
 
         BorderPane toolWindowLayout = new BorderPane(toolWindow.getContent());

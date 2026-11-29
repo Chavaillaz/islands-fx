@@ -7,7 +7,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 import javafx.geometry.Insets;
@@ -54,18 +54,19 @@ final class ActionSearch extends StackPane {
     private static final Pattern MARKS = Pattern.compile("\\p{M}");
     private static final Pattern SPACES = Pattern.compile("\\s+");
 
-    private final Supplier<List<Entry>> entries;
+    private final Function<@Nullable Node, List<Entry>> entries;
     private final TextField field = new TextField();
     private final ListView<Entry> list = new ListView<>();
+    private List<Entry> searched = List.of();
     private @Nullable Node focusBefore;
     private Subscription focusLeaving = Subscription.EMPTY;
 
     /**
      * Creates the search, closed.
      *
-     * @param entries gives the actions to search, each time the search opens
+     * @param entries gives the actions to search each time the search opens, after the node holding the focus then
      */
-    ActionSearch(Supplier<List<Entry>> entries) {
+    ActionSearch(Function<@Nullable Node, List<Entry>> entries) {
         this.entries = entries;
         getStyleClass().add("action-search-layer");
         setVisible(false);
@@ -112,6 +113,7 @@ final class ActionSearch extends StackPane {
         }
         Scene scene = getScene();
         focusBefore = scene == null ? null : scene.getFocusOwner();
+        searched = entries.apply(focusBefore);
         field.clear();
         show("");
         setVisible(true);
@@ -132,6 +134,8 @@ final class ActionSearch extends StackPane {
     void close() {
         focusLeaving.unsubscribe();
         focusLeaving = Subscription.EMPTY;
+        searched = List.of();
+        list.getItems().clear();
         setVisible(false);
         Node previous = focusBefore;
         focusBefore = null;
@@ -209,7 +213,7 @@ final class ActionSearch extends StackPane {
     }
 
     private void show(String query) {
-        list.getItems().setAll(filter(entries.get(), query));
+        list.getItems().setAll(filter(searched, query));
         if (!list.getItems().isEmpty()) {
             list.getSelectionModel().selectFirst();
             list.scrollTo(0);

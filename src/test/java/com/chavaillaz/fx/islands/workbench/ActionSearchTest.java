@@ -6,6 +6,7 @@ import java.util.List;
 
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
@@ -131,12 +132,38 @@ class ActionSearchTest {
         Workbench workbench = new Workbench(false);
         workbench.setMainMenu(List.of(new Menu("View", null, new Menu("Editor", null, wrap, untitled))));
 
-        assertThat(workbench.searchEntries()).singleElement().satisfies(entry -> {
+        assertThat(workbench.getActionRegistry().searchEntries(null)).singleElement().satisfies(entry -> {
             assertThat(entry.path()).isEqualTo("View › Editor");
             assertThat(entry.action().isToggle()).isTrue();
             entry.action().perform();
         });
         assertThat(wrap.isSelected()).isTrue();
+    }
+
+    @Test
+    @DisplayName("Finds the actions of the part of the window the focus stood in, and the menus added once open")
+    void findsActionsOfFocusAndLaterMenus() {
+        Workbench workbench = new Workbench(false);
+        TextField editor = new TextField();
+        StackPane part = new StackPane(editor);
+        ActionRegistry.getContextActions(part)
+                .add(Action.builder("editor.format", "Format").handler(() -> { }).build());
+        workbench.setContent(part);
+        Button elsewhere = new Button("Elsewhere");
+        workbench.getMainToolbar().getRightItems().add(elsewhere);
+        show(workbench);
+        workbench.setMainMenu(List.of(new Menu("Code", null, new MenuItem("Reformat"))));
+
+        editor.requestFocus();
+        workbench.getSearchAction().perform();
+        assertThat(workbench.getSearch().getList().getItems()).extracting(entry -> entry.action().getText())
+                .containsExactly("Reformat", "Format");
+        press(workbench.getSearch().getField(), KeyCode.ESCAPE);
+
+        elsewhere.requestFocus();
+        workbench.getSearchAction().perform();
+        assertThat(workbench.getSearch().getList().getItems()).extracting(entry -> entry.action().getText())
+                .containsExactly("Reformat");
     }
 
     private void show(Workbench workbench) {

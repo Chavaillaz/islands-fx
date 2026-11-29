@@ -7,12 +7,14 @@ import java.util.List;
 import java.util.Locale;
 
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.css.PseudoClass;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
+import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Menu;
@@ -43,6 +45,18 @@ class WorkbenchTest {
 
     private final Workbench workbench = new Workbench(false);
     private final BorderPane root = (BorderPane) ((StackPane) workbench.getNode()).getChildren().getFirst();
+
+    private static Action action(String id, String accelerator, Runnable handler) {
+        return Action.builder(id, id).accelerator(KeyCombination.keyCombination(accelerator)).handler(handler).build();
+    }
+
+    /**
+     * Presses keys with the control key down where the focus stands, or else on the workbench.
+     */
+    private static void pressControl(Scene scene, KeyCode code) {
+        Node target = scene.getFocusOwner() == null ? scene.getRoot() : scene.getFocusOwner();
+        target.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, true, false, false));
+    }
 
     @Test
     @DisplayName("Lays out the toolbar, the stripes, the islands and the status bar")
@@ -90,11 +104,11 @@ class WorkbenchTest {
     }
 
     @Test
-    @DisplayName("Follows the title and the actions of a tool window as the application changes them")
+    @DisplayName("Follows the title and the actions of a tool window, their shortcuts included, as they change")
     void followsToolWindowChanges() {
-        KeyCombination accelerator = KeyCombination.keyCombination("Shortcut+R");
-        Action refresh = Action.builder("test.refresh", "Refresh").icon(Icons.REFRESH).accelerator(accelerator)
-                .handler(() -> { }).build();
+        SimpleBooleanProperty refreshed = new SimpleBooleanProperty();
+        Action refresh = Action.builder("test.refresh", "Refresh").icon(Icons.REFRESH)
+                .accelerator(KeyCombination.keyCombination("Ctrl+R")).handler(() -> refreshed.set(true)).build();
         StackPane content = new StackPane();
         ToolWindow toolWindow = ToolWindow.builder("problems", "Problems", Icons.WARNING, content).build();
         workbench.addToolWindow(toolWindow);
@@ -107,11 +121,14 @@ class WorkbenchTest {
         assertThat(((ToolWindowStripe) root.getLeft()).getButtons()).singleElement()
                 .satisfies(button -> assertThat(((ButtonBase) button).getTooltip().getText()).startsWith("Problems (3)"));
         assertThat(header.getChildren()).filteredOn(ButtonBase.class::isInstance).hasSize(2);
-        assertThat(scene.getAccelerators()).containsKey(accelerator);
+        pressControl(scene, KeyCode.R);
+        assertThat(refreshed.get()).isTrue();
 
+        refreshed.set(false);
         toolWindow.getActions().remove(refresh);
         assertThat(header.getChildren()).filteredOn(ButtonBase.class::isInstance).hasSize(1);
-        assertThat(scene.getAccelerators()).doesNotContainKey(accelerator);
+        pressControl(scene, KeyCode.R);
+        assertThat(refreshed.get()).isFalse();
     }
 
     @Test
@@ -220,13 +237,12 @@ class WorkbenchTest {
     @Test
     @DisplayName("Removes a tool window, its island, button, shortcuts and actions leaving the workbench")
     void removesToolWindow() {
-        KeyCombination toggle = KeyCombination.keyCombination("Shortcut+1");
-        KeyCombination refreshKey = KeyCombination.keyCombination("Shortcut+R");
-        Action refresh = Action.builder("orders.refresh", "Refresh").icon(Icons.REFRESH).accelerator(refreshKey)
-                .handler(() -> { }).build();
+        SimpleIntegerProperty refreshed = new SimpleIntegerProperty();
+        Action refresh = action("orders.refresh", "Ctrl+R", () -> refreshed.set(refreshed.get() + 1));
         StackPane content = new StackPane();
         ToolWindow orders = ToolWindow.builder("orders", "Orders", Icons.RECORDS, content)
-                .anchor(ToolWindowAnchor.BOTTOM).accelerator(toggle).actions(refresh).build();
+                .anchor(ToolWindowAnchor.BOTTOM).accelerator(KeyCombination.keyCombination("Ctrl+1"))
+                .actions(refresh).build();
         workbench.addToolWindow(orders);
         Scene scene = workbench.createScene(new Stage());
 
@@ -235,29 +251,19 @@ class WorkbenchTest {
         assertThat(workbench.getToolWindow("orders")).isNull();
         assertThat(content.getScene()).isNull();
         assertThat(root.getLeft().isVisible()).isFalse();
-        assertThat(scene.getAccelerators()).doesNotContainKeys(toggle, refreshKey);
-        assertThat(workbench.searchEntries()).extracting(ActionSearch.Entry::action)
+        pressControl(scene, KeyCode.R);
+        pressControl(scene, KeyCode.DIGIT1);
+        assertThat(refreshed.get()).isZero();
+        assertThat(orders.isVisible()).isTrue();
+        assertThat(workbench.getActionRegistry().searchEntries(null)).extracting(ActionSearch.Entry::action)
                 .doesNotContain(orders.getToggleAction(), refresh);
         assertThat(workbench.removeToolWindow(orders)).isFalse();
 
         workbench.addToolWindow(orders);
         assertThat(workbench.getToolWindows()).containsExactly(orders);
         assertThat(content.getScene()).isSameAs(scene);
-        assertThat(scene.getAccelerators()).containsKeys(toggle, refreshKey);
-    }
-
-    @Test
-    @DisplayName("Forgets the actions unregistered, their shortcuts stopping and the search no longer finding them")
-    void unregistersActions() {
-        KeyCombination accelerator = KeyCombination.keyCombination("Shortcut+S");
-        Action save = Action.builder("test.save", "Save").accelerator(accelerator).handler(() -> { }).build();
-        Scene scene = workbench.createScene(new Stage());
-        workbench.registerActions(save);
-        assertThat(scene.getAccelerators()).containsKey(accelerator);
-
-        workbench.unregisterActions(save);
-        assertThat(scene.getAccelerators()).doesNotContainKey(accelerator);
-        assertThat(workbench.searchEntries()).extracting(ActionSearch.Entry::action).doesNotContain(save);
+        pressControl(scene, KeyCode.R);
+        assertThat(refreshed.get()).isEqualTo(1);
     }
 
     @Test
@@ -345,9 +351,8 @@ class WorkbenchTest {
     @DisplayName("Opens its main menu from the first button of the main toolbar, its shortcuts working while closed")
     void opensMainMenuFromToolbar() {
         SimpleBooleanProperty refreshed = new SimpleBooleanProperty();
-        KeyCombination accelerator = KeyCombination.keyCombination("Shortcut+R");
         MenuItem refresh = new MenuItem("Refresh");
-        refresh.setAccelerator(accelerator);
+        refresh.setAccelerator(KeyCombination.keyCombination("Ctrl+R"));
         refresh.setOnAction(event -> refreshed.set(true));
         Menu file = new Menu("File");
         file.getItems().add(new Menu("Recent", null, refresh));
@@ -362,27 +367,57 @@ class WorkbenchTest {
         assertThat(workbench.getMainToolbar().getLeftItems().getFirst())
                 .isInstanceOfSatisfying(ButtonBase.class,
                         button -> assertThat(button.getAccessibleText()).isEqualTo("Main Menu"));
-        assertThat(scene.getAccelerators()).containsKey(accelerator);
-
-        scene.getAccelerators().get(accelerator).run();
+        pressControl(scene, KeyCode.R);
         assertThat(refreshed.get()).isTrue();
     }
 
     @Test
-    @DisplayName("Carries its main menu to the menu bar of the system, where it has one")
+    @DisplayName("Chooses the items of its main menu by their shortcuts as a menu bar does: validated, unless disabled")
+    void choosesMenuItemsByShortcuts() {
+        CheckMenuItem wrap = new CheckMenuItem("Word Wrap");
+        wrap.setAccelerator(KeyCombination.keyCombination("Ctrl+W"));
+        SimpleBooleanProperty closed = new SimpleBooleanProperty();
+        MenuItem close = new MenuItem("Close");
+        close.setAccelerator(KeyCombination.keyCombination("Ctrl+F4"));
+        close.setDisable(true);
+        close.setOnAction(event -> closed.set(true));
+        workbench.setMainMenu(List.of(new Menu("View", null, wrap, close)));
+        Scene scene = workbench.createScene(new Stage());
+
+        pressControl(scene, KeyCode.W);
+        pressControl(scene, KeyCode.F4);
+        assertThat(wrap.isSelected()).isTrue();
+        assertThat(closed.get()).isFalse();
+
+        close.setOnMenuValidation(event -> close.setDisable(false));
+        pressControl(scene, KeyCode.F4);
+        assertThat(closed.get()).isTrue();
+    }
+
+    @Test
+    @DisplayName("Carries its main menu to the menu bar of the system, where it has one, leaving it the shortcuts")
     void carriesMainMenuToSystemMenuBar() {
         Workbench systemWorkbench = new Workbench(true);
-        systemWorkbench.setMainMenu(List.of(new Menu("File")));
+        ToolWindow records = ToolWindow.builder("records", "Orders", Icons.RECORDS, new StackPane()).build();
+        SimpleIntegerProperty toggled = new SimpleIntegerProperty();
+        Action toggle = action("test.toggle", "Ctrl+1", () -> toggled.set(toggled.get() + 1));
+        systemWorkbench.addToolWindow(records);
+        systemWorkbench.getActionRegistry().getActions().add(toggle);
+        Scene scene = systemWorkbench.createScene(new Stage());
+        systemWorkbench.setMainMenu(List.of(new Menu("View", null, ActionMenus.createItem(toggle))));
 
         assertThat(((StackPane) systemWorkbench.getNode()).getChildren())
                 .filteredOn(MenuBar.class::isInstance)
                 .singleElement()
                 .satisfies(menuBar -> {
                     assertThat(((MenuBar) menuBar).isUseSystemMenuBar()).isTrue();
+                    assertThat(((MenuBar) menuBar).getMenus()).hasSize(1);
                     assertThat(menuBar.isManaged()).isFalse();
                 });
         assertThat(systemWorkbench.getMainToolbar().getLeftItems()).isEmpty();
         assertThat(systemWorkbench.hasSystemMenuBar()).isTrue();
+        pressControl(scene, KeyCode.DIGIT1);
+        assertThat(toggled.get()).isZero();
     }
 
     @Test
@@ -434,39 +469,34 @@ class WorkbenchTest {
     @DisplayName("Performs the shortcuts of its tool windows and of the actions registered, out of any menu")
     void performsShortcutsOutOfMenus() {
         SimpleBooleanProperty refreshed = new SimpleBooleanProperty();
-        KeyCombination showRecords = KeyCombination.keyCombination("Shortcut+1");
-        KeyCombination refresh = KeyCombination.keyCombination("Shortcut+R");
         ToolWindow records = ToolWindow.builder("records", "Orders", Icons.RECORDS, new StackPane())
-                .accelerator(showRecords)
+                .accelerator(KeyCombination.keyCombination("Ctrl+1"))
                 .build();
         workbench.addToolWindow(records);
         Scene scene = workbench.createScene(new Stage());
-        workbench.registerActions(
-                Action.builder("test.refresh", "Refresh").accelerator(refresh).handler(() -> refreshed.set(true)).build(),
-                Action.builder("test.again", "Again").accelerator(refresh).handler(() -> { }).build());
+        workbench.getActionRegistry().getActions().addAll(
+                action("test.refresh", "Ctrl+R", () -> refreshed.set(true)),
+                action("test.again", "Ctrl+R", () -> { }));
 
-        scene.getAccelerators().get(showRecords).run();
-        scene.getAccelerators().get(refresh).run();
+        pressControl(scene, KeyCode.DIGIT1);
+        pressControl(scene, KeyCode.R);
         assertThat(records.isVisible()).isFalse();
         assertThat(refreshed.get()).isTrue();
     }
 
     @Test
-    @DisplayName("Leaves the shortcuts of its main menu to the menu bar of the system, where it has one")
-    void leavesMenuShortcutsToSystem() {
-        Workbench systemWorkbench = new Workbench(true);
-        KeyCombination showRecords = KeyCombination.keyCombination("Shortcut+1");
-        ToolWindow records = ToolWindow.builder("records", "Orders", Icons.RECORDS, new StackPane())
-                .accelerator(showRecords)
-                .build();
-        systemWorkbench.addToolWindow(records);
-        Scene scene = systemWorkbench.createScene(new Stage());
-        assertThat(scene.getAccelerators()).containsKey(showRecords);
+    @DisplayName("Takes its shortcuts along to the scene it moves to")
+    void movesShortcutsWithScene() {
+        SimpleIntegerProperty refreshed = new SimpleIntegerProperty();
+        workbench.getActionRegistry().getActions().add(action("test.refresh", "Ctrl+R",
+                () -> refreshed.set(refreshed.get() + 1)));
+        Scene first = workbench.createScene(new Stage());
+        first.setRoot(new StackPane());
+        Scene second = new Scene(workbench.getNode());
 
-        systemWorkbench.setMainMenu(List.of(new Menu("View", null, ActionMenus.createItem(records.getToggleAction()))));
-        systemWorkbench.registerActions(records.getToggleAction());
-        assertThat(scene.getAccelerators()).doesNotContainKey(showRecords)
-                .containsKey(systemWorkbench.getSearchAction().getAccelerator());
+        pressControl(first, KeyCode.R);
+        pressControl(second, KeyCode.R);
+        assertThat(refreshed.get()).isEqualTo(1);
     }
 
     @Test

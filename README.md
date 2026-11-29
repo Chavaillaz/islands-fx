@@ -22,7 +22,8 @@ right corner](docs/screenshots/workbench-dark.png)
   window of the application, its dialogs included, with the standard controls of JavaFX styled flat to match. An
   application derives its own from them, and chooses their accent color.
 - **Actions**: what the user can do, described once and shown as menu items, toolbar buttons or tool window buttons
-  that follow whether it is enabled or selected, its shortcut working wherever the focus stands in the window.
+  that follow whether it is enabled or selected. A registry knows them by identifier: their shortcuts work wherever
+  the focus stands in the window, a part of the window can have actions of its own, and a shortcut can change.
 - **Controls**: a badge, a banner, an empty state, a search field, a switch, segmented buttons, a popover and a
   dropdown button, the rows of tables tinted after a tone, the inputs failing validation marked, and style classes for
   the texts.
@@ -224,17 +225,24 @@ A toggle action is given the state it shows with `selected(...)`, its handler ch
 check menu item or a toggle button. Its text and description can follow values as well (`text(...)`,
 `description(...)`), which the menu items, buttons and links showing it follow.
 
-The shortcut of an action works wherever the focus stands in the window once the workbench knows the action: those
-of its tool windows and of its main menu, and those the application registers, such as the actions of its own
-toolbars:
+The shortcut of an action works wherever the focus stands in the window once the registry of the window knows the
+action: those of its tool windows and of its main menu, and those the application registers, such as the actions of
+its own toolbars, each of an identifier no other action of the window has:
 
 ```java
-workbench.registerActions(refresh, save);
+workbench.getActionRegistry().getActions().addAll(refresh, save);
 ```
 
-The actions of a view the application closes are forgotten with `unregisterActions`, their shortcuts then stopping.
-A shortcut can change once the action is built (`setAccelerator`), such as to keys the user chose, the menu items and
-tooltips following.
+The actions of a view the application closes are removed from the list, their shortcuts stopping with them. A part of
+the window, such as an editor, has actions of its own, known while the focus stands in it: their shortcuts come first
+there, so that the same shortcut performs the action of the editor holding the focus.
+
+```java
+ActionRegistry.getContextActions(editorNode).setAll(saveThisDocument, format);
+```
+
+The registry gives an action by its identifier (`getAction("records.refresh")`). A shortcut can change once the action
+is built (`setAccelerator`), such as to keys the user chose, the menu items and tooltips following.
 
 `Shortcut+Shift+A` opens the search of these actions over the window: the words typed list the actions whose text,
 menu or description holds them, the best matches first, and the enter key performs the one selected. The action
