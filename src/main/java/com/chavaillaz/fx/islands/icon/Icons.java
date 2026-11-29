@@ -17,6 +17,9 @@ public enum Icons implements Icon {
     /** A tick, validating something. */
     CHECK("M3 8.5l3 3 7-7"),
 
+    /** A chevron pointing down, opening the menu of a dropdown button. */
+    CHEVRON_DOWN("M4 6.5L8 10.5L12 6.5"),
+
     /** A chevron pointing right, separating the breadcrumbs of a path. */
     CHEVRON_RIGHT("M6.5 4L10.5 8L6.5 12"),
 

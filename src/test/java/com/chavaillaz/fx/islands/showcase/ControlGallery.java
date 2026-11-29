@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
@@ -52,6 +53,7 @@ import javafx.scene.paint.Color;
 
 import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.action.ActionButtons;
+import com.chavaillaz.fx.islands.action.ActionGroup;
 import com.chavaillaz.fx.islands.control.Banner;
 import com.chavaillaz.fx.islands.control.EmptyState;
 import com.chavaillaz.fx.islands.control.SearchField;
@@ -140,9 +142,12 @@ final class ControlGallery {
         SimpleBooleanProperty filtered = new SimpleBooleanProperty(true);
         Action filter = Action.builder("gallery.filter", "Filter").icon(Icons.FILTER).selected(filtered)
                 .handler(() -> filtered.set(!filtered.get())).build();
+        SimpleObjectProperty<String> branch = new SimpleObjectProperty<>("main");
+        ActionGroup branches = ActionGroup.of("Branch", branch("main", branch), branch("release", branch));
         HBox actions = new HBox(2, ActionButtons.create(action("Add", Icons.ADD)),
                 ActionButtons.create(action("Edit", Icons.EDIT)), ActionButtons.create(action("Copy", Icons.COPY)),
-                ActionButtons.create(action("Delete", Icons.DELETE)), ActionButtons.create(filter));
+                ActionButtons.create(action("Delete", Icons.DELETE)), ActionButtons.create(filter),
+                ActionButtons.createDropdown(branches));
         return new VBox(10, new HBox(8, save, new Button("Cancel"), disabled),
                 new HBox(8, bold, new ToggleButton("Italic"), export, run),
                 actions, new Hyperlink("Read the documentation"));
@@ -363,6 +368,11 @@ final class ControlGallery {
         failed.getActions().add(action("Retry", Icons.REFRESH));
         return new VBox(8, new Banner(Tone.INFO, "Orders placed after 16:00 ship the next day"), stale, failed,
                 new Banner(Tone.SUCCESS, "Every order of November is paid"));
+    }
+
+    private static Action branch(String name, SimpleObjectProperty<String> branch) {
+        return Action.builder("gallery.branch." + name, name).selected(branch.isEqualTo(name))
+                .handler(() -> branch.set(name)).build();
     }
 
     private static Action action(String text, Icon icon) {

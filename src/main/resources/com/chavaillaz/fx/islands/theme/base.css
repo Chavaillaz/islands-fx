@@ -286,6 +286,21 @@
     -fx-background-radius: 6px;
 }
 
+/* A toolbar button opening a menu, its text before a chevron (see ActionButtons.createDropdown) */
+.dropdown-button {
+    -fx-padding: 3px 4px 3px 8px;
+    -fx-graphic-text-gap: 4px;
+    -fx-text-fill: -text-default;
+}
+
+.main-toolbar .dropdown-button {
+    -fx-padding: 5px 6px 5px 10px;
+}
+
+.dropdown-button > .icon > .icon-shape {
+    -fx-stroke: -icon-muted;
+}
+
 .stripe {
     -fx-padding: 0 5px 0 5px;
 }

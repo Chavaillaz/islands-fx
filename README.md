@@ -22,8 +22,9 @@ right corner](docs/screenshots/workbench-dark.png)
   application derives its own from them, and chooses their accent color.
 - **Actions**: what the user can do, described once and shown as menu items, toolbar buttons or tool window buttons
   that follow whether it is enabled or selected, its shortcut working wherever the focus stands in the window.
-- **Controls**: a badge, a banner, an empty state, a search field, a switch, segmented buttons and a popover, the
-  rows of tables tinted after a tone, the inputs failing validation marked, and style classes for the texts.
+- **Controls**: a badge, a banner, an empty state, a search field, a switch, segmented buttons, a popover and a
+  dropdown button, the rows of tables tinted after a tone, the inputs failing validation marked, and style classes for
+  the texts.
 - **Icons**: outlines drawn on a grid of 16 pixels and colored by the theme, to which an application adds its own.
 
 It is not a framework: an application keeps its own structure, controllers and FXML, and builds its main window from
@@ -264,6 +265,8 @@ A few controls complete those of JavaFX:
 - `ToggleSwitch`: a switch turning something on or off, its text before its track.
 - `SegmentedButton`: toggle buttons joined in a row, one of them selected.
 - `Popover`: a panel floating next to a node, below it or on the side the screen leaves room on.
+- `ActionButtons.createDropdown(group)`: a toolbar button opening the menu of a group, showing its toggle action
+  selected, such as the configuration an application runs.
 
 Like the widgets of the workbench, they are controls of JavaFX: an application changes them through their properties,
 their parts standing in a skin, which a stylesheet can replace (`-fx-skin`).

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
@@ -100,6 +101,38 @@ class ActionButtonsTest {
                             .singleElement()
                             .satisfies(item -> assertThat(item.getText()).isEqualTo("Run")));
             assertThat(button.getTooltip().getText()).isEqualTo("Settings");
+        } finally {
+            stage.hide();
+        }
+    }
+
+    @Test
+    @DisplayName("Opens the menu of a group from a dropdown, showing the toggle action selected or else the group")
+    void opensGroupFromDropdown() {
+        SimpleObjectProperty<String> run = new SimpleObjectProperty<>("");
+        Action showcase = Action.builder("run.showcase", "Showcase").selected(run.isEqualTo("showcase"))
+                .handler(() -> run.set("showcase")).build();
+        Action tests = Action.builder("run.tests", "All Tests").selected(run.isEqualTo("tests"))
+                .handler(() -> run.set("tests")).build();
+        Button button = ActionButtons.createDropdown(ActionGroup.of("Run", showcase, ActionSeparator.INSTANCE, tests));
+
+        assertThat(button.getStyleClass()).containsExactly("action-button", "dropdown-button");
+        assertThat(button.getText()).isEqualTo("Run");
+        assertThat(button.getGraphic()).isInstanceOfSatisfying(IconView.class,
+                icon -> assertThat(icon.getIcon()).isEqualTo(Icons.CHEVRON_DOWN));
+        assertThat(button.getTooltip().getText()).isEqualTo("Run");
+        assertThat(button.isFocusTraversable()).isFalse();
+        tests.perform();
+        assertThat(button.getText()).isEqualTo("All Tests");
+
+        Stage stage = new Stage();
+        stage.setScene(new Scene(new StackPane(button), 200, 100));
+        stage.show();
+        try {
+            button.fire();
+            assertThat(Window.getWindows()).filteredOn(ContextMenu.class::isInstance)
+                    .singleElement()
+                    .satisfies(menu -> assertThat(((ContextMenu) menu).getItems()).hasSize(3));
         } finally {
             stage.hide();
         }

@@ -11,7 +11,11 @@ import java.util.function.Function;
 
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.transformation.FilteredList;
 import javafx.concurrent.Task;
@@ -37,6 +41,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import org.jspecify.annotations.Nullable;
 
 import com.chavaillaz.fx.islands.action.Action;
 import com.chavaillaz.fx.islands.action.ActionButtons;
@@ -82,6 +87,8 @@ public final class Showcase {
     private final Workbench workbench;
     private final ThemeManager themes;
     private final TaskStatus status = new TaskStatus();
+    private final ObjectProperty<Order.@Nullable Status> statusShown = new SimpleObjectProperty<>();
+    private final StringProperty searched = new SimpleStringProperty("");
     private final TableView<Order> orderTable = new TableView<>();
     private final ContentTabs orderTabs = new ContentTabs();
     private final OrderForm form = new OrderForm();
@@ -105,6 +112,9 @@ public final class Showcase {
         Action refresh = action("orders.refresh", "Refresh Orders", Icons.REFRESH, "Shortcut+R", this::refresh);
         Action export = action("orders.export", "Export Orders", Icons.EXPORT, null,
                 () -> tell(Tone.SUCCESS, "Orders exported to orders.csv"));
+        ActionGroup shown = ActionGroup.of("Orders Shown", filter("orders.all", "All Orders", null),
+                filter("orders.late", "Late Orders", Order.Status.LATE),
+                filter("orders.drafts", "Drafts", Order.Status.DRAFT));
         Action edit = action("order.edit", "Edit Order", Icons.EDIT, "Shortcut+E", () -> { });
         Action copy = action("order.copy", "Copy Order Number", Icons.COPY, null, () -> { });
         Action delete = action("order.delete", "Delete Order", Icons.DELETE, null, () -> selectedOrder()
@@ -158,7 +168,8 @@ public final class Showcase {
         orderTabs.getTabs().sort((first, second) -> first.getText().compareTo(second.getText()));
 
         workbench.getMainToolbar().getLeftItems().addAll(List.of(new TitleWidget("Order Desk"),
-                ActionButtons.create(newOrder), ActionButtons.create(refresh), ActionButtons.create(export)));
+                ActionButtons.createDropdown(shown), ActionButtons.create(newOrder), ActionButtons.create(refresh),
+                ActionButtons.create(export)));
         workbench.getMainToolbar().getRightItems().addAll(List.of(ActionButtons.create(workbench.getSearchAction()),
                 ActionButtons.create(gallery)));
         workbench.getStatusBar().getWidgets().setAll(List.of(status, new Label(orders.size() + " orders")));
@@ -328,6 +339,16 @@ public final class Showcase {
     }
 
     /**
+     * Creates the action showing the orders of a status in the list, or all of them.
+     */
+    private Action filter(String id, String text, Order.@Nullable Status shown) {
+        return Action.builder(id, text)
+                .selected(Bindings.createBooleanBinding(() -> statusShown.get() == shown, statusShown))
+                .handler(() -> statusShown.set(shown))
+                .build();
+    }
+
+    /**
      * Opens the gallery of the controls, in a window of its own.
      */
     private void showGallery() {
@@ -354,8 +375,10 @@ public final class Showcase {
     private Node orders(List<Order> orders) {
         SearchField search = new SearchField();
         search.setPromptText("Search orders");
+        searched.bind(search.textProperty());
         FilteredList<Order> found = new FilteredList<>(FXCollections.observableArrayList(orders));
-        search.textProperty().subscribe(text -> found.setPredicate(order -> order.matches(text)));
+        found.predicateProperty().bind(Bindings.createObjectBinding(() -> order -> order.matches(searched.get())
+                && (statusShown.get() == null || order.status() == statusShown.get()), searched, statusShown));
 
         orderTable.setItems(found);
         orderTable.getColumns().setAll(Order.columns());
