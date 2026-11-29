@@ -61,8 +61,8 @@ class ActionSearchTest {
     void performsActionChosen() {
         SimpleBooleanProperty opened = new SimpleBooleanProperty();
         Workbench workbench = new Workbench(false);
-        workbench.addToolWindow(ToolWindow.builder("records", "Orders", Icons.RECORDS, new StackPane()).build());
-        workbench.setMainMenu(ActionMenus.createMenus(List.of(ActionGroup.of("File",
+        workbench.getToolWindows().add(ToolWindow.builder("records", "Orders", Icons.RECORDS, new StackPane()).build());
+        workbench.getMainMenu().setAll(ActionMenus.createMenus(List.of(ActionGroup.of("File",
                 Action.builder("file.open", "Open…").handler(() -> opened.set(true)).build()))));
         show(workbench);
         ActionSearch search = workbench.getSearch();
@@ -130,7 +130,7 @@ class ActionSearchTest {
         CheckMenuItem wrap = new CheckMenuItem("Word Wrap");
         MenuItem untitled = new MenuItem();
         Workbench workbench = new Workbench(false);
-        workbench.setMainMenu(List.of(new Menu("View", null, new Menu("Editor", null, wrap, untitled))));
+        workbench.getMainMenu().add(new Menu("View", null, new Menu("Editor", null, wrap, untitled)));
 
         assertThat(workbench.getActionRegistry().searchEntries(null)).singleElement().satisfies(entry -> {
             assertThat(entry.path()).isEqualTo("View › Editor");
@@ -152,7 +152,7 @@ class ActionSearchTest {
         Button elsewhere = new Button("Elsewhere");
         workbench.getMainToolbar().getRightItems().add(elsewhere);
         show(workbench);
-        workbench.setMainMenu(List.of(new Menu("Code", null, new MenuItem("Reformat"))));
+        workbench.getMainMenu().add(new Menu("Code", null, new MenuItem("Reformat")));
 
         editor.requestFocus();
         workbench.getSearchAction().perform();

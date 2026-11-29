@@ -125,11 +125,11 @@ class BaseStylesheetTest {
         TreeTableView<String> tabContent = new TreeTableView<>();
         Workbench workbench = new Workbench();
         workbench.setContent(content);
-        workbench.addToolWindow(ToolWindow.builder("list", "List", Icons.LIST, toolWindowContent).build());
-        workbench.addToolWindow(ToolWindow.builder("tree", "Tree", Icons.FOLDER, new VBox(new TextField(), deeper))
-                .build());
-        workbench.addToolWindow(ToolWindow.builder("tabs", "Tabs", Icons.RECORD,
-                new ContentTabs(new Tab("Lines", tabContent))).anchor(ToolWindowAnchor.RIGHT).build());
+        workbench.getToolWindows().addAll(
+                ToolWindow.builder("list", "List", Icons.LIST, toolWindowContent).build(),
+                ToolWindow.builder("tree", "Tree", Icons.FOLDER, new VBox(new TextField(), deeper)).build(),
+                ToolWindow.builder("tabs", "Tabs", Icons.RECORD, new ContentTabs(new Tab("Lines", tabContent)))
+                        .anchor(ToolWindowAnchor.RIGHT).build());
         themed(ThemeMode.DARK, workbench);
 
         assertThat(List.of(content, toolWindowContent, deeper, tabContent))

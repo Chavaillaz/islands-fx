@@ -3,8 +3,6 @@ package com.chavaillaz.fx.islands.workbench;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
-import java.util.List;
-
 import javafx.beans.property.SimpleStringProperty;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -101,7 +99,7 @@ class ActionRegistryTest {
         Action refresh = action("records.refresh", "Ctrl+R");
         registry.getActions().add(refresh);
         ToolWindow records = ToolWindow.builder("records", "Records", Icons.RECORDS, new StackPane()).build();
-        workbench.addToolWindow(records);
+        workbench.getToolWindows().add(records);
         workbench.setContent(editor);
         shown();
 
@@ -121,10 +119,9 @@ class ActionRegistryTest {
         Action export = action("records.export", "Ctrl+E");
         ToolWindow records = ToolWindow.builder("records", "Records", Icons.RECORDS, new StackPane())
                 .actions(refresh).build();
-        workbench.addToolWindow(records);
+        workbench.getToolWindows().add(records);
         registry.getActions().add(export);
-        workbench.setMainMenu(List.of(new Menu("File", null, ActionMenus.createItem(refresh),
-                new MenuItem("Quit"))));
+        workbench.getMainMenu().add(new Menu("File", null, ActionMenus.createItem(refresh), new MenuItem("Quit")));
 
         assertThat(registry.getKnownActions()).extracting(Action::getId).containsExactly("records.refresh",
                 "menu.File.Quit", "records.export", "records.toggle", "workbench.searchActions");
@@ -135,7 +132,7 @@ class ActionRegistryTest {
     void refusesActionsInConflict() {
         Action refresh = action("records.refresh", "Ctrl+R");
         registry.getActions().add(refresh);
-        workbench.addToolWindow(ToolWindow.builder("records", "Records", Icons.RECORDS, new StackPane())
+        workbench.getToolWindows().add(ToolWindow.builder("records", "Records", Icons.RECORDS, new StackPane())
                 .build());
 
         assertThatIllegalArgumentException().isThrownBy(() -> registry.getActions().add(refresh));

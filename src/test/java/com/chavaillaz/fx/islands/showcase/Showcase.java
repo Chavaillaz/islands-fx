@@ -148,9 +148,7 @@ public final class Showcase {
                 .anchor(ToolWindowAnchor.BOTTOM)
                 .accelerator(KeyCombination.keyCombination("Shortcut+5"))
                 .build();
-        for (ToolWindow toolWindow : List.of(ordersWindow, customers, properties, log, problems)) {
-            workbench.addToolWindow(toolWindow);
-        }
+        workbench.getToolWindows().addAll(ordersWindow, customers, properties, log, problems);
         customers.setVisible(false);
         problems.setVisible(false);
         log.setVisible(true);
@@ -178,7 +176,7 @@ public final class Showcase {
         workbench.getMainToolbar().getRightItems().addAll(List.of(ActionButtons.create(workbench.getSearchAction()),
                 ActionButtons.create(gallery)));
         workbench.getStatusBar().getWidgets().setAll(List.of(tasks, status, new Label(orders.size() + " orders")));
-        workbench.setMainMenu(ActionMenus.createMenus(List.of(
+        workbench.getMainMenu().setAll(ActionMenus.createMenus(List.of(
                 ActionGroup.of("File", newOrder, refresh, export),
                 ActionGroup.of("Order", edit, copy, delete, close),
                 ActionGroup.of("View", ordersWindow.getToggleAction(), customers.getToggleAction(),

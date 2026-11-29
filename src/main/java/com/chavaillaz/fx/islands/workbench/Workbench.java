@@ -58,8 +58,10 @@ import com.chavaillaz.fx.islands.internal.Texts;
  * beside it, and the one docked under it.
  * <p>
  * The workbench is the scene of its window ({@link #createScene(Stage)}), its main toolbar standing in the title bar.
- * Its main menu stands in the menu bar of macOS, and elsewhere in a menu opened by the first button of the main
- * toolbar, unless the application keeps it there on macOS as well ({@link MainMenuPlacement#MAIN_TOOLBAR}).
+ * Its {@link #getMainMenu() main menu} stands in the menu bar of macOS, and elsewhere in a menu opened by the first
+ * button of the main toolbar, unless the application keeps it there on macOS as well
+ * ({@link MainMenuPlacement#MAIN_TOOLBAR}). Its {@link #getToolWindows() tool windows} dock as they are added, after
+ * those docked on their side.
  * <p>
  * The {@link #getActionRegistry() registry of its actions} knows those of its main menu and tool windows, and those
  * the application registers: their shortcuts work wherever the focus stands in the window, and the
@@ -83,7 +85,6 @@ public final class Workbench extends Control {
     private final ObjectProperty<@Nullable Node> content = new SimpleObjectProperty<>(this, "content");
     private final Island contentIsland = new Island();
     private final ObservableList<ToolWindow> toolWindows = new ToolWindows();
-    private final ObservableList<ToolWindow> shownToolWindows;
     private final Map<ToolWindow, Docked> docked = new HashMap<>();
     private final ObservableList<Menu> mainMenu = FXCollections.observableArrayList();
     private final MenuBar systemMenu = new MenuBar();
@@ -160,8 +161,6 @@ public final class Workbench extends Control {
             removed.stream().filter(toolWindow -> !toolWindows.contains(toolWindow)).forEach(this::undock);
             added.stream().filter(toolWindow -> !docked.containsKey(toolWindow)).forEach(this::dock);
         });
-        // Made once the workbench follows its tool windows, so that it docks one before its skin is told of it
-        shownToolWindows = FXCollections.unmodifiableObservableList(toolWindows);
         sceneProperty().subscribe((previous, scene) -> {
             if (previous != null) {
                 previous.removeEventHandler(KeyEvent.KEY_PRESSED, onShortcut);
@@ -219,28 +218,16 @@ public final class Workbench extends Control {
     }
 
     /**
-     * Docks a tool window on its side, after those already docked there, and adds its button to the stripe of that
-     * side, or at the bottom of the left stripe for a tool window docked at the bottom, which is hidden when another one
-     * shows there already.
+     * Gives the tool windows docked, which dock as they are added, after those docked on their side, and leave the
+     * window once removed: their island, button and shortcuts with them, the focus going back to the content when a
+     * tool window removed held it. One tool window shows at a time under the content: showing one hides the one
+     * showing there.
      *
-     * @param toolWindow the tool window
-     * @throws IllegalArgumentException when a tool window of the same identifier is already docked, or when the tool
-     *                                  window docks in another workbench
+     * @return the modifiable list of the tool windows, refusing one of the identifier of another one, or docked in
+     *         another workbench
      */
-    public void addToolWindow(ToolWindow toolWindow) {
-        toolWindows.add(toolWindow);
-    }
-
-    /**
-     * Undocks a tool window: its island and its button leave the workbench, and the shortcuts of its actions stop
-     * working, the focus going back to the content when the tool window held it. The items the application put in its
-     * menus for it stay, the application removing them itself. The tool window can be docked again.
-     *
-     * @param toolWindow the tool window
-     * @return {@code true} when it was docked
-     */
-    public boolean removeToolWindow(ToolWindow toolWindow) {
-        return toolWindows.remove(toolWindow);
+    public ObservableList<ToolWindow> getToolWindows() {
+        return toolWindows;
     }
 
     /**
@@ -254,23 +241,15 @@ public final class Workbench extends Control {
     }
 
     /**
-     * Gives the tool windows docked.
+     * Gives the menus of the main menu: in the menu bar of the system where it {@link #hasSystemMenuBar() stands
+     * there}, otherwise in a menu opened by a button heading the main toolbar while it holds a menu. Their shortcuts
+     * work while the menus are closed, and the search of the actions finds their items, under the path of their
+     * menus, as they change.
      *
-     * @return the unmodifiable list of the tool windows, in the order they were docked
+     * @return the modifiable list of the menus, in the order of the menu bar
      */
-    public ObservableList<ToolWindow> getToolWindows() {
-        return shownToolWindows;
-    }
-
-    /**
-     * Gives the window its main menu: in the menu bar of the system where it {@link #hasSystemMenuBar() stands there},
-     * otherwise in a menu opened by a button heading the main toolbar while it holds a menu. Their shortcuts work while
-     * the menus are closed, and the search of the actions finds their items, under the path of their menus.
-     *
-     * @param menus the menus, in the order of the menu bar
-     */
-    public void setMainMenu(List<Menu> menus) {
-        mainMenu.setAll(menus);
+    public ObservableList<Menu> getMainMenu() {
+        return mainMenu;
     }
 
     /**
@@ -366,13 +345,6 @@ public final class Workbench extends Control {
         if (focused) {
             focusInto(contentIsland);
         }
-    }
-
-    /**
-     * Gives the menus of the main menu, for the registry to look into.
-     */
-    ObservableList<Menu> getMainMenu() {
-        return mainMenu;
     }
 
     /**

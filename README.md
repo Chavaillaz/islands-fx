@@ -119,12 +119,12 @@ public void start(Stage stage) {
 
     Workbench workbench = new Workbench();
     workbench.getMainToolbar().getLeftItems().add(new TitleWidget("Record Explorer"));
-    workbench.addToolWindow(ToolWindow.builder("records", "Records", Icons.RECORDS, recordsTable)
+    workbench.getToolWindows().add(ToolWindow.builder("records", "Records", Icons.RECORDS, recordsTable)
             .accelerator(KeyCombination.keyCombination("Shortcut+1"))
             .build());
     workbench.setContent(detailsTree);
     workbench.getStatusBar().getPath().setAll("Records", "SO-10042");
-    workbench.setMainMenu(ActionMenus.createMenus(List.of(
+    workbench.getMainMenu().setAll(ActionMenus.createMenus(List.of(
             ActionGroup.of("View", workbench.getToolWindows().getFirst().getToggleAction(), themes.createMenu()))));
 
     Scene scene = workbench.createScene(stage);
@@ -134,8 +134,10 @@ public void start(Stage stage) {
 ```
 
 `createScene` gives the stage the `EXTENDED` style, its main toolbar standing in the title bar, and is called before
-the stage shows. The `ThemeManager` applies the theme to the windows opened afterwards, dialogs included, and
-`themes.apply(scene)` applies it to the main window before it shows, so that it never shows unthemed.
+the stage shows. The workbench follows its lists as they change: the tool windows dock as they are added and leave
+once removed, and the menus of the main menu can change while the window shows. The `ThemeManager` applies the theme
+to the windows opened afterwards, dialogs included, and `themes.apply(scene)` applies it to the main window before it
+shows, so that it never shows unthemed.
 
 The main menu stands in the menu bar of macOS, and elsewhere in a menu opened by the first button of the main toolbar.
 An application keeping it in the main toolbar on macOS as well creates its workbench with
@@ -145,7 +147,8 @@ A tool window docks on the left, unless told otherwise: on the right, or under t
 such as a log or the output of a task (`.anchor(ToolWindowAnchor.BOTTOM)`), its button at the bottom of the left
 stripe. Its title and actions can change once docked (`setTitle`, `getActions()`), such as a count of what it lists,
 its header, button and menu items following. The workbench gives the tool window docked under an identifier
-(`getToolWindow("records")`), and undocks one (`removeToolWindow`), its island, button and shortcuts leaving the window.
+(`getToolWindow("records")`), and a tool window removed from its list leaves the window with its island, button and
+shortcuts.
 
 A tool window the user shows, through its button, menu item or shortcut, takes the focus, and gives it back to the
 content once hidden. The escape key in a tool window gives the focus back to the content, the tool window staying

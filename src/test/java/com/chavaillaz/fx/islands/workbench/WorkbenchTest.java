@@ -141,7 +141,7 @@ class WorkbenchTest {
         ToolWindow toolWindow = ToolWindow.builder("records", "Orders", Icons.RECORDS, content)
                 .actions(refresh)
                 .build();
-        workbench.addToolWindow(toolWindow);
+        workbench.getToolWindows().add(toolWindow);
         scene();
 
         assertThat(skin().getStripe(Side.LEFT).isVisible()).isTrue();
@@ -167,7 +167,7 @@ class WorkbenchTest {
                 .accelerator(KeyCombination.keyCombination("Ctrl+R")).handler(() -> refreshed.set(true)).build();
         StackPane content = new StackPane();
         ToolWindow toolWindow = ToolWindow.builder("problems", "Problems", Icons.WARNING, content).build();
-        workbench.addToolWindow(toolWindow);
+        workbench.getToolWindows().add(toolWindow);
         Scene scene = scene();
         HBox header = (HBox) ((BorderPane) content.getParent()).getTop();
 
@@ -194,7 +194,7 @@ class WorkbenchTest {
         Button editor = new Button("Editor");
         ToolWindow toolWindow = ToolWindow.builder("search", "Search", Icons.SEARCH, new VBox(new Label("Found"), list))
                 .build();
-        workbench.addToolWindow(toolWindow);
+        workbench.getToolWindows().add(toolWindow);
         toolWindow.setVisible(false);
         workbench.setContent(new StackPane(editor));
         Scene scene = shown();
@@ -212,7 +212,7 @@ class WorkbenchTest {
         assertThat(scene.getFocusOwner()).isSameAs(editor);
 
         list.requestFocus();
-        workbench.removeToolWindow(toolWindow);
+        workbench.getToolWindows().remove(toolWindow);
         assertThat(scene.getFocusOwner()).isSameAs(editor);
     }
 
@@ -222,7 +222,7 @@ class WorkbenchTest {
         ListView<String> list = new ListView<>();
         Button editor = new Button("Editor");
         ToolWindow toolWindow = ToolWindow.builder("search", "Search", Icons.SEARCH, list).build();
-        workbench.addToolWindow(toolWindow);
+        workbench.getToolWindows().add(toolWindow);
         workbench.setContent(new StackPane(editor));
         Scene scene = shown();
 
@@ -248,7 +248,7 @@ class WorkbenchTest {
         table.setEditable(true);
         Button editor = new Button("Editor");
         ToolWindow toolWindow = ToolWindow.builder("orders", "Orders", Icons.RECORDS, table).build();
-        workbench.addToolWindow(toolWindow);
+        workbench.getToolWindows().add(toolWindow);
         workbench.setContent(new StackPane(editor));
         Scene scene = shown();
 
@@ -268,7 +268,7 @@ class WorkbenchTest {
         SearchField search = new SearchField();
         search.setText("SO-1004");
         Button editor = new Button("Editor");
-        workbench.addToolWindow(ToolWindow.builder("search", "Search", Icons.SEARCH, new VBox(search)).build());
+        workbench.getToolWindows().add(ToolWindow.builder("search", "Search", Icons.SEARCH, new VBox(search)).build());
         workbench.setContent(new StackPane(editor));
         Scene scene = shown();
 
@@ -285,12 +285,12 @@ class WorkbenchTest {
     @DisplayName("Refuses a tool window docking in another workbench, or of the identifier of another one")
     void refusesToolWindowsInConflict() {
         ToolWindow toolWindow = toolWindow("orders", ToolWindowAnchor.LEFT);
-        new Workbench(false).addToolWindow(toolWindow);
-        workbench.addToolWindow(toolWindow("records", ToolWindowAnchor.LEFT));
+        new Workbench(false).getToolWindows().add(toolWindow);
+        workbench.getToolWindows().add(toolWindow("records", ToolWindowAnchor.LEFT));
 
-        assertThatIllegalArgumentException().isThrownBy(() -> workbench.addToolWindow(toolWindow));
+        assertThatIllegalArgumentException().isThrownBy(() -> workbench.getToolWindows().add(toolWindow));
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> workbench.addToolWindow(toolWindow("records", ToolWindowAnchor.RIGHT)))
+                .isThrownBy(() -> workbench.getToolWindows().add(toolWindow("records", ToolWindowAnchor.RIGHT)))
                 .withMessageContaining("records");
         assertThat(workbench.getToolWindows()).hasSize(1);
     }
@@ -299,7 +299,7 @@ class WorkbenchTest {
     @DisplayName("Looks up a tool window by its identifier")
     void looksUpToolWindow() {
         ToolWindow orders = toolWindow("orders", ToolWindowAnchor.LEFT);
-        workbench.addToolWindow(orders);
+        workbench.getToolWindows().add(orders);
 
         assertThat(workbench.getToolWindow("orders")).isSameAs(orders);
         assertThat(workbench.getToolWindow("customers")).isNull();
@@ -314,10 +314,10 @@ class WorkbenchTest {
         ToolWindow orders = ToolWindow.builder("orders", "Orders", Icons.RECORDS, content)
                 .anchor(ToolWindowAnchor.BOTTOM).accelerator(KeyCombination.keyCombination("Ctrl+1"))
                 .actions(refresh).build();
-        workbench.addToolWindow(orders);
+        workbench.getToolWindows().add(orders);
         Scene scene = scene();
 
-        assertThat(workbench.removeToolWindow(orders)).isTrue();
+        assertThat(workbench.getToolWindows().remove(orders)).isTrue();
         assertThat(workbench.getToolWindow("orders")).isNull();
         assertThat(orders.getWorkbench()).isNull();
         assertThat(content.getScene()).isNull();
@@ -329,7 +329,7 @@ class WorkbenchTest {
         assertThat(workbench.getActionRegistry().searchEntries(null)).extracting(ActionSearch.Entry::action)
                 .doesNotContain(orders.getToggleAction(), refresh);
 
-        workbench.addToolWindow(orders);
+        workbench.getToolWindows().add(orders);
         workbench.layout();
         assertThat(content.getScene()).isSameAs(scene);
         pressControl(scene, KeyCode.R);
@@ -339,7 +339,7 @@ class WorkbenchTest {
     @Test
     @DisplayName("Docks a tool window on the right, its button on the stripe of the right")
     void docksToolWindowOnRight() {
-        workbench.addToolWindow(toolWindow("structure", ToolWindowAnchor.RIGHT));
+        workbench.getToolWindows().add(toolWindow("structure", ToolWindowAnchor.RIGHT));
         scene();
 
         assertThat(skin().getStripe(Side.LEFT).isVisible()).isFalse();
@@ -353,8 +353,7 @@ class WorkbenchTest {
     void docksToolWindowAtBottom() {
         ToolWindow records = toolWindow("records", ToolWindowAnchor.LEFT);
         ToolWindow log = toolWindow("log", ToolWindowAnchor.BOTTOM);
-        workbench.addToolWindow(records);
-        workbench.addToolWindow(log);
+        workbench.getToolWindows().addAll(records, log);
         scene();
 
         ToolWindowStripe stripe = skin().getStripe(Side.LEFT);
@@ -368,8 +367,7 @@ class WorkbenchTest {
     void showsOneToolWindowAtBottom() {
         ToolWindow log = toolWindow("log", ToolWindowAnchor.BOTTOM);
         ToolWindow problems = toolWindow("problems", ToolWindowAnchor.BOTTOM);
-        workbench.addToolWindow(log);
-        workbench.addToolWindow(problems);
+        workbench.getToolWindows().addAll(log, problems);
         assertThat(log.isVisible()).isTrue();
         assertThat(problems.isVisible()).isFalse();
 
@@ -459,7 +457,7 @@ class WorkbenchTest {
         Scene scene = scene();
         assertThat(workbench.getMainToolbar().getLeftItems()).hasSize(1);
 
-        workbench.setMainMenu(List.of(file));
+        workbench.getMainMenu().add(file);
         assertThat(workbench.hasSystemMenuBar()).isFalse();
         assertThat(stage.getStyle()).isEqualTo(StageStyle.EXTENDED);
         assertThat(stage.getScene()).isSameAs(scene);
@@ -469,7 +467,7 @@ class WorkbenchTest {
         pressControl(scene, KeyCode.R);
         assertThat(refreshed.get()).isTrue();
 
-        workbench.setMainMenu(List.of());
+        workbench.getMainMenu().clear();
         assertThat(workbench.getMainToolbar().getLeftItems()).hasSize(1);
     }
 
@@ -483,7 +481,7 @@ class WorkbenchTest {
         close.setAccelerator(KeyCombination.keyCombination("Ctrl+F4"));
         close.setDisable(true);
         close.setOnAction(event -> closed.set(true));
-        workbench.setMainMenu(List.of(new Menu("View", null, wrap, close)));
+        workbench.getMainMenu().add(new Menu("View", null, wrap, close));
         Scene scene = scene();
 
         pressControl(scene, KeyCode.W);
@@ -503,11 +501,11 @@ class WorkbenchTest {
         ToolWindow records = toolWindow("records", ToolWindowAnchor.LEFT);
         SimpleIntegerProperty toggled = new SimpleIntegerProperty();
         Action toggle = action("test.toggle", "Ctrl+1", () -> toggled.set(toggled.get() + 1));
-        systemWorkbench.addToolWindow(records);
+        systemWorkbench.getToolWindows().add(records);
         systemWorkbench.getActionRegistry().getActions().add(toggle);
         Scene scene = systemWorkbench.createScene(stage);
         systemWorkbench.applyCss();
-        systemWorkbench.setMainMenu(List.of(new Menu("View", null, ActionMenus.createItem(toggle))));
+        systemWorkbench.getMainMenu().add(new Menu("View", null, ActionMenus.createItem(toggle)));
 
         assertThat(systemWorkbench.getChildrenUnmodifiable())
                 .filteredOn(MenuBar.class::isInstance)
@@ -527,7 +525,7 @@ class WorkbenchTest {
     @DisplayName("Keeps its main menu in the main toolbar when told, whatever the operating system")
     void placesMainMenuInToolbar() {
         Workbench toolbarWorkbench = new Workbench(MainMenuPlacement.MAIN_TOOLBAR);
-        toolbarWorkbench.setMainMenu(List.of(new Menu("File")));
+        toolbarWorkbench.getMainMenu().add(new Menu("File"));
 
         assertThat(toolbarWorkbench.hasSystemMenuBar()).isFalse();
         assertThat(toolbarWorkbench.getMainToolbar().getLeftItems()).singleElement().isInstanceOf(ButtonBase.class);
@@ -575,7 +573,7 @@ class WorkbenchTest {
         ToolWindow records = ToolWindow.builder("records", "Orders", Icons.RECORDS, new StackPane())
                 .accelerator(KeyCombination.keyCombination("Ctrl+1"))
                 .build();
-        workbench.addToolWindow(records);
+        workbench.getToolWindows().add(records);
         Scene scene = scene();
         workbench.getActionRegistry().getActions().addAll(
                 action("test.refresh", "Ctrl+R", () -> refreshed.set(true)),
@@ -606,7 +604,7 @@ class WorkbenchTest {
     @DisplayName("Leaves nothing of its skin behind once given another one")
     void replacesItsSkin() {
         ToolWindow orders = toolWindow("orders", ToolWindowAnchor.LEFT);
-        workbench.addToolWindow(orders);
+        workbench.getToolWindows().add(orders);
         workbench.setContent(new TextField());
         scene();
         workbench.setSkin(new WorkbenchSkin(workbench));

@@ -34,8 +34,7 @@ class WorkbenchStateTest {
     private final Stage stage = new Stage();
 
     WorkbenchStateTest() {
-        workbench.addToolWindow(records);
-        workbench.addToolWindow(log);
+        workbench.getToolWindows().addAll(records, log);
         workbench.createScene(stage);
     }
 
