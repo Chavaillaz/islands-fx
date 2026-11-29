@@ -70,6 +70,12 @@ class EmptyStateTest {
         assertThat(link.getText()).isEqualTo("Refresh");
         assertThat(((Label) grid.getChildren().get(1)).getText()).isEqualTo(accelerator.getDisplayText());
         assertThat(((Label) grid.getChildren().get(3)).getText()).isEmpty();
+        Action refresh = emptyState.getActions().getFirst();
+        refresh.setAccelerator(keyCombination("F5"));
+        assertThat(((Label) grid.getChildren().get(1)).getText()).isEqualTo(keyCombination("F5").getDisplayText());
+        refresh.setAccelerator(null);
+        assertThat(((Label) grid.getChildren().get(1)).getText()).isEmpty();
+        refresh.setAccelerator(accelerator);
 
         link.fire();
         assertThat(performed.get()).isTrue();

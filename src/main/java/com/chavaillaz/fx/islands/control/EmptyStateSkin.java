@@ -1,5 +1,7 @@
 package com.chavaillaz.fx.islands.control;
 
+import static javafx.beans.binding.Bindings.createStringBinding;
+
 import javafx.beans.binding.Bindings;
 import javafx.geometry.HPos;
 import javafx.geometry.Pos;
@@ -79,9 +81,11 @@ final class EmptyStateSkin extends FillingSkin<EmptyState> {
             link.disableProperty().bind(action.disabledProperty());
             link.setOnAction(event -> action.perform());
             Label shortcut = new Label();
-            shortcut.textProperty().bind(action.acceleratorProperty()
-                    .map(KeyCombination::getDisplayText)
-                    .orElse(""));
+            // Observed weakly, the action outliving the links shown for it
+            shortcut.textProperty().bind(createStringBinding(() -> {
+                KeyCombination accelerator = action.getAccelerator();
+                return accelerator == null ? "" : accelerator.getDisplayText();
+            }, action.acceleratorProperty()));
             shortcut.getStyleClass().add("empty-state-shortcut");
             GridPane.setHalignment(link, HPos.RIGHT);
             actionGrid.addRow(row, link, shortcut);
