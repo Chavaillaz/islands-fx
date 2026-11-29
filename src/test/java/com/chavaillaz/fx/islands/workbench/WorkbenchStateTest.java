@@ -266,7 +266,7 @@ class WorkbenchStateTest {
     }
 
     @Test
-    @DisplayName("Keeps the values in a file, replaced as a whole at each write")
+    @DisplayName("Keeps the values in a file, replaced as a whole at each write, and tells a file damaged")
     void keepsValuesInFile(@TempDir Path folder) throws IOException {
         Path file = folder.resolve("settings").resolve("window.properties");
         StateStore fileStore = StateStore.of(file);
@@ -279,6 +279,10 @@ class WorkbenchStateTest {
         try (Stream<Path> listed = Files.list(file.getParent())) {
             assertThat(listed).containsExactly(file);
         }
+
+        Files.writeString(file, "theme=\\u00zz\n");
+        assertThatIOException().isThrownBy(fileStore::read);
+        assertThat(new WorkbenchState(fileStore).load()).isSameAs(WindowState.EMPTY);
     }
 
     /**

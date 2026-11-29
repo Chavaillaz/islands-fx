@@ -88,7 +88,8 @@ public interface StateStore {
 
     /**
      * Keeps the values in a file of properties, written in UTF-8, which the store replaces as a whole at each write,
-     * so that a run stopped while writing leaves the former one where the file system moves files at once.
+     * so that a run stopped while writing leaves the former one where the file system moves files at once. A file that
+     * holds no properties, such as one damaged, cannot be read.
      *
      * @param file the file, such as one in the folder of the settings of the application
      * @return the store
@@ -104,6 +105,8 @@ public interface StateStore {
                 Properties properties = new Properties();
                 try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
                     properties.load(reader);
+                } catch (IllegalArgumentException damaged) {
+                    throw new IOException("The file " + file + " holds no properties", damaged);
                 }
                 Map<String, String> values = new LinkedHashMap<>();
                 properties.stringPropertyNames().forEach(key -> values.put(key, properties.getProperty(key)));
