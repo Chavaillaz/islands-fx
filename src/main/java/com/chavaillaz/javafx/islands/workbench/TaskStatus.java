@@ -151,6 +151,7 @@ public final class TaskStatus extends Label {
             weakShowing = new WeakChangeListener<>(showing);
             worker.stateProperty().addListener(weakShowing);
             worker.messageProperty().addListener(weakShowing);
+            worker.titleProperty().addListener(weakShowing);
         }
 
         @Override
@@ -159,6 +160,7 @@ public final class TaskStatus extends Label {
                 active = false;
                 worker.stateProperty().removeListener(weakShowing);
                 worker.messageProperty().removeListener(weakShowing);
+                worker.titleProperty().removeListener(weakShowing);
                 // A worker followed since is left alone
                 if (following == this) {
                     following = Subscription.EMPTY;

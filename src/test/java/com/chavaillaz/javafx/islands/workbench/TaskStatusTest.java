@@ -80,6 +80,20 @@ class TaskStatusTest {
     }
 
     @Test
+    @DisplayName("Follows the title a worker gives once running, while it tells no message")
+    void followsTitleOfWorkerRunning() {
+        DrivenWorker worker = new DrivenWorker();
+        status.follow(worker);
+        worker.state.set(Worker.State.RUNNING);
+
+        worker.title.set("Exporting the orders");
+        assertThat(status.getText()).isEqualTo("Exporting the orders");
+        worker.message.set("Order 3 of 16");
+        worker.title.set("Exporting");
+        assertThat(status.getText()).isEqualTo("Order 3 of 16");
+    }
+
+    @Test
     @DisplayName("Follows the last worker it is given, those before it left alone, even once unsubscribed")
     void followsLastWorker() {
         DrivenWorker first = new DrivenWorker();
