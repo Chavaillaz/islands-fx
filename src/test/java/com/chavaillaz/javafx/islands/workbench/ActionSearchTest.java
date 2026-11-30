@@ -141,6 +141,32 @@ class ActionSearchTest {
     }
 
     @Test
+    @DisplayName("Shows the items of the application as their menus do, without the mark of their mnemonic")
+    void showsItemsWithoutMnemonics() {
+        MenuItem open = new MenuItem("_Open");
+        MenuItem literal = new MenuItem("snake_case");
+        literal.setMnemonicParsing(false);
+        Workbench workbench = new Workbench(false);
+        workbench.getMainMenu().add(new Menu("_File", null, open, literal));
+
+        assertThat(workbench.getActionRegistry().searchEntries(null))
+                .extracting(entry -> entry.action().getText() + " in " + entry.path())
+                .containsExactly("Open in File", "snake_case in File");
+        open.setText("_Open…");
+        assertThat(workbench.getActionRegistry().searchEntries(null).getFirst().action().getText())
+                .isEqualTo("Open…");
+    }
+
+    @Test
+    @DisplayName("Takes the first mnemonic out of a text as JavaFX does")
+    void takesFirstMnemonicOut() {
+        assertThat(ActionRegistry.withoutMnemonic("_Open")).isEqualTo("Open");
+        assertThat(ActionRegistry.withoutMnemonic("Save__As _Copy__Of")).isEqualTo("Save_As Copy__Of");
+        assertThat(ActionRegistry.withoutMnemonic("Export_(E)…")).isEqualTo("Export…");
+        assertThat(ActionRegistry.withoutMnemonic("Line_ end_")).isEqualTo("Line_ end_");
+    }
+
+    @Test
     @DisplayName("Finds the actions of the part of the window the focus stood in, and the menus added once open")
     void findsActionsOfFocusAndLaterMenus() {
         Workbench workbench = new Workbench(false);

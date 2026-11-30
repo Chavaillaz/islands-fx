@@ -2,6 +2,7 @@ package com.chavaillaz.javafx.islands.workbench;
 
 import static java.util.Objects.requireNonNull;
 import static java.util.Objects.requireNonNullElse;
+import static javafx.beans.binding.Bindings.createStringBinding;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -199,7 +200,7 @@ public final class ActionRegistry {
      */
     private static void menuItems(List<? extends MenuItem> items, String path, MenuItemVisitor visitor) {
         for (MenuItem item : items) {
-            String text = requireNonNullElse(item.getText(), "");
+            String text = shownText(item);
             if (item instanceof Menu menu) {
                 menuItems(menu.getItems(), path.isEmpty() ? text : path + " › " + text, visitor);
             } else if (!(item instanceof SeparatorMenuItem) && !text.isEmpty()) {
@@ -221,8 +222,9 @@ public final class ActionRegistry {
     }
 
     private static Action wrap(MenuItem item, String path) {
-        Action.Builder builder = Action.builder("menu." + path + '.' + item.getText(), item.getText())
-                .text(item.textProperty())
+        String text = shownText(item);
+        Action.Builder builder = Action.builder("menu." + path + '.' + text, text)
+                .text(createStringBinding(() -> shownText(item), item.textProperty(), item.mnemonicParsingProperty()))
                 .disabled(item.disableProperty())
                 .handler(() -> choose(item));
         if (item.getAccelerator() != null) {
@@ -237,6 +239,38 @@ public final class ActionRegistry {
         // The item and the action keep the same shortcut, whichever of them is given another one
         action.acceleratorProperty().bindBidirectional(item.acceleratorProperty());
         return action;
+    }
+
+    /**
+     * Gives the text a menu item shows, without the underscore marking its mnemonic while it parses one.
+     */
+    private static String shownText(MenuItem item) {
+        String text = requireNonNullElse(item.getText(), "");
+        return item.isMnemonicParsing() ? withoutMnemonic(text) : text;
+    }
+
+    /**
+     * Takes the first mnemonic out of a text, as JavaFX does: {@code _x} leaves {@code x}, {@code _(x)} leaves
+     * nothing, and an underscore doubled before it leaves one.
+     */
+    static String withoutMnemonic(String text) {
+        StringBuilder shown = new StringBuilder(text.length());
+        for (int index = 0; index < text.length(); index++) {
+            char each = text.charAt(index);
+            char next = index + 1 < text.length() ? text.charAt(index + 1) : ' ';
+            if (each == '_' && next == '_') {
+                shown.append(each);
+                index++;
+            } else if (each == '_' && next == '(' && index + 3 < text.length()
+                    && !Character.isWhitespace(text.charAt(index + 2)) && text.charAt(index + 3) == ')') {
+                return shown.append(text, index + 4, text.length()).toString();
+            } else if (each == '_' && !Character.isWhitespace(next)) {
+                return shown.append(text, index + 1, text.length()).toString();
+            } else {
+                shown.append(each);
+            }
+        }
+        return shown.toString();
     }
 
     /**
