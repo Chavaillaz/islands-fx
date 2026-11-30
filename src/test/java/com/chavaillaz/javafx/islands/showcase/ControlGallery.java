@@ -198,7 +198,7 @@ final class ControlGallery {
         delivery.setValue("Express delivery");
         Spinner<Integer> quantity = new Spinner<>(1, 99, 3);
         DatePicker date = new DatePicker(LocalDate.of(2026, 11, 25));
-        ColorPicker color = new ColorPicker(Color.web("#3871E1"));
+        ColorPicker color = new ColorPicker(Color.web("#476BDA"));
         List<Region> pickers = List.of(currency, city, delivery, quantity, date, color);
         for (Region picker : pickers) {
             picker.setMaxWidth(Double.MAX_VALUE);

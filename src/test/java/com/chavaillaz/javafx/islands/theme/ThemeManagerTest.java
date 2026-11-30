@@ -260,7 +260,7 @@ class ThemeManagerTest {
         themes.apply(scene);
         assertThat(scene.getStylesheets())
                 .containsExactlyElementsOf(themed(Theme.DARK.stylesheets().getFirst(), Theme.BASE_STYLESHEET));
-        assertThat(BaseStylesheetTest.color(scene, "-accent")).isEqualTo(Color.web("#3871E1"));
+        assertThat(BaseStylesheetTest.color(scene, "-accent")).isEqualTo(Color.web("#476BDA"));
     }
 
     @Test

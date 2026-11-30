@@ -4,67 +4,67 @@
  */
 .root {
     /* Surfaces: the window behind the islands, the islands, what pops up over them, and the notifications */
-    -main-window-bg: #E9EAEE;
+    -main-window-bg: #E7E8EE;
     -island-bg: #FFFFFF;
-    -island-border: #EBECF0;
-    -control-border: #D1D3D9;
+    -island-border: #E9EAF0;
+    -control-border: #CED1D9;
     -popup-bg: #FFFFFF;
-    -popup-border: #D1D3D9;
+    -popup-border: #CED1D9;
     -tooltip-bg: #FFFFFF;
-    -tooltip-border: #D1D3D9;
+    -tooltip-border: #CED1D9;
     -notification-bg: #FFFFFF;
-    -notification-border: #D1D3D9;
+    -notification-border: #CED1D9;
 
     /* Text */
     -text-default: #000000;
-    -text-muted: #5F6269;
-    -text-secondary: #73767C;
-    -text-disabled: #9FA2A8;
-    -text-link: #2F5EB9;
-    -text-error: #C54E58;
-    -text-success: #338555;
-    -text-warning: #A56906;
+    -text-muted: #5C606A;
+    -text-secondary: #70747D;
+    -text-disabled: #9CA0A9;
+    -text-link: #3C5AB4;
+    -text-error: #C1504F;
+    -text-success: #2B835B;
+    -text-warning: #9E6B07;
     -text-over-accent: #FFFFFF;
 
     /* Accent, selection, toolbars and tabs */
-    -accent: #3871E1;
-    -selection-active: #D0DFFE;
-    -selection-inactive: #E9EAEE;
-    -selection-hovered: #00000008;
-    -toolbar-hovered: #00000012;
-    -toolbar-border: #00000020;
-    -toolbar-pressed: #00000020;
-    -tab-selected-bg: #E3EBFE;
-    -tab-selected-border: #A7C5FF;
-    -scrollbar-thumb: #0000002E;
-    -scrollbar-thumb-hovered: #00000050;
+    -accent: #476BDA;
+    -selection-active: #D1DCFB;
+    -selection-inactive: #E7E8EE;
+    -selection-hovered: #0000000A;
+    -toolbar-hovered: #00000014;
+    -toolbar-border: #00000023;
+    -toolbar-pressed: #00000023;
+    -tab-selected-bg: #E3E8FB;
+    -tab-selected-border: #ABC1FB;
+    -scrollbar-thumb: #00000032;
+    -scrollbar-thumb-hovered: #00000058;
 
     /* Icons */
-    -icon-default: #6C707E;
-    -icon-muted: #818594;
-    -icon-blue: #3574F0;
-    -icon-orange: #D2691E;
-    -icon-purple: #834DF0;
+    -icon-default: #6C6E7C;
+    -icon-muted: #818391;
+    -icon-blue: #486FEA;
+    -icon-orange: #CB6C14;
+    -icon-purple: #8A4AE4;
 
     /* Validation: the outline of an input failing it, stronger while focused, and the tooltip telling why */
-    -control-error-border: #E4656E;
-    -control-error-border-inactive: #FFC4C5;
-    -control-warning-border: #C28013;
-    -control-warning-border-inactive: #F4CD9A;
-    -feedback-error-bg: #FFF6F5;
-    -feedback-error-border: #FFC4C5;
-    -feedback-warning-bg: #FFF6E9;
-    -feedback-warning-border: #F4CD9A;
+    -control-error-border: #E06765;
+    -control-error-border-inactive: #FCC3C0;
+    -control-warning-border: #BA8216;
+    -control-warning-border-inactive: #EECD9A;
+    -feedback-error-bg: #FFF3F2;
+    -feedback-error-border: #FCC3C0;
+    -feedback-warning-bg: #FFF3E1;
+    -feedback-warning-border: #EECD9A;
 
     /* How things stand after a tone: badges, banners, tinted rows and notifications */
-    -tone-neutral-text: #5F6269;
-    -tone-neutral-bg: #EBECF0;
-    -tone-info-text: #2F5EB9;
-    -tone-info-bg: #E3EBFE;
-    -tone-success-text: #338555;
-    -tone-success-bg: #E2F2E5;
-    -tone-warning-text: #A56906;
-    -tone-warning-bg: #FDF0D9;
-    -tone-danger-text: #C54E58;
-    -tone-danger-bg: #FDE7E8;
+    -tone-neutral-text: #5C606A;
+    -tone-neutral-bg: #E9EAF0;
+    -tone-info-text: #3C5AB4;
+    -tone-info-bg: #E3E8FB;
+    -tone-success-text: #2B835B;
+    -tone-success-bg: #DFF0E5;
+    -tone-warning-text: #9E6B07;
+    -tone-warning-bg: #F9EFD8;
+    -tone-danger-text: #C1504F;
+    -tone-danger-bg: #FAE5E5;
 }
