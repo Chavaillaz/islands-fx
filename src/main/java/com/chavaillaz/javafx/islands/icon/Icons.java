@@ -83,6 +83,9 @@ public enum Icons implements Icon {
     /** An open folder, opening a file. */
     OPEN("M1.5 12.5v-8A1.5 1.5 0 0 1 3 3h3l1.5 1.5h5A1.5 1.5 0 0 1 14 6v1M1.5 12.5l2-5.5h11l-2 5.5z"),
 
+    /** A person or a user. */
+    PERSON("M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"),
+
     /** A pin, keeping a tab open and first. */
     PIN("M5.5 2.5h5M6.5 2.5v4l-2 3h7l-2-3v-4M8 9.5v4"),
 
