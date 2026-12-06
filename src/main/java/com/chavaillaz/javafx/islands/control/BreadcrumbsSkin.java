@@ -194,6 +194,7 @@ final class BreadcrumbsSkin<T> extends SkinBase<Breadcrumbs<T>> {
         List<Node> children = new ArrayList<>();
         for (int index = 0; index < items.size(); index++) {
             T item = items.get(index);
+            int chosen = index;
             boolean current = index == items.size() - 1;
             Labeled crumb = current || breadcrumbs.getOnNavigate() == null ? new Label() : new Button();
             crumb.getStyleClass().setAll("breadcrumb");
@@ -202,7 +203,7 @@ final class BreadcrumbsSkin<T> extends SkinBase<Breadcrumbs<T>> {
             crumb.setGraphic(iconOf(item));
             if (crumb instanceof Button button) {
                 button.setFocusTraversable(false);
-                button.setOnAction(event -> breadcrumbs.navigate(item));
+                button.setOnAction(event -> breadcrumbs.navigate(chosen));
             }
             crumb.pseudoClassStateChanged(CURRENT, current);
             if (index > 0) {
@@ -229,9 +230,10 @@ final class BreadcrumbsSkin<T> extends SkinBase<Breadcrumbs<T>> {
         overflowMenu.getItems().clear();
         for (int index = 1; index <= hidden && index < items.size(); index++) {
             T item = items.get(index);
+            int chosen = index;
             MenuItem menuItem = new MenuItem(breadcrumbs.getTextFactory().apply(item), iconOf(item));
             menuItem.setMnemonicParsing(false);
-            menuItem.setOnAction(event -> breadcrumbs.navigate(item));
+            menuItem.setOnAction(event -> breadcrumbs.navigate(chosen));
             menuItem.setDisable(breadcrumbs.getOnNavigate() == null);
             overflowMenu.getItems().add(menuItem);
         }

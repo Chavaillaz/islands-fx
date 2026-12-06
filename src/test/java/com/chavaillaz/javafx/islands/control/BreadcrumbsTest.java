@@ -33,7 +33,7 @@ class BreadcrumbsTest {
 
     BreadcrumbsTest() {
         breadcrumbs.getItems().setAll("Orders", "2026", "November", "SO-10042");
-        breadcrumbs.setOnNavigate(chosen::add);
+        breadcrumbs.setOnNavigate((item, index) -> chosen.add(index + ":" + item));
     }
 
     @AfterEach
@@ -78,14 +78,26 @@ class BreadcrumbsTest {
     }
 
     @Test
-    @DisplayName("Tells the application the item chosen, leaving the items as they are")
+    @DisplayName("Tells the application the item chosen and its index, leaving the items as they are")
     void tellsItemChosen() {
         layOut(600);
 
         ((Button) shownCrumbs().get(1)).fire();
 
-        assertThat(chosen).containsExactly("2026");
+        assertThat(chosen).containsExactly("1:2026");
         assertThat(breadcrumbs.getItems()).hasSize(4);
+    }
+
+    @Test
+    @DisplayName("Tells apart equal items by their index")
+    void tellsApartEqualItems() {
+        breadcrumbs.getItems().setAll("user", "projects", "user", "notes");
+        layOut(600);
+
+        ((Button) shownCrumbs().get(2)).fire();
+        ((Button) shownCrumbs().get(0)).fire();
+
+        assertThat(chosen).containsExactly("2:user", "0:user");
     }
 
     @Test
@@ -105,7 +117,7 @@ class BreadcrumbsTest {
         assertThat(skin.getOverflowMenu().getItems()).extracting(MenuItem::getText)
                 .containsExactly("Archived orders of 2026");
         skin.getOverflowMenu().getItems().getFirst().fire();
-        assertThat(chosen).containsExactly("Archived orders of 2026");
+        assertThat(chosen).containsExactly("1:Archived orders of 2026");
         skin.getOverflowMenu().hide();
     }
 

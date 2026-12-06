@@ -3,8 +3,8 @@ package com.chavaillaz.javafx.islands.control;
 import static java.util.Objects.requireNonNullElse;
 import static javafx.collections.FXCollections.observableArrayList;
 
-import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.ObjIntConsumer;
 import javafx.beans.DefaultProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -38,7 +38,7 @@ public final class Breadcrumbs<T> extends Control {
             new SimpleObjectProperty<>(this, "textFactory", String::valueOf);
     private final ObjectProperty<@Nullable Function<? super T, @Nullable Icon>> iconFactory =
             new SimpleObjectProperty<>(this, "iconFactory");
-    private final ObjectProperty<@Nullable Consumer<? super T>> onNavigate =
+    private final ObjectProperty<@Nullable ObjIntConsumer<? super T>> onNavigate =
             new SimpleObjectProperty<>(this, "onNavigate");
 
     /**
@@ -117,30 +117,31 @@ public final class Breadcrumbs<T> extends Control {
     }
 
     /**
-     * Gives what is done once the user chooses an item before the last one, such as showing it. The items stay as
+     * Gives what is done once the user chooses an item before the last one, such as showing it. The handler is given
+     * the item and its index, which tells apart equal items, such as two folders of the same name. The items stay as
      * they are: the application changes them. Without a handler, the items cannot be chosen.
      *
      * @return the property of the handler, holding {@code null} for none
      */
-    public ObjectProperty<@Nullable Consumer<? super T>> onNavigateProperty() {
+    public ObjectProperty<@Nullable ObjIntConsumer<? super T>> onNavigateProperty() {
         return onNavigate;
     }
 
     /**
      * Gives what is done once the user chooses an item before the last one.
      *
-     * @return the handler, given the item chosen, or {@code null} for none
+     * @return the handler, given the item chosen and its index, or {@code null} for none
      */
-    public @Nullable Consumer<? super T> getOnNavigate() {
+    public @Nullable ObjIntConsumer<? super T> getOnNavigate() {
         return onNavigate.get();
     }
 
     /**
      * Changes what is done once the user chooses an item before the last one.
      *
-     * @param handler the handler, given the item chosen, or {@code null} for none
+     * @param handler the handler, given the item chosen and its index, or {@code null} for none
      */
-    public void setOnNavigate(@Nullable Consumer<? super T> handler) {
+    public void setOnNavigate(@Nullable ObjIntConsumer<? super T> handler) {
         onNavigate.set(handler);
     }
 
@@ -160,10 +161,10 @@ public final class Breadcrumbs<T> extends Control {
     /**
      * Tells the handler the user chose an item.
      */
-    void navigate(T item) {
-        Consumer<? super T> handler = getOnNavigate();
+    void navigate(int index) {
+        ObjIntConsumer<? super T> handler = getOnNavigate();
         if (handler != null) {
-            handler.accept(item);
+            handler.accept(items.get(index), index);
         }
     }
 }

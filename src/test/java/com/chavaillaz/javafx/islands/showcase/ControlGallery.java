@@ -381,10 +381,10 @@ final class ControlGallery {
         full.getItems().setAll(path);
         full.setIconFactory(item -> item.startsWith("SO-") ? Icons.RECORD : Icons.FOLDER);
         // Going to an item keeps the path up to it, as a file browser does
-        full.setOnNavigate(item -> full.getItems().remove(full.getItems().indexOf(item) + 1, full.getItems().size()));
+        full.setOnNavigate((item, index) -> full.getItems().remove(index + 1, full.getItems().size()));
         Breadcrumbs<String> narrow = new Breadcrumbs<>();
         narrow.getItems().setAll(path);
-        narrow.setOnNavigate(item -> { });
+        narrow.setOnNavigate((item, index) -> { });
         narrow.setMaxWidth(200);
         return new VBox(10, full, narrow);
     }
