@@ -7,8 +7,8 @@ import javafx.scene.control.SkinBase;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The skin of a control showing a single node, which fills the control inside its padding: the sizes of the control
- * are those of the node plus the padding, which {@link SkinBase} leaves out once the node is laid out inside it.
+ * The skin of a control showing a single node, which fills the control inside its padding. The sizes of the control
+ * are those of the node plus the padding, which {@link SkinBase} leaves out of them.
  *
  * @param <C> the type of the control
  */

@@ -48,8 +48,8 @@ public final class MainToolbar extends Control {
     }
 
     /**
-     * Gives the items on the left of the toolbar, which name what the window shows, after the button of the main menu
-     * where the toolbar holds it, which stands out of the list.
+     * Gives the items on the left of the toolbar, naming what the window shows. They follow the button of the main
+     * menu where the toolbar holds it, which is not part of the list.
      *
      * @return the modifiable list of the items, from left to right
      */

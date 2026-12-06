@@ -9,9 +9,9 @@ import javafx.application.ColorScheme;
 
 /**
  * A color theme: the stylesheets defining the colors that the {@link #BASE_STYLESHEET base stylesheet} styles the
- * controls with, whatever the theme. The library gives a {@link #LIGHT light} and a {@link #DARK dark} one, from which
- * an application derives its own, overriding some of their colors, such as a theme of higher contrast or the colors of
- * its brand, which the {@link ThemeManager} then applies.
+ * controls with, whatever the theme. The library gives a {@link #LIGHT light} and a {@link #DARK dark} one. An
+ * application derives its own from them, overriding some of their colors, such as for a higher contrast or the colors
+ * of its brand, and has the {@link ThemeManager} apply it.
  * <p>
  * A theme derived from another one overrides the colors it wants, and gets the others from it. A theme made from
  * scratch defines every color the base stylesheet names, as {@code light.css} and {@code dark.css} do: JavaFX warns of

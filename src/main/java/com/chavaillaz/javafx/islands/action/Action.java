@@ -194,7 +194,7 @@ public final class Action implements ActionElement {
     }
 
     /**
-     * Gives the shortcut the action was built with, which the one it has differs from once the user changed it.
+     * Gives the shortcut the action was built with, which stays when the user changes its shortcut.
      *
      * @return the combination of keys, or {@code null} for none
      */
@@ -213,7 +213,7 @@ public final class Action implements ActionElement {
 
     /**
      * Gives whether the state a toggle action toggles is on, which the check menu items and toggle buttons showing it
-     * follow, and which an action toggling nothing leaves unused.
+     * follow. An action toggling nothing leaves it unused.
      *
      * @return the property of the state, bound by the builder to the value it was given
      */
@@ -224,14 +224,14 @@ public final class Action implements ActionElement {
     /**
      * Tells whether the state a toggle action toggles is on.
      *
-     * @return {@code true} when on, {@code false} unless told otherwise for an action toggling nothing
+     * @return {@code true} when on
      */
     public boolean isSelected() {
         return selected.get();
     }
 
     /**
-     * Tells whether the state a toggle action toggles is on, such as from its handler when nothing else holds it.
+     * Changes whether the state a toggle action toggles is on, such as from its handler when nothing else holds it.
      *
      * @param selected {@code true} when on
      */
@@ -436,8 +436,8 @@ public final class Action implements ActionElement {
         }
 
         /**
-         * Gives the action a shortcut, which performs it from anywhere in the window once a workbench knows the
-         * action, and which its menu items show: the default one, which the action keeps until told another one.
+         * Gives the action its default shortcut: its menu items show it, and it performs the action anywhere in a
+         * window whose workbench knows the action.
          *
          * @param accelerator the combination of keys, such as {@code Shortcut+R}
          * @return this builder

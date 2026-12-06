@@ -142,8 +142,7 @@ public final class ThemeManager {
     /**
      * Gives the theme applied while the light one is chosen, or followed in the appearance of the operating system.
      *
-     * @return the property of the light theme, the one of the library unless the application gives its own, or while
-     *         {@code null}
+     * @return the property of the light theme, {@link Theme#LIGHT} unless told otherwise, or while {@code null}
      */
     public ObjectProperty<Theme> lightThemeProperty() {
         return lightTheme;
@@ -170,8 +169,7 @@ public final class ThemeManager {
     /**
      * Gives the theme applied while the dark one is chosen, or followed in the appearance of the operating system.
      *
-     * @return the property of the dark theme, the one of the library unless the application gives its own, or while
-     *         {@code null}
+     * @return the property of the dark theme, {@link Theme#DARK} unless told otherwise, or while {@code null}
      */
     public ObjectProperty<Theme> darkThemeProperty() {
         return darkTheme;
