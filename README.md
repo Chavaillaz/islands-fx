@@ -507,6 +507,24 @@ rely on, which stay the same within a major version.
 The texts the library shows, such as the theme menu or the tooltips of its buttons, are in English, French or
 German, after the language of the display (`Locale.Category.DISPLAY`), and in English for any other language.
 
+An application adds the texts of another language, or changes some of those of a language the library speaks, before
+building its windows. The keys are those of `Translations.keys()`, and a text it leaves out stays the library's:
+
+```properties
+# app/islands_it.properties
+theme.menu=Tema
+theme.light=Chiaro
+theme.dark=Scuro
+toolWindow.toggle=Mostra o nasconde la finestra degli strumenti {0}
+```
+
+```java
+Translations.add(Locale.ITALIAN, ResourceBundle.getBundle("app.islands", Locale.ITALIAN));
+```
+
+The texts added for a language apply to each of its countries, unless one has texts of its own. A text holding
+placeholders, such as `{0}`, is a pattern of `MessageFormat`, in which an apostrophe is written twice.
+
 ## Contributing
 
 A feature request or a bug report is welcome as an issue, and a change as a pull request from a fork.
