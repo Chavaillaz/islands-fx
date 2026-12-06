@@ -297,13 +297,14 @@ final class ControlGallery {
     }
 
     private static Node icons() {
-        FlowPane icons = new FlowPane(14, 14);
+        FlowPane icons = new FlowPane(12, 14);
         for (Icons icon : Icons.values()) {
             IconView view = new IconView(icon);
             Tooltip.install(view, new Tooltip(icon.name()));
             icons.getChildren().add(view);
         }
-        icons.setPrefWrapLength(240);
+        // Ten to a row, the width of the column
+        icons.setPrefWrapLength(10 * IconView.GRID + 9 * 12);
         return icons;
     }
 
