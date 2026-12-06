@@ -143,7 +143,8 @@ public final class Toast extends PopupControl {
     /**
      * Gives how long the toast shows, counted again once the mouse leaves it.
      *
-     * @return the property of the duration, {@link #DEFAULT_DURATION} unless told otherwise, or while {@code null}
+     * @return the property of the duration, {@link #DEFAULT_DURATION} unless told otherwise, or while {@code null},
+     *         negative or unknown
      */
     public ObjectProperty<Duration> durationProperty() {
         return duration;
@@ -155,16 +156,25 @@ public final class Toast extends PopupControl {
      * @return the duration, {@link Duration#INDEFINITE} for a toast staying until clicked
      */
     public Duration getDuration() {
-        return requireNonNullElse(duration.get(), DEFAULT_DURATION);
+        Duration told = duration.get();
+        return told != null && valid(told) ? told : DEFAULT_DURATION;
     }
 
     /**
      * Changes how long the toast shows, taken into account at its next show.
      *
      * @param duration the duration, {@link Duration#INDEFINITE} for a toast staying until clicked
+     * @throws IllegalArgumentException when the duration is negative or unknown
      */
     public void setDuration(Duration duration) {
+        if (!valid(duration)) {
+            throw new IllegalArgumentException("A toast cannot show for " + duration);
+        }
         this.duration.set(duration);
+    }
+
+    private static boolean valid(Duration duration) {
+        return !duration.isUnknown() && !duration.lessThan(Duration.ZERO);
     }
 
     /**

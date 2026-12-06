@@ -1,6 +1,7 @@
 package com.chavaillaz.javafx.islands.control;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.offset;
 
@@ -132,6 +133,20 @@ class ToastTest {
 
         assertThat(toast.getTimer()).isNull();
         assertThat(toast.isShowing()).isTrue();
+        toast.hide();
+    }
+
+    @Test
+    @DisplayName("Refuses a duration negative or unknown, which its property counts as the default one")
+    void refusesNegativeDuration() {
+        Toast toast = new Toast("Copied", Tone.NEUTRAL);
+
+        assertThatIllegalArgumentException().isThrownBy(() -> toast.setDuration(Duration.seconds(-1)));
+        assertThatIllegalArgumentException().isThrownBy(() -> toast.setDuration(Duration.UNKNOWN));
+        toast.durationProperty().set(Duration.seconds(-1));
+        toast.show(stage);
+
+        assertThat(toast.getTimer().getDuration()).isEqualTo(Toast.DEFAULT_DURATION);
         toast.hide();
     }
 
