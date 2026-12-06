@@ -34,7 +34,7 @@ final class SearchFieldSkin extends TextFieldSkin {
         clear.getStyleClass().add("search-field-clear");
         clear.setManaged(false);
         clear.setCursor(Cursor.DEFAULT);
-        clear.visibleProperty().bind(field.textProperty().isNotEmpty());
+        clear.visibleProperty().bind(field.textProperty().isNotEmpty().and(field.editableProperty()));
         clear.setOnMouseClicked(event -> {
             field.clear();
             field.requestFocus();

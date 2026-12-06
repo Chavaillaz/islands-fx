@@ -54,6 +54,20 @@ class SearchFieldTest {
     }
 
     @Test
+    @DisplayName("Leaves the text of a field not editable alone")
+    void leavesTextNotEditableAlone() {
+        field.setText("SO-1");
+        field.setEditable(false);
+
+        field.fireEvent(escape());
+
+        assertThat(field.getText()).isEqualTo("SO-1");
+        assertThat(skin.getClearButton().isVisible()).isFalse();
+        field.setEditable(true);
+        assertThat(skin.getClearButton().isVisible()).isTrue();
+    }
+
+    @Test
     @DisplayName("Keeps its size from one layout to the next, however wide it is laid out")
     void keepsItsSize() {
         double minWidth = field.minWidth(-1);
