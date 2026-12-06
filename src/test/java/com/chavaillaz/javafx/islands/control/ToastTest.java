@@ -9,6 +9,7 @@ import java.util.List;
 import javafx.animation.PauseTransition;
 import javafx.css.PseudoClass;
 import javafx.event.ActionEvent;
+import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
@@ -47,6 +48,12 @@ class ToastTest {
         stage.hide();
     }
 
+    private static Bounds shown(Toast toast) {
+        toast.getScene().getRoot().layout();
+        Node content = toast.getSkin().getNode();
+        return content.localToScreen(content.getLayoutBounds());
+    }
+
     private static void end(Toast toast) {
         PauseTransition timer = toast.getTimer();
         assertThat(timer).isNotNull();
@@ -64,11 +71,23 @@ class ToastTest {
         assertThat(root.getPseudoClassStates()).contains(PseudoClass.getPseudoClass("success"));
         assertThat(((Label) root.lookup(".toast-text")).getText()).isEqualTo("Copied to the clipboard");
         assertThat(((IconView) root.lookup(".toast-icon")).getIcon()).isEqualTo(Icons.SUCCESS);
-        double width = toast.prefWidth(-1);
-        assertThat(toast.getAnchorX()).isCloseTo(stage.getX() + (stage.getWidth() - width) / 2,
-                offset(0.5));
-        assertThat(toast.getAnchorY() + toast.prefHeight(-1))
-                .isCloseTo(stage.getY() + stage.getHeight() - Toast.MARGIN, offset(0.5));
+        Bounds shown = shown(toast);
+        assertThat(shown.getCenterX()).isCloseTo(stage.getX() + stage.getWidth() / 2, offset(1.0));
+        assertThat(shown.getMaxY()).isCloseTo(stage.getY() + stage.getHeight() - Toast.MARGIN, offset(1.0));
+        toast.hide();
+    }
+
+    @Test
+    @DisplayName("Keeps its gap over the bottom of its window when its text wraps")
+    void keepsGapWhenTextWraps() {
+        double oneLine = shown(Toast.show(stage, "Copied", Tone.NEUTRAL)).getHeight();
+
+        Toast toast = Toast.show(stage, "The export of the selected orders failed, the shared folder being out of "
+                + "reach. Check the network and the rights on the folder, then try again.", Tone.DANGER);
+
+        Bounds shown = shown(toast);
+        assertThat(shown.getHeight()).isGreaterThan(oneLine);
+        assertThat(shown.getMaxY()).isCloseTo(stage.getY() + stage.getHeight() - Toast.MARGIN, offset(1.0));
         toast.hide();
     }
 

@@ -8,6 +8,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.PopupControl;
 import javafx.scene.control.Skin;
@@ -184,8 +185,10 @@ public final class Toast extends PopupControl {
         // Styled as it will show, so that its size is known before it shows
         getScene().getStylesheets().setAll(scene.getStylesheets());
         getScene().getRoot().applyCss();
-        double width = prefWidth(-1);
-        double height = prefHeight(-1);
+        // The popup measures a wrapped text on one line, so its content is measured at its width
+        Node content = getSkin().getNode();
+        double width = content.prefWidth(-1);
+        double height = content.prefHeight(width);
         show(owner, owner.getX() + (owner.getWidth() - width) / 2,
                 owner.getY() + owner.getHeight() - height - MARGIN);
         restartTimer();
