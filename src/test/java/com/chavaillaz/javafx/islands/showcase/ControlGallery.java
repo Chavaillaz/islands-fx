@@ -9,7 +9,13 @@ import java.util.Locale;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Insets;
+import javafx.geometry.Side;
 import javafx.scene.Node;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.PieChart;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Accordion;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -76,7 +82,7 @@ import com.chavaillaz.javafx.islands.workbench.Island;
 final class ControlGallery {
 
     /** The height of the window, in pixels, showing every section. */
-    static final double HEIGHT = 1250;
+    static final double HEIGHT = 1560;
 
     /** The number of columns of sections. */
     static final int COLUMNS = 4;
@@ -113,6 +119,8 @@ final class ControlGallery {
         grid.add(section("Banners", banners()), 2, 4, 2, 1);
         grid.add(section("Breadcrumbs", breadcrumbs()), 0, 5, 2, 1);
         grid.add(section("Toasts", toasts()), 2, 5, 2, 1);
+        grid.add(section("Line chart", lineChart()), 0, 6, 2, 1);
+        grid.add(section("Pie chart", pieChart()), 2, 6, 2, 1);
         for (int index = 0; index < COLUMNS; index++) {
             ColumnConstraints column = new ColumnConstraints();
             column.setPercentWidth(100.0 / COLUMNS);
@@ -396,6 +404,36 @@ final class ControlGallery {
         failed.setOnAction(event -> Toast.show(failed.getScene().getWindow(), "The payment service did not answer",
                 Tone.DANGER));
         return new HBox(8, copied, failed);
+    }
+
+    private static Node lineChart() {
+        LineChart<String, Number> chart = new LineChart<>(new CategoryAxis(), new NumberAxis());
+        chart.getData().setAll(List.of(weekly("Standard", 30, 28, 33, 36, 34, 40),
+                weekly("Express", 12, 18, 15, 22, 27, 25), weekly("Pickup", 8, 11, 9, 14, 12, 16),
+                weekly("Freight", 4, 6, 5, 7, 9, 8)));
+        chart.setAnimated(false);
+        chart.setPrefHeight(260);
+        return chart;
+    }
+
+    private static XYChart.Series<String, Number> weekly(String name, int... orders) {
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.setName(name);
+        for (int week = 0; week < orders.length; week++) {
+            series.getData().add(new XYChart.Data<>("Week " + (43 + week), orders[week]));
+        }
+        return series;
+    }
+
+    private static Node pieChart() {
+        PieChart chart = new PieChart(observableArrayList(new PieChart.Data("Switzerland", 31),
+                new PieChart.Data("Germany", 22), new PieChart.Data("France", 16), new PieChart.Data("Italy", 11),
+                new PieChart.Data("Austria", 8), new PieChart.Data("Spain", 6), new PieChart.Data("Belgium", 4),
+                new PieChart.Data("Others", 2)));
+        chart.setAnimated(false);
+        chart.setLegendSide(Side.RIGHT);
+        chart.setPrefHeight(260);
+        return chart;
     }
 
     private static Action branch(String name, SimpleObjectProperty<String> branch) {

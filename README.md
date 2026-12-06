@@ -19,8 +19,8 @@ properties on the right and a log below, two notifications over the bottom right
   button of the main toolbar. The tabs of the content pin, and ask before closing with changes not saved.
   Notifications show over the window, a search finds any action, and the window opens as the user left it.
 - **Themes**: a light and a dark one, or the one following the appearance of the operating system, applied to every
-  window of the application, its dialogs included, with the standard controls of JavaFX styled flat to match. An
-  application derives its own from them, and chooses their accent color.
+  window of the application, its dialogs included, with the standard controls and charts of JavaFX styled flat to
+  match. An application derives its own from them, and chooses their accent color.
 - **Actions**: what the user can do, described once and shown as menu items, toolbar buttons or tool window buttons
   that follow whether it is enabled or selected. A registry knows them by identifier: their shortcuts work wherever
   the focus stands in the window, a part of the window can have actions of its own, and a shortcut can change.
@@ -489,9 +489,9 @@ an application take, change how the themes style them:
 ### Colors
 
 The stylesheets of an application can use the colors of the themes, which every theme defines under the same names,
-such as `-accent`, `-island-bg`, `-text-secondary` or `-tone-danger-bg`. A row of a table is painted with `-row-tint`,
-which a stylesheet changes rather than its background, so that the row under the mouse and the selection still show
-over it:
+such as `-accent`, `-island-bg`, `-text-secondary` or `-tone-danger-bg`, and `-chart-1` to `-chart-8` for the series
+of charts. A row of a table is painted with `-row-tint`, which a stylesheet changes rather than its background, so that
+the row under the mouse and the selection still show over it:
 
 ```css
 .table-row-cell:invalid {

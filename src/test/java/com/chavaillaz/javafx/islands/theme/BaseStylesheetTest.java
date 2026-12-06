@@ -20,6 +20,12 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.TraversalDirection;
+import javafx.scene.chart.AreaChart;
+import javafx.scene.chart.BubbleChart;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.PieChart;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ComboBox;
@@ -44,6 +50,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
+import javafx.scene.shape.Path;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
@@ -350,6 +357,41 @@ class BaseStylesheetTest {
             popover.hide();
             stage.hide();
         }
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(value = ThemeMode.class, names = {"LIGHT", "DARK"})
+    @DisplayName("Colors the series of charts after the theme, their areas showing through")
+    void colorsChartSeries(ThemeMode mode) {
+        LineChart<Number, Number> lines = new LineChart<>(new NumberAxis(), new NumberAxis());
+        lines.getData().setAll(List.of(series(3, 5, 4), series(1, 2, 6)));
+        AreaChart<Number, Number> areas = new AreaChart<>(new NumberAxis(), new NumberAxis());
+        areas.getData().setAll(List.of(series(3, 5, 4), series(1, 2, 6), series(2, 2, 2)));
+        BubbleChart<Number, Number> bubbles = new BubbleChart<>(new NumberAxis(), new NumberAxis());
+        bubbles.getData().setAll(List.of(series(3, 5, 4)));
+        PieChart pie = new PieChart(observableArrayList(new PieChart.Data("Paid", 3), new PieChart.Data("Open", 1)));
+        Scene scene = themed(mode, lines, areas, bubbles, pie);
+
+        assertThat(((Path) lines.lookup(".chart-series-line.default-color1")).getStroke())
+                .isEqualTo(color(scene, "-chart-2"));
+        assertThat(fills((Region) lines.lookup(".chart-line-symbol.default-color0")))
+                .containsExactly(color(scene, "-chart-1"), color(scene, "-island-bg"));
+        Path area = (Path) areas.lookup(".chart-series-area-fill.default-color2");
+        assertThat(area.getFill()).isEqualTo(color(scene, "-chart-3"));
+        assertThat(area.getOpacity()).isEqualTo(0.2);
+        assertThat(fills((Region) bubbles.lookup(".chart-bubble.default-color0")))
+                .containsExactly(color(scene, "-island-bg"), color(scene, "-chart-1"));
+        assertThat(fills((Region) pie.lookup(".chart-pie.default-color1"))).containsExactly(color(scene, "-chart-2"));
+        assertThat(((Region) lines.getXAxis()).getBorder().getStrokes().getFirst().getTopStroke())
+                .isEqualTo(color(scene, "-control-border"));
+    }
+
+    private static XYChart.Series<Number, Number> series(int... values) {
+        XYChart.Series<Number, Number> series = new XYChart.Series<>();
+        for (int index = 0; index < values.length; index++) {
+            series.getData().add(new XYChart.Data<>(index, values[index], 1));
+        }
+        return series;
     }
 
     /**

@@ -56,6 +56,8 @@ stylesheet of the application uses them as any looked-up color.
 | `-tone-success-bg`, `-tone-success-text`           | the same, of the success tone                           |
 | `-tone-warning-bg`, `-tone-warning-text`           | the same, of the warning tone                           |
 | `-tone-danger-bg`, `-tone-danger-text`             | the same, of the danger tone                            |
+| `-chart-1`, `-chart-2`, `-chart-3`, `-chart-4`     | the series of a chart, in turn                          |
+| `-chart-5`, `-chart-6`, `-chart-7`, `-chart-8`     | the same, from the fifth on; the ninth starts over      |
 
 A row of a table tinted after its tone (`ToneRows`) is painted with `-row-tint`, which a stylesheet changes rather than
 the background of the row, so that the row under the mouse and the selection still show over it:
@@ -65,6 +67,9 @@ the background of the row, so that the row under the mouse and the selection sti
     -row-tint: -tone-danger-bg;
 }
 ```
+
+The charts of JavaFX color their series with `-chart-1` to `-chart-8`, which the base stylesheet gives to the colors
+of Modena they look up, `CHART_COLOR_1` to `CHART_COLOR_8`. The area of a series shows its color at an opacity of 20%.
 
 ## Tones
 

@@ -67,4 +67,14 @@
     -tone-warning-bg: #F9EFD8;
     -tone-danger-text: #C1504F;
     -tone-danger-bg: #FAE5E5;
+
+    /* Charts: the colors of their series, in turn */
+    -chart-1: #3F75DD;
+    -chart-2: #CF630D;
+    -chart-3: #04A19B;
+    -chart-4: #B68103;
+    -chart-5: #CB4D87;
+    -chart-6: #1E8A2E;
+    -chart-7: #854ECE;
+    -chart-8: #D24C49;
 }

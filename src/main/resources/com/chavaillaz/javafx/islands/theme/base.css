@@ -1417,11 +1417,109 @@
 }
 
 .axis {
+    AXIS_COLOR: -control-border;
     -fx-tick-label-fill: -text-muted;
 }
 
 .axis-label {
     -fx-text-fill: -text-muted;
+}
+
+/*
+ * The series of a chart take the colors of the theme in turn, the ninth one starting over. An area shows its color
+ * through its opacity, so that a theme defines one color for each series. A bubble stays opaque, since JavaFX sets its
+ * opacity itself, and a ring of the island sets it apart from the bubbles it overlaps. Inside a symbol, where Modena
+ * paints white, the island shows.
+ */
+.root {
+    CHART_COLOR_1: -chart-1;
+    CHART_COLOR_2: -chart-2;
+    CHART_COLOR_3: -chart-3;
+    CHART_COLOR_4: -chart-4;
+    CHART_COLOR_5: -chart-5;
+    CHART_COLOR_6: -chart-6;
+    CHART_COLOR_7: -chart-7;
+    CHART_COLOR_8: -chart-8;
+    CHART_COLOR_1_TRANS_20: CHART_COLOR_1;
+    CHART_COLOR_2_TRANS_20: CHART_COLOR_2;
+    CHART_COLOR_3_TRANS_20: CHART_COLOR_3;
+    CHART_COLOR_4_TRANS_20: CHART_COLOR_4;
+    CHART_COLOR_5_TRANS_20: CHART_COLOR_5;
+    CHART_COLOR_6_TRANS_20: CHART_COLOR_6;
+    CHART_COLOR_7_TRANS_20: CHART_COLOR_7;
+    CHART_COLOR_8_TRANS_20: CHART_COLOR_8;
+    CHART_COLOR_1_TRANS_70: CHART_COLOR_1;
+    CHART_COLOR_2_TRANS_70: CHART_COLOR_2;
+    CHART_COLOR_3_TRANS_70: CHART_COLOR_3;
+    CHART_COLOR_4_TRANS_70: CHART_COLOR_4;
+    CHART_COLOR_5_TRANS_70: CHART_COLOR_5;
+    CHART_COLOR_6_TRANS_70: CHART_COLOR_6;
+    CHART_COLOR_7_TRANS_70: CHART_COLOR_7;
+    CHART_COLOR_8_TRANS_70: CHART_COLOR_8;
+}
+
+.chart-series-area-fill {
+    -fx-opacity: 0.2;
+}
+
+.default-color0.chart-line-symbol,
+.default-color0.chart-area-symbol {
+    -fx-background-color: CHART_COLOR_1, -island-bg;
+}
+
+.default-color1.chart-line-symbol,
+.default-color1.chart-area-symbol {
+    -fx-background-color: CHART_COLOR_2, -island-bg;
+}
+
+.default-color2.chart-line-symbol,
+.default-color2.chart-area-symbol {
+    -fx-background-color: CHART_COLOR_3, -island-bg;
+}
+
+.default-color3.chart-line-symbol,
+.default-color3.chart-area-symbol {
+    -fx-background-color: CHART_COLOR_4, -island-bg;
+}
+
+.default-color4.chart-line-symbol,
+.default-color4.chart-area-symbol {
+    -fx-background-color: CHART_COLOR_5, -island-bg;
+}
+
+.default-color5.chart-line-symbol,
+.default-color5.chart-area-symbol,
+.default-color5.chart-symbol {
+    -fx-background-color: CHART_COLOR_6, -island-bg;
+}
+
+.default-color6.chart-line-symbol,
+.default-color6.chart-area-symbol,
+.default-color6.chart-symbol {
+    -fx-background-color: CHART_COLOR_7, -island-bg;
+}
+
+.default-color7.chart-line-symbol,
+.default-color7.chart-area-symbol,
+.default-color7.chart-symbol {
+    -fx-background-color: CHART_COLOR_8, -island-bg;
+}
+
+.chart-bubble {
+    -fx-background-color: -island-bg, -fx-bubble-fill;
+    -fx-background-insets: 0, 1;
+}
+
+.chart-bar {
+    -fx-background-color: -fx-bar-fill;
+}
+
+.chart-pie {
+    -fx-background-color: -fx-pie-color;
+}
+
+.chart-pie-label-line {
+    -fx-stroke: -control-border;
 }
 
 .hyperlink {
