@@ -60,6 +60,7 @@ import javafx.scene.paint.Color;
 import com.chavaillaz.javafx.islands.action.Action;
 import com.chavaillaz.javafx.islands.action.ActionButtons;
 import com.chavaillaz.javafx.islands.action.ActionGroup;
+import com.chavaillaz.javafx.islands.action.ActionSeparator;
 import com.chavaillaz.javafx.islands.control.Banner;
 import com.chavaillaz.javafx.islands.control.Breadcrumbs;
 import com.chavaillaz.javafx.islands.control.EmptyState;
@@ -156,10 +157,12 @@ final class ControlGallery {
                 .handler(() -> filtered.set(!filtered.get())).build();
         SimpleObjectProperty<String> branch = new SimpleObjectProperty<>("main");
         ActionGroup branches = ActionGroup.of("Branch", branch("main", branch), branch("release", branch));
+        ActionGroup runs = ActionGroup.of("Run Options", action("Run Tests", Icons.RUN),
+                action("Run Showcase", Icons.RUN), ActionSeparator.INSTANCE, action("Stop", Icons.STOP));
         HBox actions = new HBox(2, ActionButtons.create(action("Add", Icons.ADD)),
                 ActionButtons.create(action("Edit", Icons.EDIT)), ActionButtons.create(action("Copy", Icons.COPY)),
                 ActionButtons.create(action("Delete", Icons.DELETE)), ActionButtons.create(filter),
-                ActionButtons.createDropdown(branches));
+                ActionButtons.createSplit(action("Run", Icons.RUN), runs), ActionButtons.createDropdown(branches));
         return new VBox(10, new HBox(8, save, new Button("Cancel"), disabled),
                 new HBox(8, bold, new ToggleButton("Italic"), export, run),
                 actions, new Hyperlink("Read the documentation"));

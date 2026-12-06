@@ -137,6 +137,7 @@ A node telling how things stand carries the pseudo-class of its `Tone`: `:neutra
 | a popover                           | `.popover`, `.popover-title`                                                        |
 | a toast                             | `.toast` and its tone, its icon `.toast-icon`, its text `.toast-text`               |
 | a button of an action               | `.action-button`, a dropdown `.dropdown-button`                                     |
+| a button joined to a menu           | `.split-button`, around the button of the action and its arrow `.split-arrow`       |
 | an icon                             | `.icon` and the one of its name, such as `.icon-save`, its outline `.icon-shape`    |
 | an input failing validation         | `:error` or `:warning`                                                              |
 | the tooltip telling the problem     | `.validation-tooltip`, and `.error` or `.warning`                                   |

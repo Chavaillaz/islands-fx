@@ -322,6 +322,45 @@
     -fx-stroke: -icon-muted;
 }
 
+/*
+ * The button of an action joined to an arrow opening a menu (see ActionButtons.createSplit): both light up while either
+ * is hovered, the gap between them showing where they part
+ */
+.split-button {
+    -fx-spacing: 1px;
+}
+
+.split-button > .action-button {
+    -fx-background-radius: 4px 0 0 4px;
+}
+
+.split-button > .split-arrow {
+    -fx-background-radius: 0 4px 4px 0;
+    -fx-padding: 3px 0 3px 0;
+}
+
+.split-button:hover > .action-button {
+    -fx-background-color: -toolbar-hovered;
+}
+
+.split-button > .action-button:armed,
+.split-button > .action-button:selected {
+    -fx-background-color: -toolbar-pressed;
+}
+
+.split-arrow > .icon > .icon-shape {
+    -fx-stroke: -icon-muted;
+}
+
+.main-toolbar .split-button > .action-button {
+    -fx-background-radius: 6px 0 0 6px;
+}
+
+.main-toolbar .split-button > .split-arrow {
+    -fx-background-radius: 0 6px 6px 0;
+    -fx-padding: 5px 1px 5px 1px;
+}
+
 .stripe {
     -fx-padding: 0 5px 0 5px;
 }

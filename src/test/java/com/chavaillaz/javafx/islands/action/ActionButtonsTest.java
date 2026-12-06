@@ -2,6 +2,7 @@ package com.chavaillaz.javafx.islands.action;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.within;
 
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -11,6 +12,7 @@ import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -175,6 +177,61 @@ class ActionButtonsTest {
                     .singleElement()
                     .satisfies(menu -> assertThat(((ContextMenu) menu).getItems()).hasSize(3));
             button.fire();
+            assertThat(Window.getWindows()).noneMatch(ContextMenu.class::isInstance);
+        } finally {
+            stage.hide();
+        }
+    }
+
+    @Test
+    @DisplayName("Joins the button of an action to an arrow opening the menu of a group, while the action is disabled")
+    void joinsActionToMenu() {
+        SimpleBooleanProperty performed = new SimpleBooleanProperty();
+        SimpleBooleanProperty running = new SimpleBooleanProperty();
+        Action run = Action.builder("run.run", "Run").icon(Icons.RUN).disabled(running)
+                .handler(() -> performed.set(true)).build();
+        Action tests = Action.builder("run.tests", "Run All Tests").handler(() -> { }).build();
+        ActionGroup options = ActionGroup.of("Run Options", tests);
+        HBox split = ActionButtons.createSplit(run, options);
+
+        assertThat(split.getStyleClass()).containsExactly("split-button");
+        assertThat(split.getChildren()).hasSize(2);
+        ButtonBase button = (ButtonBase) split.getChildren().getFirst();
+        Button arrow = (Button) split.getChildren().getLast();
+        assertThat(ActionButtons.getAction(button)).isSameAs(run);
+        assertThat(button.getTooltip().getText()).isEqualTo("Run");
+        assertThat(arrow.getStyleClass()).containsExactly("action-button", "split-arrow");
+        assertThat(arrow.getGraphic()).isInstanceOfSatisfying(IconView.class,
+                icon -> assertThat(icon.getIcon()).isEqualTo(Icons.CHEVRON_DOWN));
+        assertThat(arrow.getTooltip().getText()).isEqualTo("Run Options");
+        assertThat(arrow.getAccessibleText()).isEqualTo("Run Options");
+        assertThat(arrow.isFocusTraversable()).isFalse();
+
+        button.fire();
+        assertThat(performed.get()).isTrue();
+        options.setText("More Runs");
+        assertThat(arrow.getTooltip().getText()).isEqualTo("More Runs");
+        running.set(true);
+        assertThat(button.isDisable()).isTrue();
+        assertThat(arrow.isDisable()).isFalse();
+
+        Stage stage = new Stage();
+        stage.setScene(new Scene(new StackPane(split), 200, 100));
+        stage.show();
+        try {
+            assertThat(split.getHeight()).isEqualTo(button.getHeight());
+            arrow.fire();
+            assertThat(Window.getWindows()).filteredOn(ContextMenu.class::isInstance)
+                    .singleElement()
+                    .satisfies(menu -> {
+                        assertThat(((ContextMenu) menu).getItems())
+                                .singleElement()
+                                .satisfies(item -> assertThat(item.getText()).isEqualTo("Run All Tests"));
+                        // The menu lines up with the button rather than the arrow
+                        assertThat(((ContextMenu) menu).getAnchorX())
+                                .isCloseTo(button.localToScreen(0, 0).getX(), within(0.5));
+                    });
+            arrow.fire();
             assertThat(Window.getWindows()).noneMatch(ContextMenu.class::isInstance);
         } finally {
             stage.hide();

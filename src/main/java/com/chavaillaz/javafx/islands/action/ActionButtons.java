@@ -14,6 +14,8 @@ import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 
 import org.jspecify.annotations.Nullable;
 
@@ -148,8 +150,37 @@ public final class ActionButtons {
         configure(button, icon, iconSize);
         button.setTooltip(new Tooltip(text));
         button.setAccessibleText(text);
-        button.setOnAction(event -> toggle(menu, button));
+        button.setOnAction(event -> toggle(menu, button, 0));
         return button;
+    }
+
+    /**
+     * Creates a toolbar button performing an action, joined to an arrow opening the menu of a group below them, such as
+     * the other ways to run an application. The arrow opens the menu while the action is disabled, its tooltip giving
+     * the text of the group.
+     *
+     * @param action the action the button performs
+     * @param group  the group, whose elements the menu shows
+     * @return the button of the action then the arrow, in a row carrying the style class {@code split-button}, the
+     * arrow carrying the style classes {@code action-button} and {@code split-arrow}
+     */
+    public static HBox createSplit(Action action, ActionGroup group) {
+        ContextMenu menu = ActionMenus.createContextMenu(group);
+        ButtonBase button = create(action);
+        Button arrow = new Button();
+        configure(arrow, Icons.CHEVRON_DOWN, IconView.GRID);
+        arrow.getStyleClass().add("split-arrow");
+        Tooltip tooltip = new Tooltip();
+        tooltip.textProperty().bind(group.textProperty());
+        arrow.setTooltip(tooltip);
+        arrow.accessibleTextProperty().bind(group.textProperty());
+        // The menu belongs to the arrow, so that a click on the button hides it, and lines up with the button
+        arrow.setOnAction(event -> toggle(menu, arrow, button.getLayoutX() - arrow.getLayoutX()));
+        HBox split = new HBox(button, arrow);
+        split.getStyleClass().add("split-button");
+        // A toolbar centers the row at the height of its buttons rather than stretching it
+        split.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        return split;
     }
 
     /**
@@ -183,7 +214,7 @@ public final class ActionButtons {
         button.accessibleTextProperty().bind(group.textProperty());
         button.setMnemonicParsing(false);
         button.setFocusTraversable(false);
-        button.setOnAction(event -> toggle(menu, button));
+        button.setOnAction(event -> toggle(menu, button, 0));
         return button;
     }
 
@@ -223,13 +254,14 @@ public final class ActionButtons {
     }
 
     /**
-     * Opens a menu below its button, or hides it when it shows: a click on the button owning a menu leaves it showing.
+     * Opens a menu below its button, its left edge shifted by a distance, or hides it when it shows: a click on the
+     * button owning a menu leaves it showing.
      */
-    private static void toggle(ContextMenu menu, ButtonBase button) {
+    private static void toggle(ContextMenu menu, ButtonBase button, double shift) {
         if (menu.isShowing()) {
             menu.hide();
         } else {
-            menu.show(button, Side.BOTTOM, 0, 4);
+            menu.show(button, Side.BOTTOM, shift, 4);
         }
     }
 

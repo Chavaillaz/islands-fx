@@ -45,6 +45,7 @@ import javafx.scene.control.TreeView;
 import javafx.scene.control.skin.DatePickerSkin;
 import javafx.scene.image.PixelReader;
 import javafx.scene.layout.BackgroundFill;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -67,6 +68,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.chavaillaz.javafx.islands.JavaFxExtension;
 import com.chavaillaz.javafx.islands.action.Action;
 import com.chavaillaz.javafx.islands.action.ActionButtons;
+import com.chavaillaz.javafx.islands.action.ActionGroup;
 import com.chavaillaz.javafx.islands.control.Banner;
 import com.chavaillaz.javafx.islands.control.Popover;
 import com.chavaillaz.javafx.islands.control.SegmentedButton;
@@ -243,6 +245,30 @@ class BaseStylesheetTest {
         table.getSelectionModel().select(0);
         rows.get(0).applyCss();
         assertThat(fills(rows.get(0))).containsExactly(color(scene, "-selection-inactive"));
+    }
+
+    @Test
+    @DisplayName("Lights both parts of a split button while either is hovered, the one pressed darker")
+    void lightsSplitButtonAsOne() {
+        HBox split = ActionButtons.createSplit(Action.builder("test.run", "Run").icon(Icons.RUN).handler(() -> { })
+                .build(), ActionGroup.of("Run Options"));
+        Scene scene = themed(ThemeMode.LIGHT, split);
+        Region button = (Region) split.getChildren().getFirst();
+        Region arrow = (Region) split.getChildren().getLast();
+        assertThat(fills(button)).containsOnly(Color.TRANSPARENT);
+        assertThat(fills(arrow)).containsOnly(Color.TRANSPARENT);
+
+        split.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), true);
+        split.applyCss();
+        assertThat(fills(button)).containsExactly(color(scene, "-toolbar-hovered"));
+        assertThat(fills(arrow)).containsExactly(color(scene, "-toolbar-hovered"));
+
+        arrow.pseudoClassStateChanged(PseudoClass.getPseudoClass("armed"), true);
+        arrow.applyCss();
+        assertThat(fills(button)).containsExactly(color(scene, "-toolbar-hovered"));
+        assertThat(fills(arrow)).containsExactly(color(scene, "-toolbar-pressed"));
+        assertThat(button.getBackground().getFills().getFirst().getRadii().getTopRightHorizontalRadius()).isZero();
+        assertThat(arrow.getBackground().getFills().getFirst().getRadii().getTopLeftHorizontalRadius()).isZero();
     }
 
     @Test

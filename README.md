@@ -352,6 +352,8 @@ A few controls complete those of JavaFX:
 - `Toast`: a short message over the bottom of a window, tinted after its tone, going away by itself.
 - `ActionButtons.createDropdown(group)`: a toolbar button opening the menu of a group, showing its toggle action
   selected, such as the configuration an application runs.
+- `ActionButtons.createSplit(action, group)`: a toolbar button performing an action, joined to an arrow opening the
+  menu of a group, such as the other ways to run an application.
 
 Like the workbench, its main toolbar and its status bar, they are controls of JavaFX: an application changes them
 through their properties, and styles them through the colors, style classes and pseudo-classes of the
