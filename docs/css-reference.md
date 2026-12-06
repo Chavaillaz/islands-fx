@@ -102,7 +102,7 @@ A node telling how things stand carries the pseudo-class of its `Tone`: `:neutra
 | the tabs of the content             | `.content-tabs`, the bar of their actions `.content-tabs-actions`                   |
 | an editor tab                       | `.tab`, `.pinned` while pinned, `.modified` while holding changes not saved         |
 | the status bar                      | `.status-bar`, its widgets `.status-widgets`                                        |
-| the path of the status bar          | `.breadcrumbs`, `.breadcrumb`, `.breadcrumb-separator`                              |
+| the path of the status bar          | the breadcrumbs, `.status-bar .breadcrumbs`                                         |
 | the status of a task                | `.task-status`, `:running` or `:failed`                                             |
 | the background tasks                | `.background-tasks`, its button `.background-tasks-summary`                         |
 | how many other tasks run            | `.background-tasks-others`                                                          |
@@ -120,6 +120,8 @@ A node telling how things stand carries the pseudo-class of its `Tone`: `:neutra
 | Control                             | Style classes and pseudo-classes                                                    |
 |-------------------------------------|-------------------------------------------------------------------------------------|
 | a badge                             | `.badge` and its tone                                                               |
+| breadcrumbs                         | `.breadcrumbs`, an item `.breadcrumb`, the last one `:current`                      |
+| the other parts of breadcrumbs      | `.breadcrumb-separator`, the button of the hidden items `.breadcrumb-overflow`      |
 | a banner                            | `.banner` and its tone                                                              |
 | the parts of a banner               | `.banner-icon`, `.banner-text`, `.banner-action`, `.banner-close`                   |
 | an empty state                      | `.empty-state`, `.empty-state-title`, `.empty-state-text`                           |

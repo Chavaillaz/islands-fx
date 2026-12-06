@@ -55,6 +55,7 @@ import com.chavaillaz.javafx.islands.action.Action;
 import com.chavaillaz.javafx.islands.action.ActionButtons;
 import com.chavaillaz.javafx.islands.action.ActionGroup;
 import com.chavaillaz.javafx.islands.control.Banner;
+import com.chavaillaz.javafx.islands.control.Breadcrumbs;
 import com.chavaillaz.javafx.islands.control.EmptyState;
 import com.chavaillaz.javafx.islands.control.SearchField;
 import com.chavaillaz.javafx.islands.control.SegmentedButton;
@@ -109,6 +110,7 @@ final class ControlGallery {
         grid.add(section("Switches", switches()), 0, 4);
         grid.add(section("Segmented buttons", segmentedButtons()), 1, 4);
         grid.add(section("Banners", banners()), 2, 4, 2, 1);
+        grid.add(section("Breadcrumbs", breadcrumbs()), 0, 5, 2, 1);
         for (int index = 0; index < COLUMNS; index++) {
             ColumnConstraints column = new ColumnConstraints();
             column.setPercentWidth(100.0 / COLUMNS);
@@ -369,6 +371,20 @@ final class ControlGallery {
         failed.getActions().add(action("Retry", Icons.REFRESH));
         return new VBox(8, new Banner(Tone.INFO, "Orders placed after 16:00 ship the next day"), stale, failed,
                 new Banner(Tone.SUCCESS, "Every order of November is paid"));
+    }
+
+    private static Node breadcrumbs() {
+        List<String> path = List.of("Orders", "2026", "November", "Express", "SO-10042");
+        Breadcrumbs<String> full = new Breadcrumbs<>();
+        full.getItems().setAll(path);
+        full.setIconFactory(item -> item.startsWith("SO-") ? Icons.RECORD : Icons.FOLDER);
+        // Going to an item keeps the path up to it, as a file browser does
+        full.setOnNavigate(item -> full.getItems().remove(full.getItems().indexOf(item) + 1, full.getItems().size()));
+        Breadcrumbs<String> narrow = new Breadcrumbs<>();
+        narrow.getItems().setAll(path);
+        narrow.setOnNavigate(item -> { });
+        narrow.setMaxWidth(200);
+        return new VBox(10, full, narrow);
     }
 
     private static Action branch(String name, SimpleObjectProperty<String> branch) {

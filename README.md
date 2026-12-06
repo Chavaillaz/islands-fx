@@ -342,6 +342,8 @@ A few controls complete those of JavaFX:
 
 - `Badge`: a short text tinted after its tone, such as the status of a record.
 - `Banner`: a bar telling something about its view, tinted after its tone, with links to its actions, closable.
+- `Breadcrumbs`: the path to what a view shows, each item leading back to it, the middle ones folded into a menu
+  short of room. The status bar shows its path with them.
 - `EmptyState`: what an area shows while it has nothing to show, with links to the actions filling it.
 - `SearchField`: a text field between a magnifier and a button clearing it, as the escape key does.
 - `ToggleSwitch`: a switch turning something on or off, its text before its track.
@@ -417,6 +419,10 @@ property:
     <ToggleButton text="Grid"/>
 </SegmentedButton>
 <EmptyState title="No record selected" text="Select a record to see its details here"/>
+<Breadcrumbs>
+    <String fx:value="Orders"/>
+    <String fx:value="SO-10042"/>
+</Breadcrumbs>
 <Button fx:id="saveButton" text="Save"/>
 ```
 

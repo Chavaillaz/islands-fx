@@ -149,11 +149,6 @@
     -fx-text-fill: -text-muted;
 }
 
-.breadcrumbs {
-    -fx-alignment: center-left;
-    -fx-spacing: 2px;
-}
-
 .status-widgets {
     -fx-alignment: center-right;
     -fx-spacing: 16px;
@@ -1609,6 +1604,36 @@
 
 .empty-state-shortcut {
     -fx-text-fill: -text-link;
+}
+
+/* The path leading to what a view shows, its last item standing for the view (see Breadcrumbs) */
+.breadcrumb,
+.breadcrumb-overflow {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px;
+    -fx-padding: 2px 4px 2px 4px;
+    -fx-graphic-text-gap: 4px;
+    -fx-text-fill: -text-muted;
+}
+
+Button.breadcrumb:hover,
+.breadcrumb-overflow:hover {
+    -fx-background-color: -toolbar-hovered;
+    -fx-text-fill: -text-default;
+}
+
+Button.breadcrumb:armed,
+.breadcrumb-overflow:armed {
+    -fx-background-color: -toolbar-pressed;
+}
+
+.breadcrumb:current {
+    -fx-text-fill: -text-default;
+}
+
+/* The path of the status bar stays muted to its end, as the other texts of the bar */
+.status-bar .breadcrumb:current {
+    -fx-text-fill: -text-muted;
 }
 
 /* ------------------------------------------------------------------------------------------- Text classes */

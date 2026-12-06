@@ -699,7 +699,7 @@ class WorkbenchTest {
         assertThat(statusBar.getStyleClass()).contains("status-bar");
         assertThat(statusBar.lookupAll(".breadcrumb")).extracting(node -> ((Label) node).getText())
                 .containsExactly("Orders", "SO-10042");
-        assertThat(statusBar.lookupAll(".breadcrumb-separator")).hasSize(1);
+        assertThat(statusBar.lookupAll(".breadcrumb-separator")).filteredOn(Node::isVisible).hasSize(1);
         assertThat(count.getParent().getStyleClass()).contains("status-widgets");
 
         statusBar.getPath().clear();

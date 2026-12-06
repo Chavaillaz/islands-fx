@@ -10,12 +10,12 @@ import javafx.scene.control.Control;
 import javafx.scene.control.Skin;
 
 /**
- * The bar along the bottom of the window: the path to what the window shows on the left, as breadcrumbs, and the
- * widgets telling how things stand on the right.
+ * The bar along the bottom of the window: the path to what the window shows on the left, as
+ * {@link com.chavaillaz.javafx.islands.control.Breadcrumbs breadcrumbs}, and the widgets telling how things stand on
+ * the right.
  * <p>
- * It carries the style class {@code status-bar}, its breadcrumbs {@code breadcrumb}, the chevrons between them
- * {@code breadcrumb-separator}, and the group of its widgets {@code status-widgets}. The workbench creates its own,
- * which the application fills from its code.
+ * It carries the style class {@code status-bar}, its path those of the breadcrumbs, and the group of its widgets
+ * {@code status-widgets}. The workbench creates its own, which the application fills from its code.
  */
 public final class StatusBar extends Control {
 

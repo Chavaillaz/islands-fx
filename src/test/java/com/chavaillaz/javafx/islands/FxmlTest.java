@@ -25,6 +25,7 @@ import com.chavaillaz.javafx.islands.action.ActionButtons;
 import com.chavaillaz.javafx.islands.action.ActionMenus;
 import com.chavaillaz.javafx.islands.control.Badge;
 import com.chavaillaz.javafx.islands.control.Banner;
+import com.chavaillaz.javafx.islands.control.Breadcrumbs;
 import com.chavaillaz.javafx.islands.control.EmptyState;
 import com.chavaillaz.javafx.islands.control.SegmentedButton;
 import com.chavaillaz.javafx.islands.control.ToggleSwitch;
@@ -44,6 +45,7 @@ class FxmlTest {
     /** The FXML of the README, which every control it declares must load from. */
     private static final String FXML = """
             <?xml version="1.0" encoding="UTF-8"?>
+            <?import java.lang.String?>
             <?import javafx.scene.control.Button?>
             <?import javafx.scene.control.Label?>
             <?import javafx.scene.control.Menu?>
@@ -57,6 +59,7 @@ class FxmlTest {
             <?import com.chavaillaz.javafx.islands.action.ActionSeparator?>
             <?import com.chavaillaz.javafx.islands.control.Badge?>
             <?import com.chavaillaz.javafx.islands.control.Banner?>
+            <?import com.chavaillaz.javafx.islands.control.Breadcrumbs?>
             <?import com.chavaillaz.javafx.islands.control.EmptyState?>
             <?import com.chavaillaz.javafx.islands.control.SegmentedButton?>
             <?import com.chavaillaz.javafx.islands.control.ToggleSwitch?>
@@ -109,6 +112,10 @@ class FxmlTest {
                     <ToggleButton text="Grid"/>
                 </SegmentedButton>
                 <EmptyState title="No record selected" text="Select a record to see its details here"/>
+                <Breadcrumbs>
+                    <String fx:value="Orders"/>
+                    <String fx:value="SO-10042"/>
+                </Breadcrumbs>
                 <Button fx:id="saveButton" text="Save"/>
             </VBox>
             """;
@@ -152,6 +159,8 @@ class FxmlTest {
                         .containsExactly("List", "Grid"));
         assertThat(root.getChildren().get(8)).isInstanceOfSatisfying(EmptyState.class,
                 empty -> assertThat(empty.getTitle()).isEqualTo("No record selected"));
+        assertThat(root.getChildren().get(9)).isInstanceOf(Breadcrumbs.class);
+        assertThat(((Breadcrumbs<?>) root.getChildren().get(9)).getItems()).hasToString("[Orders, SO-10042]");
     }
 
     @Test
