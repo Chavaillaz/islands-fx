@@ -45,6 +45,8 @@ public final class Toast extends PopupControl {
     public Toast() {
         getStyleClass().add("toast");
         setAnchorLocation(AnchorLocation.CONTENT_TOP_LEFT);
+        // A popup hiding on Escape takes the key from the controls of its window
+        setHideOnEscape(false);
         timer.setOnFinished(event -> hide());
         // Handled rather than set, the application keeping onHidden for itself
         addEventHandler(WindowEvent.WINDOW_HIDDEN, event -> {

@@ -4,12 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.offset;
 
+import java.util.ArrayList;
+import java.util.List;
 import javafx.animation.PauseTransition;
 import javafx.css.PseudoClass;
 import javafx.event.ActionEvent;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
@@ -125,6 +129,21 @@ class ToastTest {
         stage.hide();
         assertThat(second.isShowing()).isFalse();
         assertThat(stage.getProperties()).doesNotContainKey(Toast.class);
+    }
+
+    @Test
+    @DisplayName("Leaves the Escape key to its window")
+    void leavesEscapeToWindow() {
+        List<KeyCode> pressed = new ArrayList<>();
+        Node root = stage.getScene().getRoot();
+        root.addEventHandler(KeyEvent.KEY_PRESSED, event -> pressed.add(event.getCode()));
+        Toast toast = Toast.show(stage, "Copied", Tone.NEUTRAL);
+
+        root.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.ESCAPE, false, false, false, false));
+
+        assertThat(pressed).containsExactly(KeyCode.ESCAPE);
+        assertThat(toast.isShowing()).isTrue();
+        toast.hide();
     }
 
     @Test
