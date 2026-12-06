@@ -10,7 +10,7 @@
  *     window</li>
  *     <li>{@link com.chavaillaz.javafx.islands.icon}: the icons, outlines colored by the theme</li>
  *     <li>{@link com.chavaillaz.javafx.islands.control}: controls completing those of JavaFX, such as badges, banners,
- *     breadcrumbs, switches, segmented buttons and popovers, and the marks of validation</li>
+ *     breadcrumbs, switches, segmented buttons, popovers and toasts, and the marks of validation</li>
  * </ul>
  * The controls of the module are styled through the colors, style classes and pseudo-classes its stylesheets name,
  * which the styling reference of the README lists: their skins are internal, and may change from one release to the

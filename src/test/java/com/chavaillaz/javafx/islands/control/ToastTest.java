@@ -1,0 +1,148 @@
+package com.chavaillaz.javafx.islands.control;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.offset;
+
+import javafx.animation.PauseTransition;
+import javafx.css.PseudoClass;
+import javafx.event.ActionEvent;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
+import javafx.util.Duration;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import com.chavaillaz.javafx.islands.JavaFxExtension;
+import com.chavaillaz.javafx.islands.icon.IconView;
+import com.chavaillaz.javafx.islands.icon.Icons;
+
+@ExtendWith(JavaFxExtension.class)
+@DisplayName("Toast")
+class ToastTest {
+
+    private final Stage stage = new Stage();
+
+    ToastTest() {
+        stage.setScene(new Scene(new StackPane(), 600, 400));
+        stage.setX(100);
+        stage.setY(50);
+        stage.show();
+    }
+
+    @AfterEach
+    void hideWindow() {
+        stage.hide();
+    }
+
+    private static void end(Toast toast) {
+        PauseTransition timer = toast.getTimer();
+        assertThat(timer).isNotNull();
+        timer.getOnFinished().handle(new ActionEvent());
+    }
+
+    @Test
+    @DisplayName("Shows its text beside the icon of its tone, centered over the bottom of its window")
+    void showsCenteredOverBottom() {
+        Toast toast = Toast.show(stage, "Copied to the clipboard", Tone.SUCCESS);
+
+        assertThat(toast.isShowing()).isTrue();
+        Node root = toast.getSkin().getNode();
+        assertThat(root.getStyleClass()).contains("toast");
+        assertThat(root.getPseudoClassStates()).contains(PseudoClass.getPseudoClass("success"));
+        assertThat(((Label) root.lookup(".toast-text")).getText()).isEqualTo("Copied to the clipboard");
+        assertThat(((IconView) root.lookup(".toast-icon")).getIcon()).isEqualTo(Icons.SUCCESS);
+        double width = toast.prefWidth(-1);
+        assertThat(toast.getAnchorX()).isCloseTo(stage.getX() + (stage.getWidth() - width) / 2,
+                offset(0.5));
+        assertThat(toast.getAnchorY() + toast.prefHeight(-1))
+                .isCloseTo(stage.getY() + stage.getHeight() - Toast.MARGIN, offset(0.5));
+        toast.hide();
+    }
+
+    @Test
+    @DisplayName("Follows its text and tone while showing")
+    void followsTextAndTone() {
+        Toast toast = Toast.show(stage, "Saving", Tone.INFO);
+
+        toast.setText("Could not save");
+        toast.setTone(Tone.DANGER);
+
+        Node root = toast.getSkin().getNode();
+        assertThat(((Label) root.lookup(".toast-text")).getText()).isEqualTo("Could not save");
+        assertThat(root.getPseudoClassStates()).contains(PseudoClass.getPseudoClass("danger"))
+                .doesNotContain(PseudoClass.getPseudoClass("info"));
+        assertThat(((IconView) root.lookup(".toast-icon")).getIcon()).isEqualTo(Icons.ERROR);
+        toast.toneProperty().set(null);
+        assertThat(toast.getTone()).isEqualTo(Tone.NEUTRAL);
+        toast.hide();
+    }
+
+    @Test
+    @DisplayName("Hides once its duration is over, or once clicked")
+    void hidesAfterDurationOrClick() {
+        Toast toast = Toast.show(stage, "Copied", Tone.NEUTRAL);
+        assertThat(toast.getTimer().getDuration()).isEqualTo(Toast.DEFAULT_DURATION);
+        end(toast);
+        assertThat(toast.isShowing()).isFalse();
+
+        Toast clicked = Toast.show(stage, "Copied", Tone.NEUTRAL);
+        clicked.getSkin().getNode().fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED, 0, 0, 0, 0,
+                MouseButton.PRIMARY, 1, false, false, false, false, true, false, false, false, false, false, null));
+        assertThat(clicked.isShowing()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Stays until clicked when its duration is indefinite")
+    void staysWhenIndefinite() {
+        Toast toast = new Toast("Offline", Tone.WARNING);
+        toast.setDuration(Duration.INDEFINITE);
+        toast.show(stage);
+
+        assertThat(toast.getTimer()).isNull();
+        assertThat(toast.isShowing()).isTrue();
+        toast.hide();
+    }
+
+    @Test
+    @DisplayName("Replaces the toast its window showed, and hides along with its window")
+    void replacesFormerToast() {
+        Toast first = Toast.show(stage, "First", Tone.NEUTRAL);
+        Toast second = Toast.show(stage, "Second", Tone.NEUTRAL);
+
+        assertThat(first.isShowing()).isFalse();
+        assertThat(second.isShowing()).isTrue();
+        assertThat(stage.getProperties()).containsEntry(Toast.class, second);
+
+        stage.hide();
+        assertThat(second.isShowing()).isFalse();
+        assertThat(stage.getProperties()).doesNotContainKey(Toast.class);
+    }
+
+    @Test
+    @DisplayName("Takes the stylesheets of its window, as a menu does")
+    void takesStylesheetsOfWindow() {
+        stage.getScene().getStylesheets().add("feature.css");
+
+        Toast toast = Toast.show(stage, "Copied", Tone.NEUTRAL);
+
+        assertThat(toast.getScene().getStylesheets()).containsExactly("feature.css");
+        toast.hide();
+    }
+
+    @Test
+    @DisplayName("Refuses a window not showing")
+    void refusesWindowNotShowing() {
+        stage.hide();
+
+        assertThatIllegalStateException().isThrownBy(() -> Toast.show(stage, "Copied", Tone.NEUTRAL));
+    }
+}

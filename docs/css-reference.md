@@ -69,7 +69,7 @@ the background of the row, so that the row under the mouse and the selection sti
 ## Tones
 
 A node telling how things stand carries the pseudo-class of its `Tone`: `:neutral`, `:info`, `:success`, `:warning` or
-`:danger`. Badges, banners, notifications and the rows tinted by `ToneRows` carry them.
+`:danger`. Badges, banners, notifications, toasts and the rows tinted by `ToneRows` carry them.
 
 ## Style classes for the nodes of the application
 
@@ -130,6 +130,7 @@ A node telling how things stand carries the pseudo-class of its `Tone`: `:neutra
 | a switch                            | `.toggle-switch`, `:selected` while on, `.toggle-switch-track`, `.toggle-switch-thumb` |
 | segmented buttons                   | `.segmented-button`, around the toggle buttons it joins                             |
 | a popover                           | `.popover`, `.popover-title`                                                        |
+| a toast                             | `.toast` and its tone, its icon `.toast-icon`, its text `.toast-text`               |
 | a button of an action               | `.action-button`, a dropdown `.dropdown-button`                                     |
 | an icon                             | `.icon` and the one of its name, such as `.icon-save`, its outline `.icon-shape`    |
 | an input failing validation         | `:error` or `:warning`                                                              |

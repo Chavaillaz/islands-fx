@@ -59,6 +59,7 @@ import com.chavaillaz.javafx.islands.control.Breadcrumbs;
 import com.chavaillaz.javafx.islands.control.EmptyState;
 import com.chavaillaz.javafx.islands.control.SearchField;
 import com.chavaillaz.javafx.islands.control.SegmentedButton;
+import com.chavaillaz.javafx.islands.control.Toast;
 import com.chavaillaz.javafx.islands.control.ToggleSwitch;
 import com.chavaillaz.javafx.islands.control.Tone;
 import com.chavaillaz.javafx.islands.control.ToneRows;
@@ -111,6 +112,7 @@ final class ControlGallery {
         grid.add(section("Segmented buttons", segmentedButtons()), 1, 4);
         grid.add(section("Banners", banners()), 2, 4, 2, 1);
         grid.add(section("Breadcrumbs", breadcrumbs()), 0, 5, 2, 1);
+        grid.add(section("Toasts", toasts()), 2, 5, 2, 1);
         for (int index = 0; index < COLUMNS; index++) {
             ColumnConstraints column = new ColumnConstraints();
             column.setPercentWidth(100.0 / COLUMNS);
@@ -385,6 +387,15 @@ final class ControlGallery {
         narrow.setOnNavigate(item -> { });
         narrow.setMaxWidth(200);
         return new VBox(10, full, narrow);
+    }
+
+    private static Node toasts() {
+        Button copied = new Button("Copy the number");
+        copied.setOnAction(event -> Toast.show(copied.getScene().getWindow(), "Copied to the clipboard", Tone.SUCCESS));
+        Button failed = new Button("Pay the order");
+        failed.setOnAction(event -> Toast.show(failed.getScene().getWindow(), "The payment service did not answer",
+                Tone.DANGER));
+        return new HBox(8, copied, failed);
     }
 
     private static Action branch(String name, SimpleObjectProperty<String> branch) {

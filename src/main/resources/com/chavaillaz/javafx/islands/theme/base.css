@@ -250,27 +250,32 @@
 }
 
 .notification:neutral .notification-icon .icon-shape,
-.banner:neutral .banner-icon .icon-shape {
+.banner:neutral .banner-icon .icon-shape,
+.toast:neutral .toast-icon .icon-shape {
     -fx-stroke: -icon-muted;
 }
 
 .notification:info .notification-icon .icon-shape,
-.banner:info .banner-icon .icon-shape {
+.banner:info .banner-icon .icon-shape,
+.toast:info .toast-icon .icon-shape {
     -fx-stroke: -icon-blue;
 }
 
 .notification:success .notification-icon .icon-shape,
-.banner:success .banner-icon .icon-shape {
+.banner:success .banner-icon .icon-shape,
+.toast:success .toast-icon .icon-shape {
     -fx-stroke: -tone-success-text;
 }
 
 .notification:warning .notification-icon .icon-shape,
-.banner:warning .banner-icon .icon-shape {
+.banner:warning .banner-icon .icon-shape,
+.toast:warning .toast-icon .icon-shape {
     -fx-stroke: -icon-orange;
 }
 
 .notification:danger .notification-icon .icon-shape,
-.banner:danger .banner-icon .icon-shape {
+.banner:danger .banner-icon .icon-shape,
+.toast:danger .toast-icon .icon-shape {
     -fx-stroke: -text-error;
 }
 
@@ -1569,6 +1574,21 @@
 }
 
 .banner-text {
+    -fx-text-fill: -text-default;
+}
+
+/* A short message over the bottom of a window, going away by itself (see Toast) */
+.toast {
+    -fx-background-color: -notification-border, -notification-bg;
+    -fx-background-insets: 0, 1px;
+    -fx-background-radius: 8px, 7px;
+    -fx-padding: 8px 14px 8px 12px;
+    -fx-spacing: 8px;
+    -fx-alignment: center-left;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 16, 0, 0, 4);
+}
+
+.toast-text {
     -fx-text-fill: -text-default;
 }
 

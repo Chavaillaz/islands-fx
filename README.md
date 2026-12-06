@@ -349,6 +349,7 @@ A few controls complete those of JavaFX:
 - `ToggleSwitch`: a switch turning something on or off, its text before its track.
 - `SegmentedButton`: toggle buttons joined in a row, one of them selected.
 - `Popover`: a panel floating next to a node, below it or on the side the screen leaves room on.
+- `Toast`: a short message over the bottom of a window, tinted after its tone, going away by itself.
 - `ActionButtons.createDropdown(group)`: a toolbar button opening the menu of a group, showing its toggle action
   selected, such as the configuration an application runs.
 
@@ -363,6 +364,8 @@ stale.getActions().add(refresh);
 Popover details = new Popover(customerCard);
 details.setTitle("Customer");
 details.show(customerLink);
+
+Toast.show(window, "Copied to the clipboard", Tone.SUCCESS);
 ```
 
 The rows of a table are tinted after the tone of their item, the row under the mouse and the selection still showing
