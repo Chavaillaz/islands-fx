@@ -2,12 +2,14 @@ package com.chavaillaz.javafx.islands.internal;
 
 import static java.util.Objects.requireNonNull;
 
+import java.lang.System.Logger.Level;
 import java.text.MessageFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -17,6 +19,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * A text is looked up each time a control is made, so that a locale changed before is followed.
  */
 public final class Texts {
+
+    private static final System.Logger LOGGER = System.getLogger(Texts.class.getName());
 
     private static final String BUNDLE = "com.chavaillaz.javafx.islands.internal.messages";
 
@@ -75,13 +79,28 @@ public final class Texts {
     }
 
     /**
-     * Adds the texts of a locale, replacing those added for it before.
+     * Adds the texts of a locale, replacing those added for it before. A key the library does not have, such as one
+     * misspelled, is logged as a warning.
      *
      * @param locale the locale
      * @param texts  the texts, by their key
+     * @throws IllegalArgumentException when a text replacing one with placeholders is not a valid pattern
      */
     public static void add(Locale locale, ResourceBundle texts) {
-        ADDED.put(requireNonNull(locale, "locale"), requireNonNull(texts, "texts"));
+        requireNonNull(locale, "locale");
+        ResourceBundle library = ResourceBundle.getBundle(BUNDLE, Locale.ROOT);
+        Set<String> unknown = new TreeSet<>();
+        for (String key : requireNonNull(texts, "texts").keySet()) {
+            if (!library.containsKey(key)) {
+                unknown.add(key);
+            } else if (library.getString(key).contains("{")) {
+                checkPattern(key, texts.getString(key), locale);
+            }
+        }
+        if (!unknown.isEmpty()) {
+            LOGGER.log(Level.WARNING, "The texts added for {0} have keys unknown to the library: {1}", locale, unknown);
+        }
+        ADDED.put(locale, texts);
     }
 
     /**
@@ -102,6 +121,15 @@ public final class Texts {
         return bundle.getLocale().getLanguage().equals(locale.getLanguage())
                 ? bundle
                 : ResourceBundle.getBundle(BUNDLE, Locale.ROOT);
+    }
+
+    private static void checkPattern(String key, String text, Locale locale) {
+        try {
+            new MessageFormat(text, locale);
+        } catch (IllegalArgumentException failure) {
+            throw new IllegalArgumentException("The text " + key + " added for " + locale + " is not a pattern: "
+                    + failure.getMessage(), failure);
+        }
     }
 
     private static Locale locale() {

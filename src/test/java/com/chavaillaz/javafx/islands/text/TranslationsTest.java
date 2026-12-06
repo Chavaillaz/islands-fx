@@ -2,6 +2,7 @@ package com.chavaillaz.javafx.islands.text;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import java.util.ListResourceBundle;
 import java.util.Locale;
@@ -81,6 +82,26 @@ class TranslationsTest {
 
         Translations.remove(Locale.FRENCH);
         assertThat(Translations.get("toolWindow.hide", Locale.FRENCH)).isEqualTo("Masquer");
+    }
+
+    @Test
+    @DisplayName("Refuses a text that is not the pattern its key needs, keeping the texts added before")
+    void refusesTextNotPattern() {
+        Translations.add(Locale.ITALIAN, texts("tasks.running", "{0} attività in corso"));
+
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> Translations.add(Locale.ITALIAN, texts("tasks.running", "{0} attività in corso {")))
+                .withMessageContaining("tasks.running");
+        assertThat(Translations.get("tasks.running", Locale.ITALIAN)).isEqualTo("{0} attività in corso");
+    }
+
+    @Test
+    @DisplayName("Logs the keys the library does not have, and takes braces in a text without placeholders")
+    void takesUnknownKeys() {
+        Translations.add(Locale.ITALIAN, texts("theme.ligth", "Chiaro", "tabs.discard", "Non salvare {"));
+
+        assertThat(Translations.get("theme.light", Locale.ITALIAN)).isEqualTo("Light");
+        assertThat(Translations.get("tabs.discard", Locale.ITALIAN)).isEqualTo("Non salvare {");
     }
 
     @Test

@@ -523,7 +523,8 @@ Translations.add(Locale.ITALIAN, ResourceBundle.getBundle("app.islands", Locale.
 ```
 
 The texts added for a language apply to each of its countries, unless one has texts of its own. A text holding
-placeholders, such as `{0}`, is a pattern of `MessageFormat`, in which an apostrophe is written twice.
+placeholders, such as `{0}`, is a pattern of `MessageFormat`, in which an apostrophe is written twice: `add` refuses
+one that is not a valid pattern, and logs the keys the library does not have, such as misspelled ones.
 
 ## Contributing
 

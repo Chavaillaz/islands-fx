@@ -25,10 +25,13 @@ public final class Translations {
 
     /**
      * Adds the texts of a locale, replacing those added for it before, such as from the properties file of the
-     * application: {@code ResourceBundle.getBundle("app.islands", Locale.ITALIAN)}.
+     * application: {@code ResourceBundle.getBundle("app.islands", Locale.ITALIAN)}. A key the library does not have,
+     * such as one misspelled, is logged as a warning.
      *
      * @param locale the locale, such as {@link Locale#ITALIAN} for every Italian locale
      * @param texts  the texts, by the keys of the library ({@link #keys()})
+     * @throws IllegalArgumentException when a text replacing one with placeholders is not a valid pattern, the texts
+     *                                  added before being kept
      */
     public static void add(Locale locale, ResourceBundle texts) {
         Texts.add(locale, texts);
