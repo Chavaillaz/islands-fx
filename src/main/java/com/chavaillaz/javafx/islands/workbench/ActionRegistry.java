@@ -6,6 +6,7 @@ import static javafx.beans.binding.Bindings.createStringBinding;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -159,6 +160,17 @@ public final class ActionRegistry {
         everywhere().forEach(action -> entries.putIfAbsent(action, new ActionSearch.Entry(action, "")));
         entries.remove(workbench.getSearchAction());
         return List.copyOf(entries.values());
+    }
+
+    /**
+     * Gives the path of the menus holding each action of the main menu, as {@code View › Theme}.
+     *
+     * @return the paths, by action
+     */
+    Map<Action, String> menuPaths() {
+        Map<Action, String> paths = new HashMap<>();
+        menuItems(workbench.getMainMenu(), "", (item, path) -> paths.putIfAbsent(action(item, path), path));
+        return paths;
     }
 
     /**

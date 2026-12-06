@@ -51,6 +51,7 @@ import com.chavaillaz.javafx.islands.action.Action;
 import com.chavaillaz.javafx.islands.action.ActionButtons;
 import com.chavaillaz.javafx.islands.action.ActionGroup;
 import com.chavaillaz.javafx.islands.action.ActionMenus;
+import com.chavaillaz.javafx.islands.action.ActionSeparator;
 import com.chavaillaz.javafx.islands.control.Banner;
 import com.chavaillaz.javafx.islands.control.EmptyState;
 import com.chavaillaz.javafx.islands.control.SearchField;
@@ -65,7 +66,9 @@ import com.chavaillaz.javafx.islands.theme.ThemeMode;
 import com.chavaillaz.javafx.islands.workbench.BackgroundTasks;
 import com.chavaillaz.javafx.islands.workbench.ContentTabs;
 import com.chavaillaz.javafx.islands.workbench.EditorTab;
+import com.chavaillaz.javafx.islands.workbench.Island;
 import com.chavaillaz.javafx.islands.workbench.Notification;
+import com.chavaillaz.javafx.islands.workbench.ShortcutEditor;
 import com.chavaillaz.javafx.islands.workbench.StateStore;
 import com.chavaillaz.javafx.islands.workbench.TaskStatus;
 import com.chavaillaz.javafx.islands.workbench.TitleWidget;
@@ -129,6 +132,8 @@ public final class Showcase {
                 .ifPresent(order -> tell(Tone.WARNING, "Order " + order.number() + " deleted")));
         Action close = action("order.close", "Close Tab", Icons.CLOSE, "Shortcut+W", this::closeTab);
         Action gallery = action("showcase.gallery", "Control Gallery", Icons.BOOK, "Shortcut+G", this::showGallery);
+        Action shortcuts = action("showcase.shortcuts", "Keyboard Shortcuts…", Icons.SETTINGS, null,
+                this::showShortcuts);
         retry = action("payment.retry", "Retry", Icons.REFRESH, null, this::refresh);
         details = action("payment.details", "Show the Log", Icons.LIST, null, () -> getLog().setVisible(true));
 
@@ -189,7 +194,7 @@ public final class Showcase {
                 ActionButtons.create(gallery)));
         workbench.getStatusBar().getWidgets().setAll(List.of(tasks, status, new Label(orders.size() + " orders")));
         workbench.getMainMenu().setAll(ActionMenus.createMenus(List.of(
-                ActionGroup.of("File", newOrder, refresh, export),
+                ActionGroup.of("File", newOrder, refresh, export, ActionSeparator.INSTANCE, shortcuts),
                 ActionGroup.of("Order", edit, copy, delete, close),
                 ActionGroup.of("View", ordersWindow.getToggleAction(), customers.getToggleAction(),
                         properties.getToggleAction(), log.getToggleAction(), problems.getToggleAction(),
@@ -405,6 +410,23 @@ public final class Showcase {
         Stage stage = new Stage();
         stage.setTitle("Control Gallery");
         Scene scene = new Scene(ControlGallery.create(), WIDTH, ControlGallery.HEIGHT);
+        themes.apply(scene);
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    /**
+     * Shows a window over the main one in which the user changes the shortcuts of its actions.
+     */
+    private void showShortcuts() {
+        ShortcutEditor editor = new ShortcutEditor(workbench.getActionRegistry());
+        editor.setPadding(new Insets(12));
+        StackPane content = new StackPane(new Island(editor));
+        content.setPadding(new Insets(6));
+        Stage stage = new Stage();
+        stage.setTitle("Keyboard Shortcuts");
+        stage.initOwner(workbench.getScene().getWindow());
+        Scene scene = new Scene(content, 640, 480);
         themes.apply(scene);
         stage.setScene(scene);
         stage.show();

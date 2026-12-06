@@ -119,6 +119,11 @@ A node telling how things stand carries the pseudo-class of its `Tone`: `:neutra
 | the search of the actions           | `.action-search-layer`, `.action-search`                                            |
 | its field and its list              | `.action-search-field`, `.action-search-list`                                       |
 | an action found                     | `.action-search-cell`, `.action-search-secondary`, `.action-search-shortcut`        |
+| the shortcut editor                 | `.shortcut-editor`, its field `.shortcut-editor-filter`                             |
+| its button and its list             | `.shortcut-editor-reset`, `.shortcut-editor-list`                                   |
+| an action listed                    | `.shortcut-editor-cell`, `:recording` while recording its shortcut                  |
+| the parts of an action listed       | its menus `.shortcut-editor-path`, its shortcut `.shortcut-editor-shortcut`         |
+| the shortcut of an action listed    | `:modified` once the user changed it, `:conflict` while another action has it       |
 
 ## The controls
 

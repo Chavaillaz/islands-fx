@@ -24,7 +24,8 @@ properties on the right and a log below, two notifications over the bottom right
   match. An application derives its own from them, and chooses their accent color.
 - **Actions**: what the user can do, described once and shown as menu items, toolbar buttons or tool window buttons
   that follow whether it is enabled or selected. A registry knows them by identifier: their shortcuts work wherever
-  the focus stands in the window, a part of the window can have actions of its own, and a shortcut can change.
+  the focus stands in the window, a part of the window can have actions of its own, and the user changes their
+  shortcuts in an editor.
 - **Controls**: a badge, a banner, an empty state, a search field, a switch, segmented buttons, a popover and a
   dropdown button, the rows of tables tinted after a tone, the inputs failing validation marked, and style classes for
   the texts.
@@ -306,6 +307,17 @@ ActionRegistry.getContextActions(editorNode).setAll(saveThisDocument, format);
 The registry gives an action by its identifier (`getAction("records.refresh")`). A shortcut can change once the action
 is built (`setAccelerator`), such as to keys the user chose, the menu items and tooltips following, and the state of
 the window keeps the shortcuts changed.
+
+A `ShortcutEditor` lets the user change them: it lists the actions the registry knows, records the next shortcut
+pressed for the one chosen, removes or resets shortcuts, and marks those that two actions share. An application shows
+it in its settings or in a dialog:
+
+```java
+Dialog<Void> keymap = new Dialog<>();
+keymap.getDialogPane().setContent(new ShortcutEditor(workbench.getActionRegistry()));
+keymap.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+keymap.show();
+```
 
 `Shortcut+Shift+A` opens the search of these actions over the window: the words typed list the actions whose text,
 menu or description holds them, the best matches first, and the enter key performs the one selected. The action

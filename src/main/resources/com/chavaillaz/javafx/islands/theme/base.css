@@ -220,6 +220,34 @@
     -fx-text-fill: -text-secondary;
 }
 
+/* The shortcuts of the actions (see ShortcutEditor): one the user changed stands out, one that two share is marked */
+.shortcut-editor-list > .virtual-flow > .clipped-container > .sheet > .list-cell {
+    -fx-padding: 4px 8px 4px 8px;
+}
+
+.shortcut-editor-path,
+.shortcut-editor-shortcut,
+.shortcut-editor-list > .placeholder > .label {
+    -fx-text-fill: -text-secondary;
+}
+
+.shortcut-editor-shortcut:modified {
+    -fx-text-fill: -text-link;
+}
+
+.shortcut-editor-shortcut:conflict {
+    -fx-text-fill: -text-warning;
+}
+
+/* The shortcut recorded, framed as a field taking the keys pressed */
+.shortcut-editor-cell:recording .shortcut-editor-shortcut {
+    -fx-text-fill: -text-default;
+    -fx-background-color: -accent, -island-bg;
+    -fx-background-insets: 0, 1px;
+    -fx-background-radius: 3px, 2px;
+    -fx-padding: 0 6px 0 6px;
+}
+
 /* The notifications, stacked over the bottom right corner of the window, above the status bar */
 .notification-layer {
     -fx-padding: 0 12px 38px 12px;

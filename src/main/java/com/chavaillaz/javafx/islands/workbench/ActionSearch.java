@@ -221,7 +221,10 @@ final class ActionSearch extends StackPane {
         return text.contains(query) ? 2 : 1;
     }
 
-    private static String normalize(String text) {
+    /**
+     * Gives a text to compare with words typed, in lowercase and without accents.
+     */
+    static String normalize(String text) {
         return MARKS.matcher(Normalizer.normalize(text, Normalizer.Form.NFD)).replaceAll("").toLowerCase(Locale.ROOT);
     }
 
