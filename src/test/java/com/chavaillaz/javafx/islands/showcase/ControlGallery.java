@@ -76,7 +76,7 @@ import com.chavaillaz.javafx.islands.workbench.Island;
 final class ControlGallery {
 
     /** The height of the window, in pixels, showing every section. */
-    static final double HEIGHT = 1100;
+    static final double HEIGHT = 1250;
 
     /** The number of columns of sections. */
     static final int COLUMNS = 4;
