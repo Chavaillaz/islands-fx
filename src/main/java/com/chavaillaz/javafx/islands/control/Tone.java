@@ -19,7 +19,7 @@ public enum Tone {
     INFO(Icons.INFO),
 
     /** Something done, or going well. */
-    SUCCESS(Icons.CHECK),
+    SUCCESS(Icons.SUCCESS),
 
     /** Something waiting for attention. */
     WARNING(Icons.WARNING),

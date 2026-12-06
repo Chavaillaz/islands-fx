@@ -135,7 +135,7 @@ class NotificationTest {
         assertThat(balloon.getPseudoClassStates()).contains(PseudoClass.getPseudoClass("success"))
                 .doesNotContain(PseudoClass.getPseudoClass("info"));
         assertThat(descendants(balloon).filter(IconView.class::isInstance).map(IconView.class::cast))
-                .first().satisfies(icon -> assertThat(icon.getIcon()).isEqualTo(Icons.CHECK));
+                .first().satisfies(icon -> assertThat(icon.getIcon()).isEqualTo(Icons.SUCCESS));
         assertThat(texts(balloon)).containsExactly("Orders exported");
         assertThat(descendants(balloon).filter(Hyperlink.class::isInstance)).isEmpty();
         assertThat(balloon.getTimer()).isNotNull().satisfies(timer -> {

@@ -89,7 +89,7 @@ class BannerTest {
     void givesEachToneItsIcon() {
         assertThat(Tone.NEUTRAL.icon()).isEqualTo(Icons.INFO);
         assertThat(Tone.INFO.icon()).isEqualTo(Icons.INFO);
-        assertThat(Tone.SUCCESS.icon()).isEqualTo(Icons.CHECK);
+        assertThat(Tone.SUCCESS.icon()).isEqualTo(Icons.SUCCESS);
         assertThat(Tone.WARNING.icon()).isEqualTo(Icons.WARNING);
         assertThat(Tone.DANGER.icon()).isEqualTo(Icons.ERROR);
     }
