@@ -2,11 +2,16 @@ package com.chavaillaz.javafx.islands.workbench;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckMenuItem;
+import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
@@ -25,6 +30,7 @@ import com.chavaillaz.javafx.islands.action.Action;
 import com.chavaillaz.javafx.islands.action.ActionGroup;
 import com.chavaillaz.javafx.islands.action.ActionMenus;
 import com.chavaillaz.javafx.islands.icon.Icons;
+import com.chavaillaz.javafx.islands.internal.Texts;
 
 @ExtendWith(JavaFxExtension.class)
 @DisplayName("Search of the actions")
@@ -190,6 +196,61 @@ class ActionSearchTest {
         workbench.getSearchAction().perform();
         assertThat(workbench.getSearch().getList().getItems()).extracting(entry -> entry.action().getText())
                 .containsExactly("Reformat");
+    }
+
+    @Test
+    @DisplayName("Lists what the providers find after the actions, once words are typed, leaving out those failing")
+    void listsWhatProvidersFind() {
+        SimpleStringProperty opened = new SimpleStringProperty("");
+        List<String> asked = new ArrayList<>();
+        Map<String, String> orders = Map.of("SO-10042", "Acme", "SO-10043", "Globex");
+        Action export = Action.builder("orders.export", "Export Orders").handler(() -> { }).build();
+        Workbench workbench = new Workbench(false);
+        workbench.getActionRegistry().getActions().add(export);
+        show(workbench);
+        ActionSearch search = workbench.getSearch();
+        TextField field = search.getField();
+
+        workbench.getSearchAction().perform();
+        assertThat(field.getPromptText()).isEqualTo(Texts.get("search.prompt"));
+        assertThat(((Label) search.getList().getPlaceholder()).getText()).isEqualTo(Texts.get("search.none"));
+        press(field, KeyCode.ESCAPE);
+
+        workbench.getSearchProviders().add(query -> {
+            throw new IllegalStateException("Offline");
+        });
+        workbench.getSearchProviders().add(query -> {
+            asked.add(query);
+            String words = query.toLowerCase(Locale.ROOT);
+            return orders.keySet().stream().sorted()
+                    .filter(number -> number.toLowerCase(Locale.ROOT).contains(words)
+                            || orders.get(number).toLowerCase(Locale.ROOT).contains(words))
+                    .map(number -> Action.builder("orders.open." + number, number).description(orders.get(number))
+                            .handler(() -> opened.set(number)).build())
+                    .toList();
+        });
+        // An action the search lists already is listed once
+        workbench.getSearchProviders().add(query -> query.contains("xport") ? List.of(export) : List.of());
+
+        workbench.getSearchAction().perform();
+        assertThat(field.getPromptText()).isEqualTo(Texts.get("search.anything"));
+        assertThat(((Label) search.getList().getPlaceholder()).getText()).isEqualTo(Texts.get("search.nothing"));
+        assertThat(asked).isEmpty();
+        assertThat(search.getList().getItems()).extracting(entry -> entry.action().getText())
+                .containsExactly("Export Orders");
+
+        field.setText(" 1004 ");
+        assertThat(asked).containsExactly("1004");
+        assertThat(search.getList().getItems()).extracting(entry -> entry.action().getText())
+                .containsExactly("SO-10042", "SO-10043");
+        field.setText("export");
+        assertThat(search.getList().getItems()).extracting(entry -> entry.action().getText())
+                .containsExactly("Export Orders");
+
+        field.setText("acme");
+        press(field, KeyCode.ENTER);
+        assertThat(search.isOpen()).isFalse();
+        assertThat(opened.get()).isEqualTo("SO-10042");
     }
 
     private void show(Workbench workbench) {

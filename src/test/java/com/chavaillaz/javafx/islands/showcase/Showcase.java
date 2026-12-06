@@ -195,6 +195,15 @@ public final class Showcase {
                         properties.getToggleAction(), log.getToggleAction(), problems.getToggleAction(),
                         themes.createMenu(), gallery),
                 ActionGroup.of("Help", workbench.getSearchAction()))));
+        // The search of the actions finds the orders as well, by their number or customer
+        workbench.getSearchProviders().add(query -> orders.stream()
+                .filter(order -> order.matches(query))
+                .map(order -> Action.builder("order.open." + order.number(), order.number())
+                        .description(order.customer())
+                        .icon(Icons.RECORD)
+                        .handler(() -> open(order))
+                        .build())
+                .toList());
     }
 
     /**

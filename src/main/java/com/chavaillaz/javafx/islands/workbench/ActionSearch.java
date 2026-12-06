@@ -3,10 +3,14 @@ package com.chavaillaz.javafx.islands.workbench;
 import static java.util.Comparator.comparingInt;
 import static java.util.Objects.requireNonNullElse;
 
+import java.lang.System.Logger.Level;
 import java.text.Normalizer;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import javafx.geometry.Insets;
@@ -35,8 +39,8 @@ import com.chavaillaz.javafx.islands.internal.Texts;
 
 /**
  * The search of the actions of the workbench: a field popping up over the window, under the main toolbar, listing the
- * actions whose text, menu or description holds the words typed, the best matches first, and performing the one
- * chosen with the keyboard or the mouse.
+ * actions whose text, menu or description holds the words typed, the best matches first, then what the providers of
+ * the application find, and performing the one chosen with the keyboard or the mouse.
  * <p>
  * It is a layer over the workbench, covering the window while open: a click beside the popup closes it, as the escape
  * key does, the focus going back where it was. The popup carries the style class {@code action-search}, its field
@@ -51,12 +55,16 @@ final class ActionSearch extends StackPane {
     /** The height of the list of the actions found, in pixels. */
     static final double LIST_HEIGHT = 320;
 
+    private static final System.Logger LOGGER = System.getLogger(ActionSearch.class.getName());
     private static final Pattern MARKS = Pattern.compile("\\p{M}");
     private static final Pattern SPACES = Pattern.compile("\\s+");
 
     private final Function<@Nullable Node, List<Entry>> entries;
+    private final List<SearchProvider> providers;
+    private final Set<SearchProvider> failing = new HashSet<>();
     private final TextField field = new TextField();
     private final ListView<Entry> list = new ListView<>();
+    private final Label placeholder = new Label();
     private List<Entry> searched = List.of();
     private @Nullable Node focusBefore;
     private Subscription focusLeaving = Subscription.EMPTY;
@@ -64,17 +72,18 @@ final class ActionSearch extends StackPane {
     /**
      * Creates the search, closed.
      *
-     * @param entries gives the actions to search each time the search opens, after the node holding the focus then
+     * @param entries   gives the actions to search each time the search opens, after the node holding the focus then
+     * @param providers the providers of the application, asked once words are typed
      */
-    ActionSearch(Function<@Nullable Node, List<Entry>> entries) {
+    ActionSearch(Function<@Nullable Node, List<Entry>> entries, List<SearchProvider> providers) {
         this.entries = entries;
+        this.providers = providers;
         getStyleClass().add("action-search-layer");
         setVisible(false);
         setAlignment(Pos.TOP_CENTER);
         setPadding(new Insets(MainToolbar.HEIGHT + 8, 16, 16, 16));
 
         field.getStyleClass().add("action-search-field");
-        field.setPromptText(Texts.get("search.prompt"));
         field.textProperty().addListener((observable, previous, text) -> {
             if (isVisible()) {
                 show(text);
@@ -83,7 +92,7 @@ final class ActionSearch extends StackPane {
         field.addEventFilter(KeyEvent.KEY_PRESSED, this::onKeyPressed);
 
         list.getStyleClass().addAll("action-search-list", "edge-to-edge");
-        list.setPlaceholder(new Label(Texts.get("search.none")));
+        list.setPlaceholder(placeholder);
         list.setCellFactory(view -> new EntryCell());
         list.setPrefHeight(LIST_HEIGHT);
         list.setFocusTraversable(false);
@@ -114,6 +123,9 @@ final class ActionSearch extends StackPane {
         Scene scene = getScene();
         focusBefore = scene == null ? null : scene.getFocusOwner();
         searched = entries.apply(focusBefore);
+        // The search finds more than actions once the application provides what it holds
+        field.setPromptText(Texts.get(providers.isEmpty() ? "search.prompt" : "search.anything"));
+        placeholder.setText(Texts.get(providers.isEmpty() ? "search.none" : "search.nothing"));
         field.clear();
         show("");
         setVisible(true);
@@ -135,6 +147,7 @@ final class ActionSearch extends StackPane {
         focusLeaving.unsubscribe();
         focusLeaving = Subscription.EMPTY;
         searched = List.of();
+        failing.clear();
         list.getItems().clear();
         setVisible(false);
         Node previous = focusBefore;
@@ -213,10 +226,36 @@ final class ActionSearch extends StackPane {
     }
 
     private void show(String query) {
-        list.getItems().setAll(filter(searched, query));
+        List<Entry> found = new ArrayList<>(filter(searched, query));
+        String words = query.strip();
+        if (!words.isEmpty()) {
+            Set<Action> listed = new HashSet<>();
+            found.forEach(entry -> listed.add(entry.action()));
+            for (SearchProvider provider : List.copyOf(providers)) {
+                provided(provider, words).stream()
+                        .filter(listed::add)
+                        .forEach(action -> found.add(new Entry(action, "")));
+            }
+        }
+        list.getItems().setAll(found);
         if (!list.getItems().isEmpty()) {
             list.getSelectionModel().selectFirst();
             list.scrollTo(0);
+        }
+    }
+
+    /**
+     * Gives what a provider finds, or nothing when it fails, so that the search goes on with the others: its failure
+     * is logged once while the search stays open, rather than at each word typed.
+     */
+    private List<Action> provided(SearchProvider provider, String query) {
+        try {
+            return List.copyOf(provider.search(query));
+        } catch (RuntimeException exception) {
+            if (failing.add(provider)) {
+                LOGGER.log(Level.WARNING, "A search provider failed, left out of the search", exception);
+            }
+            return List.of();
         }
     }
 

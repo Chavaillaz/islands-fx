@@ -17,7 +17,8 @@ properties on the right and a log below, two notifications over the bottom right
   and the status bar with its breadcrumbs and the tasks running. The user moves a tool window to another side by
   dragging its button. The main menu stands in the menu bar of macOS, and elsewhere in a menu opened by the first
   button of the main toolbar. The tabs of the content pin, and ask before closing with changes not saved.
-  Notifications show over the window, a search finds any action, and the window opens as the user left it.
+  Notifications show over the window, a search finds any action and what the application adds, such as its records,
+  and the window opens as the user left it.
 - **Themes**: a light and a dark one, or the one following the appearance of the operating system, applied to every
   window of the application, its dialogs included, with the standard controls and charts of JavaFX styled flat to
   match. An application derives its own from them, and chooses their accent color.
@@ -309,6 +310,20 @@ the window keeps the shortcuts changed.
 `Shortcut+Shift+A` opens the search of these actions over the window: the words typed list the actions whose text,
 menu or description holds them, the best matches first, and the enter key performs the one selected. The action
 opening it, `workbench.getSearchAction()`, can stand in a menu or a toolbar as well.
+
+The search finds what the application holds as well, such as its records, through the providers it adds: each gives
+the actions opening what the words typed stand for, which the search lists after the actions found.
+
+```java
+workbench.getSearchProviders().add(query -> orders.stream()
+        .filter(order -> order.matches(query))
+        .map(order -> Action.builder("order.open." + order.number(), order.number())
+                .description(order.customer())
+                .icon(Icons.RECORD)
+                .handler(() -> open(order))
+                .build())
+        .toList());
+```
 
 ### Icons
 

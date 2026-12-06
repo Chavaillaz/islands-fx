@@ -94,7 +94,8 @@ public final class Workbench extends Control {
     private final Button mainMenuButton;
     private final ActionRegistry actionRegistry = new ActionRegistry(this);
     private final NotificationLayer notifications = new NotificationLayer();
-    private final ActionSearch search = new ActionSearch(actionRegistry::searchEntries);
+    private final ObservableList<SearchProvider> searchProviders = observableArrayList();
+    private final ActionSearch search = new ActionSearch(actionRegistry::searchEntries, searchProviders);
     private final Action searchAction = Action.builder("workbench.searchActions", Texts.get("search.action"))
             .icon(Icons.SEARCH)
             .accelerator(keyCombination("Shortcut+Shift+A"))
@@ -278,13 +279,24 @@ public final class Workbench extends Control {
 
     /**
      * Gives the action opening the search of the actions, whose shortcut is {@code Shortcut+Shift+A}: a field over the
-     * window, listing the actions the window knows whose text, menu or description holds the words typed, and
-     * performing the one chosen. An application can show it in a menu or a toolbar as well.
+     * window, listing the actions the window knows whose text, menu or description holds the words typed, then what
+     * the {@link #getSearchProviders() providers} find, and performing the one chosen. An application can show it in a
+     * menu or a toolbar as well.
      *
      * @return the action
      */
     public Action getSearchAction() {
         return searchAction;
+    }
+
+    /**
+     * Gives the providers finding what the application holds for the search of the actions, such as its records: the
+     * search lists what they find after the actions, in their order.
+     *
+     * @return the modifiable list of the providers
+     */
+    public ObservableList<SearchProvider> getSearchProviders() {
+        return searchProviders;
     }
 
     /**
