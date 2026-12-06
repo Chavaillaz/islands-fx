@@ -312,12 +312,13 @@ opening it, `workbench.getSearchAction()`, can stand in a menu or a toolbar as w
 
 ### Icons
 
-The icons of the library are the constants of `Icons`. An application adds its own with an enumeration implementing
-`Icon`, each constant giving an SVG path drawn on a grid of 16 by 16 pixels:
+The icons of the library are the constants of `Icons`: arrows and chevrons, editing and running actions, status signs,
+and common things such as files, people, dates or a database. An application adds its own with an enumeration
+implementing `Icon`, each constant giving an SVG path drawn on a grid of 16 by 16 pixels:
 
 ```java
 public enum AppIcons implements Icon {
-    HISTORY("M8 4.5V8l2.5 1.5M14 8a6 6 0 1 1-12 0a6 6 0 1 1 12 0z");
+    FLAG("M3.5 14.5v-12h9l-2 3 2 3h-9");
 
     private final String path;
 
@@ -333,7 +334,7 @@ public enum AppIcons implements Icon {
 ```
 
 An icon is stroked in the color of `-icon-default`, which its style class, `icon-` followed by its name in lowercase
-(`icon-history`), can change.
+(`icon-flag`), can change.
 
 ### Controls
 
