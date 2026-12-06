@@ -20,6 +20,7 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Tab;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.util.Subscription;
 
@@ -129,6 +130,40 @@ class WorkbenchStateTest {
         stage.setWidth(800);
         stage.setWidth(900);
         assertThat(state.capture().bounds()).isEqualTo(new Rectangle2D(40, 30, 900, 500));
+    }
+
+    @Test
+    @DisplayName("Fits the window to its screen when saved larger, or mostly off it")
+    void fitsWindowToScreen() {
+        store.values.putAll(Map.of("window.x", "600", "window.y", "-50", "window.width", "1600",
+                "window.height", "1200"));
+        WorkbenchState larger = new WorkbenchState(store);
+        larger.restore(stage, workbench, themes);
+        assertThat(larger.capture().bounds()).isEqualTo(Screen.getPrimary().getVisualBounds());
+
+        store.values.putAll(Map.of("window.x", "900", "window.y", "950", "window.width", "800",
+                "window.height", "600"));
+        Rectangle2D area = Screen.getPrimary().getVisualBounds();
+        WorkbenchState offScreen = new WorkbenchState(store);
+        offScreen.restore(stage, workbench, themes);
+        assertThat(offScreen.capture().bounds())
+                .isEqualTo(new Rectangle2D(area.getMaxX() - 800, area.getMaxY() - 600, 800, 600));
+        assertThat(stage.getX()).isEqualTo(area.getMaxX() - 800);
+        assertThat(stage.getHeight()).isEqualTo(600);
+    }
+
+    @Test
+    @DisplayName("Fits bounds to the screen showing the most of them")
+    void fitsBoundsToScreenShowingMost() {
+        Rectangle2D left = new Rectangle2D(0, 0, 1000, 1000);
+        Rectangle2D right = new Rectangle2D(1000, 25, 1920, 1055);
+
+        assertThat(WorkbenchState.fit(new Rectangle2D(800, 0, 900, 600), List.of(left, right)))
+                .isEqualTo(new Rectangle2D(1000, 25, 900, 600));
+        assertThat(WorkbenchState.fit(new Rectangle2D(300, 100, 900, 600), List.of(left, right)))
+                .isEqualTo(new Rectangle2D(100, 100, 900, 600));
+        assertThat(WorkbenchState.fit(new Rectangle2D(-40, 200, 2400, 1400), List.of(left)))
+                .isEqualTo(left);
     }
 
     @Test

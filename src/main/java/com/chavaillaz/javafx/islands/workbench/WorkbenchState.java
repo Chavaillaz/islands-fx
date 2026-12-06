@@ -1,6 +1,7 @@
 package com.chavaillaz.javafx.islands.workbench;
 
 import static java.util.Comparator.comparing;
+import static java.util.Comparator.comparingDouble;
 import static java.util.Objects.requireNonNull;
 
 import java.io.IOException;
@@ -34,10 +35,11 @@ import com.chavaillaz.javafx.islands.theme.ThemeManager;
  * <p>
  * The window is {@link #restore(Stage, Workbench, ThemeManager) restored} before it shows. It is saved once it hides,
  * and by {@link #save()}, which an application calls from {@code Application.stop()}, since {@code Platform.exit()}
- * hides no window. The bounds saved are those of the window neither maximized, iconified nor in full screen, and bounds
- * standing on no screen any more are left out. What was saved of a tool window or an action the window no longer holds
- * is kept for the next run, and a part the application binds, such as the visibility of a tool window, is left to its
- * binding. A store that cannot be read or written is logged rather than failing.
+ * hides no window. The bounds saved are those of the window neither maximized, iconified nor in full screen. They are
+ * restored within the screen showing the most of them, shrunk to it when larger, and left out when no screen shows
+ * them any more. What was saved of a tool window or an action the window no longer holds is kept for the next run,
+ * and a part the application binds, such as the visibility of a tool window, is left to its binding. A store that
+ * cannot be read or written is logged rather than failing.
  */
 public final class WorkbenchState {
 
@@ -286,19 +288,51 @@ public final class WorkbenchState {
     }
 
     /**
-     * Places the window where it was saved, unless no screen shows that place any more.
+     * Places the window where it was saved, within the screen showing the most of it, unless no screen shows that
+     * place any more.
      */
     private void restoreBounds(WindowState saved) {
         Rectangle2D bounds = saved.bounds();
-        if (stage == null || bounds == null || Screen.getScreensForRectangle(bounds).isEmpty()) {
+        if (stage == null || bounds == null) {
             return;
         }
-        stage.setX(bounds.getMinX());
-        stage.setY(bounds.getMinY());
-        stage.setWidth(bounds.getWidth());
-        stage.setHeight(bounds.getHeight());
-        normalBounds = bounds;
+        List<Rectangle2D> areas = Screen.getScreensForRectangle(bounds).stream()
+                .map(Screen::getVisualBounds)
+                .toList();
+        if (areas.isEmpty()) {
+            return;
+        }
+        Rectangle2D fitted = fit(bounds, areas);
+        stage.setX(fitted.getMinX());
+        stage.setY(fitted.getMinY());
+        stage.setWidth(fitted.getWidth());
+        stage.setHeight(fitted.getHeight());
+        normalBounds = fitted;
         stage.setMaximized(saved.maximized());
+    }
+
+    /**
+     * Moves bounds within the area showing the most of them, shrinking them to it when larger, such as the bounds of
+     * a window saved on a larger screen.
+     *
+     * @param bounds the bounds
+     * @param areas  the areas, such as the visual bounds of the screens, at least one
+     * @return the bounds within the area
+     */
+    static Rectangle2D fit(Rectangle2D bounds, List<Rectangle2D> areas) {
+        Rectangle2D area = areas.stream().max(comparingDouble(each -> overlap(bounds, each))).orElseThrow();
+        double width = Math.min(bounds.getWidth(), area.getWidth());
+        double height = Math.min(bounds.getHeight(), area.getHeight());
+        return new Rectangle2D(
+                Math.clamp(bounds.getMinX(), area.getMinX(), area.getMaxX() - width),
+                Math.clamp(bounds.getMinY(), area.getMinY(), area.getMaxY() - height),
+                width, height);
+    }
+
+    private static double overlap(Rectangle2D first, Rectangle2D second) {
+        double width = Math.min(first.getMaxX(), second.getMaxX()) - Math.max(first.getMinX(), second.getMinX());
+        double height = Math.min(first.getMaxY(), second.getMaxY()) - Math.max(first.getMinY(), second.getMinY());
+        return width > 0 && height > 0 ? width * height : 0;
     }
 
     /**
