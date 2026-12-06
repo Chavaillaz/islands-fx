@@ -188,6 +188,10 @@ public final class Toast extends PopupControl {
         if (!owner.isShowing() || scene == null) {
             throw new IllegalStateException("The owner of a toast is not showing");
         }
+        // A popup cannot change its window while showing
+        if (isShowing() && getOwnerWindow() != owner) {
+            hide();
+        }
         if (owner.getProperties().get(Toast.class) instanceof Toast former && former != this) {
             former.hide();
         }

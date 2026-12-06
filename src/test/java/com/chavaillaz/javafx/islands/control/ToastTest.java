@@ -181,6 +181,26 @@ class ToastTest {
     }
 
     @Test
+    @DisplayName("Moves to another window, the former one letting it go")
+    void movesToAnotherWindow() {
+        Stage other = new Stage();
+        other.setScene(new Scene(new StackPane(), 300, 200));
+        other.show();
+        try {
+            Toast toast = Toast.show(stage, "Copied", Tone.NEUTRAL);
+
+            toast.show(other);
+
+            assertThat(toast.isShowing()).isTrue();
+            assertThat(toast.getOwnerWindow()).isSameAs(other);
+            assertThat(stage.getProperties()).doesNotContainKey(Toast.class);
+            assertThat(other.getProperties()).containsEntry(Toast.class, toast);
+        } finally {
+            other.hide();
+        }
+    }
+
+    @Test
     @DisplayName("Takes the stylesheets of its window, as a menu does")
     void takesStylesheetsOfWindow() {
         stage.getScene().getStylesheets().add("feature.css");
