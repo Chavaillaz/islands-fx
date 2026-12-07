@@ -340,12 +340,13 @@ workbench.getSearchProviders().add(query -> orders.stream()
 ### Icons
 
 The icons of the library are the constants of `Icons`: arrows and chevrons, editing and running actions, status signs,
-and common things such as files, people, dates or a database. An application adds its own with an enumeration
-implementing `Icon`, each constant giving an SVG path drawn on a grid of 16 by 16 pixels:
+common things such as files, people, dates or a database, and those of banking and payments, such as cards, transfers
+or QR codes. An application adds its own with an enumeration implementing `Icon`, each constant giving an SVG path
+drawn on a grid of 16 by 16 pixels:
 
 ```java
 public enum AppIcons implements Icon {
-    FLAG("M3.5 14.5v-12h9l-2 3 2 3h-9");
+    BOLT("M9.5 1.5l-6 8h4l-1 5 6-8h-4z");
 
     private final String path;
 
@@ -361,7 +362,7 @@ public enum AppIcons implements Icon {
 ```
 
 An icon is stroked in the color of `-icon-default`, which its style class, `icon-` followed by its name in lowercase
-(`icon-flag`), can change.
+(`icon-bolt`), can change.
 
 ### Controls
 
