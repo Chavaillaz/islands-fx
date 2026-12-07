@@ -340,9 +340,9 @@ workbench.getSearchProviders().add(query -> orders.stream()
 ### Icons
 
 The icons of the library are the constants of `Icons`: arrows and chevrons, editing and running actions, status signs,
-common things such as files, people, dates or a database, and those of banking and payments, such as cards, transfers
-or QR codes. An application adds its own with an enumeration implementing `Icon`, each constant giving an SVG path
-drawn on a grid of 16 by 16 pixels:
+charts, common things such as files, people, dates or a database, and those of banking, payments and deliveries, such as
+cards, transfers or parcels. An application adds its own with an enumeration implementing `Icon`, each constant giving
+an SVG path drawn on a grid of 16 by 16 pixels:
 
 ```java
 public enum AppIcons implements Icon {
