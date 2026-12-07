@@ -132,7 +132,7 @@ public final class Showcase {
                 .ifPresent(order -> tell(Tone.WARNING, "Order " + order.number() + " deleted")));
         Action close = action("order.close", "Close Tab", Icons.CLOSE, "Shortcut+W", this::closeTab);
         Action gallery = action("showcase.gallery", "Control Gallery", Icons.BOOK, "Shortcut+G", this::showGallery);
-        Action shortcuts = action("showcase.shortcuts", "Keyboard Shortcuts…", Icons.SETTINGS, null,
+        Action shortcuts = action("showcase.shortcuts", "Keyboard Shortcuts…", Icons.KEYBOARD, null,
                 this::showShortcuts);
         retry = action("payment.retry", "Retry", Icons.REFRESH, null, this::refresh);
         details = action("payment.details", "Show the Log", Icons.LIST, null, () -> getLog().setVisible(true));
