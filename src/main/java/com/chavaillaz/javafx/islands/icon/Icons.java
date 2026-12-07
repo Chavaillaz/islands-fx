@@ -8,6 +8,9 @@ public enum Icons implements Icon {
     /** A plus, adding something. */
     ADD("M8 3.5v9M3.5 8h9"),
 
+    /** A box, archiving something. */
+    ARCHIVE("M2.5 2.5h11v3h-11zM3.5 5.5v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-7M6.5 8.5h3"),
+
     /** An arrow pointing down, moving something down. */
     ARROW_DOWN("M8 3.5v9M4.5 9L8 12.5L11.5 9"),
 
@@ -19,6 +22,10 @@ public enum Icons implements Icon {
 
     /** An arrow pointing up, moving something up. */
     ARROW_UP("M8 12.5v-9M4.5 7L8 3.5L11.5 7"),
+
+    /** A paperclip, attaching something, such as a file. */
+    ATTACHMENT("M9.14 6.08L5.96 9.26A1 1 0 0 0 7.38 10.68L11.62 6.44A2 2 0 0 0 8.79 3.61L4.55 7.85"
+            + "A3 3 0 0 0 8.79 12.09L12.33 8.56"),
 
     /** A building with columns, standing for a bank or a bank account. */
     BANK("M2.5 5.5L8 2.5l5.5 3zM3.5 7.5v4M6.5 7.5v4M9.5 7.5v4M12.5 7.5v4M2.5 13.5h11"),
@@ -58,6 +65,9 @@ public enum Icons implements Icon {
     /** A tick, validating something. */
     CHECK("M3 8.5l3 3 7-7"),
 
+    /** Ticked lines, standing for a list of tasks. */
+    CHECKLIST("M2.5 5l1.5 1.5 2.5-2.5M8.5 5.5h5M2.5 11l1.5 1.5 2.5-2.5M8.5 11.5h5"),
+
     /** A chevron pointing down, opening the menu of a dropdown button. */
     CHEVRON_DOWN("M4 6.5L8 10.5L12 6.5"),
 
@@ -84,6 +94,14 @@ public enum Icons implements Icon {
 
     /** Two chevrons pointing up, collapsing every node of a tree. */
     COLLAPSE_ALL("M4.5 7.5L8 4l3.5 3.5M4.5 12L8 8.5l3.5 3.5"),
+
+    /** A frame split in three, standing for the columns of a table. */
+    COLUMNS("M3 2.5h10a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12V4A1.5 1.5 0 0 1 3 2.5z"
+            + "M5.5 2.5v11M10.5 2.5v11"),
+
+    /** A speech bubble, commenting on something. */
+    COMMENT("M3.5 2.5h9a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-5l-3 2.5v-2.5h-1a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z"
+            + "M5.5 5.5h5M5.5 8.5h3"),
 
     /** Two arrows pointing at opposite sides, comparing two things. */
     COMPARE("M2.5 5.5h10M10 3l2.5 2.5L10 8M13.5 10.5h-10M6 8l-2.5 2.5L6 13"),
@@ -138,6 +156,12 @@ public enum Icons implements Icon {
     GLOBE("M14 8a6 6 0 1 1-12 0a6 6 0 1 1 12 0zM2 8h12"
             + "M8 2c1.5 1.6 2.3 3.7 2.3 6s-.8 4.4-2.3 6c-1.5-1.6-2.3-3.7-2.3-6s.8-4.4 2.3-6z"),
 
+    /** Four tiles, showing things as a grid. */
+    GRID("M3.5 2.5h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"
+            + "M10.5 2.5h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"
+            + "M3.5 9.5h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"
+            + "M10.5 9.5h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"),
+
     /** Two people, standing for a group or a team. */
     GROUP("M8 5.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM1.5 13.5c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4zM10 3.75a2 2 0 1 1 0 3.5"
             + "M11.5 9.6c1.75.4 3 1.9 3 3.9h-2"),
@@ -158,6 +182,10 @@ public enum Icons implements Icon {
     ID_CARD("M3 3.5h10a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 11V5A1.5 1.5 0 0 1 3 3.5z"
             + "M7 7a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0zM3.5 10.5c.3-.9 1.1-1.5 2-1.5s1.7.6 2 1.5M9.5 6.5h3M9.5 9.5h2"),
 
+    /** A landscape in a frame, standing for an image. */
+    IMAGE("M3.5 2.5h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"
+            + "M12 5.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0zM2.5 11.5L6 8l2.5 2.5L10 9l3.5 3.5"),
+
     /** An arrow falling into a tray, importing something. */
     IMPORT("M8 2.5v7M5 6.5l3 3 3-3M2.5 10v2.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V10"),
 
@@ -170,6 +198,10 @@ public enum Icons implements Icon {
     /** A key, standing for a credential. */
     KEY("M8.5 10.5a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM7.62 8.38L13.5 2.5M11.5 4.5l2 2M9.5 6.5l1.5 1.5"),
 
+    /** A keyboard, standing for the keyboard shortcuts. */
+    KEYBOARD("M2.5 4.5h11a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1zM4 6.5h.01M6 6.5h.01"
+            + "M8 6.5h.01M10 6.5h.01M12 6.5h.01M5 8.5h.01M7 8.5h.01M9 8.5h.01M11 8.5h.01M5.5 10.5h5"),
+
     /** Two chain links, linking something. */
     LINK("M7 9a2.5 2.5 0 0 0 3.5 0l2-2a2.5 2.5 0 0 0-3.5-3.5l-.75.75M9 7a2.5 2.5 0 0 0-3.5 0l-2 2"
             + "a2.5 2.5 0 0 0 3.5 3.5l.75-.75"),
@@ -177,8 +209,15 @@ public enum Icons implements Icon {
     /** Square brackets around dots, standing for a list of values. */
     LIST("M5.5 2.5h-2v11h2M10.5 2.5h2v11h-2M6 8h.01M8 8h.01M10 8h.01"),
 
+    /** A map pin, standing for a place, such as an address. */
+    LOCATION("M12.5 6.5c0 3.5-4.5 8-4.5 8s-4.5-4.5-4.5-8a4.5 4.5 0 0 1 9 0zM9.5 6.5a1.5 1.5 0 1 1-3 0"
+            + "a1.5 1.5 0 1 1 3 0z"),
+
     /** A closed padlock, locking something. */
     LOCK("M4.5 7.5h7a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5"),
+
+    /** An arrow leaving a door, logging out. */
+    LOG_OUT("M6.5 2.5h-3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3M6.5 8h7M10.5 5l3 3-3 3"),
 
     /** An envelope, sending a message. */
     MAIL("M3.5 3.5h9a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM2.5 4.5L8 8.5l5.5-4"),
@@ -188,6 +227,9 @@ public enum Icons implements Icon {
 
     /** A mobile phone, standing for a mobile device. */
     MOBILE("M5.5 1.5h5a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM7.5 12.5h1"),
+
+    /** A crescent moon, standing for the night, such as the dark theme. */
+    MOON("M13.9 9.07A6 6 0 1 1 6.93 2.1a5 5 0 0 0 6.97 6.97z"),
 
     /** Three dots, opening a menu of more actions. */
     MORE("M4.5 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM9 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM13.5 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0z"),
@@ -221,6 +263,10 @@ public enum Icons implements Icon {
 
     /** A head over shoulders, standing for a person, such as a user. */
     PERSON("M10.5 5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM3.5 13.5c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5z"),
+
+    /** A telephone handset, calling someone. */
+    PHONE("M2.5 2.5H7A6.5 6.5 0 0 0 7.47 4.93L5.62 5.68A8.5 8.5 0 0 0 10.32 10.38L11.07 8.53A6.5 6.5 0 0 0 13.5 9"
+            + "V13.5A11 11 0 0 1 2.5 2.5z"),
 
     /** A pin, keeping a tab open and first. */
     PIN("M5.5 2.5h5M6.5 2.5v4l-2 3h7l-2-3v-4M8 9.5v4"),
@@ -284,6 +330,10 @@ public enum Icons implements Icon {
             + "A5 5 0 0 1 4.28 4.65l-.55-1.56 2.15-1.24 1.08 1.25A5 5 0 0 1 9.04 3.11l1.08-1.25 2.15 1.24-.55 1.56"
             + "A5 5 0 0 1 12.76 6.46zM10 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0z"),
 
+    /** Three linked dots, sharing something. */
+    SHARE("M13.5 3.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM6.5 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0z"
+            + "M13.5 12.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM6.18 6.92l3.64-2.34M6.18 9.08l3.64 2.34"),
+
     /** A shield, standing for protection, such as against fraud. */
     SHIELD("M8 1.5l5.5 2v4.5c0 3-2.5 5.3-5.5 6.5c-3-1.2-5.5-3.5-5.5-6.5V3.5z"),
 
@@ -302,6 +352,10 @@ public enum Icons implements Icon {
 
     /** A tick in a circle, telling a success. */
     SUCCESS("M14 8a6 6 0 1 1-12 0a6 6 0 1 1 12 0zM5.5 8.25l1.75 1.75l3.25-3.5"),
+
+    /** A sun, standing for the day, such as the light theme. */
+    SUN("M11 8a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06"
+            + "M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"),
 
     /** A tag, labelling something. */
     TAG("M2.5 3.5v4.09a1 1 0 0 0 .29.7l5.92 5.92a1 1 0 0 0 1.41 0l4.09-4.09a1 1 0 0 0 0-1.41L8.29 2.79"
@@ -325,6 +379,10 @@ public enum Icons implements Icon {
 
     /** An eye, viewing something. */
     VIEW("M1.5 8s2.5-4.5 6.5-4.5s6.5 4.5 6.5 4.5s-2.5 4.5-6.5 4.5S1.5 8 1.5 8zM10 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0z"),
+
+    /** An eye crossed out, standing for something hidden. */
+    VIEW_OFF("M1.5 8s2.5-4.5 6.5-4.5s6.5 4.5 6.5 4.5s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z"
+            + "M10 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM2.5 2.5l11 11"),
 
     /** A wallet, standing for a balance or an electronic wallet. */
     WALLET("M12.5 6.5v-2a1 1 0 0 0-1-1h-8a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3"
