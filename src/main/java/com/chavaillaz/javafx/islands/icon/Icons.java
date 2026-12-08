@@ -125,6 +125,9 @@ public enum Icons implements Icon {
     /** A bin, deleting something. */
     DELETE("M3 4.5h10M6.5 4.5V3a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v1.5M4.5 4.5l.7 8.6a1 1 0 0 0 1 .9h3.6a1 1 0 0 0 1-.9l.7-8.6M6.5 7v4.5M9.5 7v4.5"),
 
+    /** A monitor, standing for a computer or the system, such as its theme. */
+    DESKTOP("M2.5 2.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM8 11.5v2M5.5 13.5h5"),
+
     /** A pencil, editing something. */
     EDIT("M10.5 2.5l3 3-8 8h-3v-3zM9 4l3 3"),
 
@@ -146,6 +149,9 @@ public enum Icons implements Icon {
     /** A funnel, filtering what is listed. */
     FILTER("M2.5 3.5h11L9 9v4l-2-1.5V9z"),
 
+    /** A fingerprint, standing for an identity check. */
+    FINGERPRINT("M2.5 11V8a5.5 5.5 0 0 1 11 0v1M4.5 13V8a3.5 3.5 0 0 1 7 0v3.5M6.5 10V8a1.5 1.5 0 0 1 3 0v6"),
+
     /** A flag, marking something to follow up. */
     FLAG("M3.5 14.5v-12h9l-2 3 2 3h-9"),
 
@@ -163,6 +169,9 @@ public enum Icons implements Icon {
 
     /** Two people, standing for a group or a team. */
     GROUP("M8 5.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM1.5 13.5c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4zM10 3.75a2 2 0 1 1 0 3.5M11.5 9.6c1.75.4 3 1.9 3 3.9h-2"),
+
+    /** A hash sign, standing for a number, such as a reference. */
+    HASH("M6.5 2.5l-1 11M10.5 2.5l-1 11M2.5 5.5h11M2.5 10.5h11"),
 
     /** A question mark in a circle, opening some help. */
     HELP("M14 8a6 6 0 1 1-12 0a6 6 0 1 1 12 0zM6.5 6.5a1.5 1.5 0 1 1 2.1 1.4c-.4.2-.6.5-.6.9v.6M8 11.25h.01"),
@@ -269,6 +278,9 @@ public enum Icons implements Icon {
     /** A pie with a slice pulled out, showing the shares of a whole. */
     PIE_CHART("M7.5 3.5A5 5 0 1 0 12.5 8.5H7.5zM9.5 1.5A5 5 0 0 1 14.5 6.5H9.5z"),
 
+    /** A piggy bank with a coin, standing for savings. */
+    PIGGY_BANK("M12.5 9.5a5 3.5 0 1 1-10 0a5 3.5 0 1 1 10 0zM14 9.5a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM9 6.16L10 4.5L11 7M4.5 12.3V14.5M10.5 12.3V14.5M10 8.5h.01M8.5 3a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0z"),
+
     /** A pin, keeping a tab open and first. */
     PIN("M5.5 2.5h5M6.5 2.5v4l-2 3h7l-2-3v-4M8 9.5v4"),
 
@@ -341,6 +353,9 @@ public enum Icons implements Icon {
     /** Two sparkles, standing for something generated, such as a suggestion. */
     SPARKLES("M6.5 4.5C6.5 7.5 8.5 9.5 11.5 9.5C8.5 9.5 6.5 11.5 6.5 14.5C6.5 11.5 4.5 9.5 1.5 9.5C4.5 9.5 6.5 7.5 6.5 4.5zM12 1.5C12 3 13 4 14.5 4C13 4 12 5 12 6.5C12 5 11 4 9.5 4C11 4 12 3 12 1.5z"),
 
+    /** A rubber stamp, approving something, such as a payment. */
+    STAMP("M10 3.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM7 5.23L6.5 8.5M9 5.23L9.5 8.5M2.5 8.5h11v3h-11zM2.5 13.5h11"),
+
     /** A star, marking something as a favorite. */
     STAR("M8 2.3L9.53 6.2L13.71 6.45L10.47 9.1L11.53 13.15L8 10.9L4.47 13.15L5.53 9.1L2.29 6.45L6.47 6.2z"),
 
@@ -352,6 +367,9 @@ public enum Icons implements Icon {
 
     /** A tick in a circle, telling a success. */
     SUCCESS("M14 8a6 6 0 1 1-12 0a6 6 0 1 1 12 0zM5.5 8.25l1.75 1.75l3.25-3.5"),
+
+    /** A sigma, standing for a total. */
+    SUM("M11.5 5V3.5h-7L8.5 8l-4 4.5h7V11"),
 
     /** A sun, standing for the day, such as the light theme. */
     SUN("M11 8a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"),
