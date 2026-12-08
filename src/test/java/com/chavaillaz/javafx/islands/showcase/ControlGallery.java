@@ -85,7 +85,7 @@ import com.chavaillaz.javafx.islands.workbench.Island;
 final class ControlGallery {
 
     /** The height of the window, in pixels, showing every section. */
-    static final double HEIGHT = 1710;
+    static final double HEIGHT = 1721;
 
     /** The number of columns of sections. */
     static final int COLUMNS = 4;
@@ -101,7 +101,6 @@ final class ControlGallery {
      */
     static Region create() {
         GridPane grid = new GridPane(28, 24);
-        grid.setPadding(new Insets(18, 24, 24, 24));
         grid.add(section("Buttons", buttons()), 0, 0);
         grid.add(section("Choices", choices()), 1, 0);
         grid.add(section("Text inputs", textInputs()), 2, 0);
@@ -112,11 +111,10 @@ final class ControlGallery {
         grid.add(section("Tree", tree()), 3, 1);
         grid.add(section("Table", table()), 0, 2, 2, 1);
         grid.add(section("Badges and texts", badgesAndTexts()), 2, 2);
-        grid.add(section("Icons", icons()), 3, 2);
+        grid.add(section("Pagination", pagination()), 3, 2);
         grid.add(section("Titled panes", titledPanes()), 0, 3);
         grid.add(section("Tabs", tabs()), 1, 3);
-        grid.add(section("Pagination", pagination()), 2, 3);
-        grid.add(section("Empty state", emptyState()), 3, 3);
+        grid.add(section("Empty state", emptyState()), 2, 3, 2, 1);
         grid.add(section("Switches", switches()), 0, 4);
         grid.add(section("Segmented buttons", segmentedButtons()), 1, 4);
         grid.add(section("Banners", banners()), 2, 4, 2, 1);
@@ -129,8 +127,11 @@ final class ControlGallery {
             column.setPercentWidth(100.0 / COLUMNS);
             grid.getColumnConstraints().add(column);
         }
+        // Below the grid, whose row would be as tall as the icons wrapped at their preferred width
+        VBox sections = new VBox(24, grid, section("Icons", icons()));
+        sections.setPadding(new Insets(18, 24, 24, 24));
 
-        ScrollPane scroll = new ScrollPane(grid);
+        ScrollPane scroll = new ScrollPane(sections);
         scroll.setFitToWidth(true);
         StackPane content = new StackPane(new Island(scroll));
         content.setPadding(new Insets(6));
@@ -321,8 +322,6 @@ final class ControlGallery {
             Tooltip.install(view, new Tooltip(icon.name()));
             icons.getChildren().add(view);
         }
-        // Ten to a row, the width of the column
-        icons.setPrefWrapLength(10 * IconView.GRID + 9 * 12);
         return icons;
     }
 
