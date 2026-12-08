@@ -4,6 +4,7 @@ import static javafx.collections.FXCollections.observableArrayList;
 import static javafx.scene.input.KeyCombination.keyCombination;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Locale;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -66,6 +67,7 @@ import com.chavaillaz.javafx.islands.control.Breadcrumbs;
 import com.chavaillaz.javafx.islands.control.EmptyState;
 import com.chavaillaz.javafx.islands.control.SearchField;
 import com.chavaillaz.javafx.islands.control.SegmentedButton;
+import com.chavaillaz.javafx.islands.control.TimeField;
 import com.chavaillaz.javafx.islands.control.Toast;
 import com.chavaillaz.javafx.islands.control.ToggleSwitch;
 import com.chavaillaz.javafx.islands.control.Tone;
@@ -213,8 +215,9 @@ final class ControlGallery {
         delivery.setValue("Express delivery");
         Spinner<Integer> quantity = new Spinner<>(1, 99, 3);
         DatePicker date = new DatePicker(LocalDate.of(2026, 11, 25));
+        TimeField time = new TimeField(LocalTime.of(16, 0));
         ColorPicker color = new ColorPicker(Color.web("#476BDA"));
-        List<Region> pickers = List.of(currency, city, delivery, quantity, date, color);
+        List<Region> pickers = List.of(currency, city, delivery, quantity, date, time, color);
         for (Region picker : pickers) {
             picker.setMaxWidth(Double.MAX_VALUE);
         }

@@ -156,10 +156,10 @@ class ShowcaseTest {
         assertThat(descendants(scene.getRoot()).map(node -> node.getClass().getSimpleName()))
                 .contains("Button", "ToggleButton", "MenuButton", "SplitMenuButton", "Hyperlink", "CheckBox",
                         "RadioButton", "TextField", "PasswordField", "SearchField", "TextArea", "ComboBox",
-                        "ChoiceBox", "Spinner", "DatePicker", "ColorPicker", "ProgressBar", "ProgressIndicator",
-                        "Slider", "ListView", "TreeView", "TableView", "Badge", "IconView", "Accordion",
-                        "TitledPane", "TabPane", "Pagination", "EmptyState", "ToggleSwitch", "SegmentedButton",
-                        "Banner");
+                        "ChoiceBox", "Spinner", "DatePicker", "TimeField", "ColorPicker", "ProgressBar",
+                        "ProgressIndicator", "Slider", "ListView", "TreeView", "TableView", "Badge", "IconView",
+                        "Accordion", "TitledPane", "TabPane", "Pagination", "EmptyState", "ToggleSwitch",
+                        "SegmentedButton", "Banner");
         save(image, "controls", mode);
     }
 }

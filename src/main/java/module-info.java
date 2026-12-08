@@ -10,7 +10,7 @@
  *     window</li>
  *     <li>{@link com.chavaillaz.javafx.islands.icon}: the icons, outlines colored by the theme</li>
  *     <li>{@link com.chavaillaz.javafx.islands.control}: controls completing those of JavaFX, such as badges, banners,
- *     breadcrumbs, switches, segmented buttons, popovers and toasts, and the marks of validation</li>
+ *     breadcrumbs, switches, time fields, segmented buttons, popovers and toasts, and the marks of validation</li>
  *     <li>{@link com.chavaillaz.javafx.islands.text}: the texts the library shows, and the translations an
  *     application adds</li>
  * </ul>

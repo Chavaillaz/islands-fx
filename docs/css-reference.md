@@ -137,6 +137,7 @@ A node telling how things stand carries the pseudo-class of its `Tone`: `:neutra
 | an empty state                      | `.empty-state`, `.empty-state-title`, `.empty-state-text`                           |
 | the actions of an empty state       | `.empty-state-actions`, `.empty-state-action`, `.empty-state-shortcut`              |
 | a search field                      | `.search-field`, `.search-field-icon`, `.search-field-clear`                        |
+| a time field                        | `.time-field`, its clock `.time-field-icon`                                         |
 | a switch                            | `.toggle-switch`, `:selected` while on, `.toggle-switch-track`, `.toggle-switch-thumb` |
 | segmented buttons                   | `.segmented-button`, around the toggle buttons it joins                             |
 | a popover                           | `.popover`, `.popover-title`                                                        |
