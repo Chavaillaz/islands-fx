@@ -24,15 +24,13 @@ public enum Icons implements Icon {
     ARROW_UP("M8 12.5v-9M4.5 7L8 3.5L11.5 7"),
 
     /** A paperclip, attaching something, such as a file. */
-    ATTACHMENT("M9.14 6.08L5.96 9.26A1 1 0 0 0 7.38 10.68L11.62 6.44A2 2 0 0 0 8.79 3.61L4.55 7.85"
-            + "A3 3 0 0 0 8.79 12.09L12.33 8.56"),
+    ATTACHMENT("M9.14 6.08L5.96 9.26A1 1 0 0 0 7.38 10.68L11.62 6.44A2 2 0 0 0 8.79 3.61L4.55 7.85A3 3 0 0 0 8.79 12.09L12.33 8.56"),
 
     /** A building with columns, standing for a bank or a bank account. */
     BANK("M2.5 5.5L8 2.5l5.5 3zM3.5 7.5v4M6.5 7.5v4M9.5 7.5v4M12.5 7.5v4M2.5 13.5h11"),
 
     /** A banknote, standing for cash or an amount of money. */
-    BANKNOTE("M2.5 4.5h11a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"
-            + "M9.5 8a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0zM4 8h.01M12 8h.01"),
+    BANKNOTE("M2.5 4.5h11a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1zM9.5 8a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0zM4 8h.01M12 8h.01"),
 
     /** Bars rising over two axes, comparing values in a chart. */
     BAR_CHART("M2.5 2.5v11h11M5.5 11.5v-3M8.5 11.5v-7M11.5 11.5v-5"),
@@ -47,25 +45,19 @@ public enum Icons implements Icon {
     BOOK("M8 4.5C6.5 3.5 4.5 3 2.5 3v9c2 0 4 .5 5.5 1.5c1.5-1 3.5-1.5 5.5-1.5V3c-2 0-4 .5-5.5 1.5zM8 4.5v9"),
 
     /** A bug, standing for a defect, such as one to report. */
-    BUG("M11.5 10a3.5 4 0 1 1-7 0a3.5 4 0 1 1 7 0zM5.68 7a2.32 2.32 0 0 1 4.63 0M8 7V14M4.76 8.5L2.5 7"
-            + "M11.24 8.5L13.5 7M4.53 10.5L2.5 10.5M11.47 10.5L13.5 10.5M5.27 12.5L2.5 13.5"
-            + "M10.73 12.5L13.5 13.5M6.84 5L5.5 3M9.16 5L10.5 3"),
+    BUG("M11.5 10a3.5 4 0 1 1-7 0a3.5 4 0 1 1 7 0zM5.68 7a2.32 2.32 0 0 1 4.63 0M8 7V14M4.76 8.5L2.5 7M11.24 8.5L13.5 7M4.53 10.5L2.5 10.5M11.47 10.5L13.5 10.5M5.27 12.5L2.5 13.5M10.73 12.5L13.5 13.5M6.84 5L5.5 3M9.16 5L10.5 3"),
 
     /** An office building, standing for a company. */
-    BUILDING("M3.5 14.5v-12a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v12M1.5 14.5h13"
-            + "M5.5 4.5h1M9.5 4.5h1M5.5 7.5h1M9.5 7.5h1M5.5 10.5h1M9.5 10.5h1M6.5 14.5v-2h3v2"),
+    BUILDING("M3.5 14.5v-12a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v12M1.5 14.5h13M5.5 4.5h1M9.5 4.5h1M5.5 7.5h1M9.5 7.5h1M5.5 10.5h1M9.5 10.5h1M6.5 14.5v-2h3v2"),
 
     /** A calculator, calculating something, such as a loan. */
-    CALCULATOR("M4.5 1.5h7a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM5.5 3.5h5v2h-5z"
-            + "M5.5 7.5h.01M8 7.5h.01M10.5 7.5h.01M5.5 10h.01M8 10h.01M10.5 10h.01"
-            + "M5.5 12.5h.01M8 12.5h.01M10.5 12.5h.01"),
+    CALCULATOR("M4.5 1.5h7a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM5.5 3.5h5v2h-5zM5.5 7.5h.01M8 7.5h.01M10.5 7.5h.01M5.5 10h.01M8 10h.01M10.5 10h.01M5.5 12.5h.01M8 12.5h.01M10.5 12.5h.01"),
 
     /** A calendar, picking a date. */
     CALENDAR("M3.5 3.5h9a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM2.5 6.5h11M5.5 2v3M10.5 2v3"),
 
     /** A payment card, standing for a card or a card payment. */
-    CARD("M3 3.5h10a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 11V5A1.5 1.5 0 0 1 3 3.5z"
-            + "M1.5 6.5h13M4.5 9.5h2"),
+    CARD("M3 3.5h10a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 11V5A1.5 1.5 0 0 1 3 3.5zM1.5 6.5h13M4.5 9.5h2"),
 
     /** A shopping cart, standing for a purchase or an order. */
     CART("M1.5 2.5h2l1.5 8h8l1.5-6H3.88M7 13.5a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM13 13.5a1 1 0 1 1-2 0a1 1 0 1 1 2 0z"),
@@ -110,12 +102,10 @@ public enum Icons implements Icon {
     COLLAPSE_ALL("M4.5 7.5L8 4l3.5 3.5M4.5 12L8 8.5l3.5 3.5"),
 
     /** A frame split in three, standing for the columns of a table. */
-    COLUMNS("M3 2.5h10a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12V4A1.5 1.5 0 0 1 3 2.5z"
-            + "M5.5 2.5v11M10.5 2.5v11"),
+    COLUMNS("M3 2.5h10a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12V4A1.5 1.5 0 0 1 3 2.5zM5.5 2.5v11M10.5 2.5v11"),
 
     /** A speech bubble, commenting on something. */
-    COMMENT("M3.5 2.5h9a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-5l-3 2.5v-2.5h-1a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z"
-            + "M5.5 5.5h5M5.5 8.5h3"),
+    COMMENT("M3.5 2.5h9a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-5l-3 2.5v-2.5h-1a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM5.5 5.5h5M5.5 8.5h3"),
 
     /** Two arrows pointing at opposite sides, comparing two things. */
     COMPARE("M2.5 5.5h10M10 3l2.5 2.5L10 8M13.5 10.5h-10M6 8l-2.5 2.5L6 13"),
@@ -133,8 +123,7 @@ public enum Icons implements Icon {
     DATABASE("M12.5 4a4.5 1.5 0 1 1-9 0a4.5 1.5 0 1 1 9 0zM3.5 4v8a4.5 1.5 0 0 0 9 0V4M3.5 8a4.5 1.5 0 0 0 9 0"),
 
     /** A bin, deleting something. */
-    DELETE("M3 4.5h10M6.5 4.5V3a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v1.5M4.5 4.5l.7 8.6a1 1 0 0 0 1 .9h3.6"
-            + "a1 1 0 0 0 1-.9l.7-8.6M6.5 7v4.5M9.5 7v4.5"),
+    DELETE("M3 4.5h10M6.5 4.5V3a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v1.5M4.5 4.5l.7 8.6a1 1 0 0 0 1 .9h3.6a1 1 0 0 0 1-.9l.7-8.6M6.5 7v4.5M9.5 7v4.5"),
 
     /** A pencil, editing something. */
     EDIT("M10.5 2.5l3 3-8 8h-3v-3zM9 4l3 3"),
@@ -161,27 +150,19 @@ public enum Icons implements Icon {
     FLAG("M3.5 14.5v-12h9l-2 3 2 3h-9"),
 
     /** A folder, standing for a section grouping details. */
-    FOLDER("M1.5 4a1.5 1.5 0 0 1 1.5-1.5h3l1.5 1.5h5.5a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5h-10"
-            + "a1.5 1.5 0 0 1-1.5-1.5z"),
+    FOLDER("M1.5 4a1.5 1.5 0 0 1 1.5-1.5h3l1.5 1.5h5.5a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5h-10a1.5 1.5 0 0 1-1.5-1.5z"),
 
     /** A snowflake, freezing something for a while, such as a card. */
-    FREEZE("M8 1.5v13M2.37 4.75l11.26 6.5M2.37 11.25l11.26-6.5M6.5 2.5L8 4l1.5-1.5M6.5 13.5L8 12l1.5 1.5"
-            + "M12.01 3.95L11.46 6l2.05.55M13.51 9.45L11.46 10l.55 2.05M2.49 9.45L4.54 10l-.55 2.05"
-            + "M3.99 3.95L4.54 6l-2.05.55"),
+    FREEZE("M8 1.5v13M2.37 4.75l11.26 6.5M2.37 11.25l11.26-6.5M6.5 2.5L8 4l1.5-1.5M6.5 13.5L8 12l1.5 1.5M12.01 3.95L11.46 6l2.05.55M13.51 9.45L11.46 10l.55 2.05M2.49 9.45L4.54 10l-.55 2.05M3.99 3.95L4.54 6l-2.05.55"),
 
     /** A globe, standing for something international, such as a payment abroad. */
-    GLOBE("M14 8a6 6 0 1 1-12 0a6 6 0 1 1 12 0zM2 8h12"
-            + "M8 2c1.5 1.6 2.3 3.7 2.3 6s-.8 4.4-2.3 6c-1.5-1.6-2.3-3.7-2.3-6s.8-4.4 2.3-6z"),
+    GLOBE("M14 8a6 6 0 1 1-12 0a6 6 0 1 1 12 0zM2 8h12M8 2c1.5 1.6 2.3 3.7 2.3 6s-.8 4.4-2.3 6c-1.5-1.6-2.3-3.7-2.3-6s.8-4.4 2.3-6z"),
 
     /** Four tiles, showing things as a grid. */
-    GRID("M3.5 2.5h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"
-            + "M10.5 2.5h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"
-            + "M3.5 9.5h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"
-            + "M10.5 9.5h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"),
+    GRID("M3.5 2.5h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM10.5 2.5h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM3.5 9.5h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM10.5 9.5h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"),
 
     /** Two people, standing for a group or a team. */
-    GROUP("M8 5.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM1.5 13.5c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4zM10 3.75a2 2 0 1 1 0 3.5"
-            + "M11.5 9.6c1.75.4 3 1.9 3 3.9h-2"),
+    GROUP("M8 5.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM1.5 13.5c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4zM10 3.75a2 2 0 1 1 0 3.5M11.5 9.6c1.75.4 3 1.9 3 3.9h-2"),
 
     /** A question mark in a circle, opening some help. */
     HELP("M14 8a6 6 0 1 1-12 0a6 6 0 1 1 12 0zM6.5 6.5a1.5 1.5 0 1 1 2.1 1.4c-.4.2-.6.5-.6.9v.6M8 11.25h.01"),
@@ -196,12 +177,10 @@ public enum Icons implements Icon {
     HOME("M2.5 7.5L8 2.5l5.5 5M4 6.5v6a1 1 0 0 0 1 1h2v-4h2v4h2a1 1 0 0 0 1-1v-6"),
 
     /** An identity card, standing for an identity to check. */
-    ID_CARD("M3 3.5h10a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 11V5A1.5 1.5 0 0 1 3 3.5z"
-            + "M7 7a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0zM3.5 10.5c.3-.9 1.1-1.5 2-1.5s1.7.6 2 1.5M9.5 6.5h3M9.5 9.5h2"),
+    ID_CARD("M3 3.5h10a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 11V5A1.5 1.5 0 0 1 3 3.5zM7 7a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0zM3.5 10.5c.3-.9 1.1-1.5 2-1.5s1.7.6 2 1.5M9.5 6.5h3M9.5 9.5h2"),
 
     /** A landscape in a frame, standing for an image. */
-    IMAGE("M3.5 2.5h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"
-            + "M12 5.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0zM2.5 11.5L6 8l2.5 2.5L10 9l3.5 3.5"),
+    IMAGE("M3.5 2.5h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM12 5.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0zM2.5 11.5L6 8l2.5 2.5L10 9l3.5 3.5"),
 
     /** An arrow falling into a tray, importing something. */
     IMPORT("M8 2.5v7M5 6.5l3 3 3-3M2.5 10v2.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V10"),
@@ -216,22 +195,19 @@ public enum Icons implements Icon {
     KEY("M8.5 10.5a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM7.62 8.38L13.5 2.5M11.5 4.5l2 2M9.5 6.5l1.5 1.5"),
 
     /** A keyboard, standing for the keyboard shortcuts. */
-    KEYBOARD("M2.5 4.5h11a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1zM4 6.5h.01M6 6.5h.01"
-            + "M8 6.5h.01M10 6.5h.01M12 6.5h.01M5 8.5h.01M7 8.5h.01M9 8.5h.01M11 8.5h.01M5.5 10.5h5"),
+    KEYBOARD("M2.5 4.5h11a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1zM4 6.5h.01M6 6.5h.01M8 6.5h.01M10 6.5h.01M12 6.5h.01M5 8.5h.01M7 8.5h.01M9 8.5h.01M11 8.5h.01M5.5 10.5h5"),
 
     /** A light bulb, standing for an idea or a tip. */
     LIGHTBULB("M6 11.5c0-2-2.5-3-2.5-5.5a4.5 4.5 0 0 1 9 0c0 2.5-2.5 3.5-2.5 5.5zM6.5 13.5h3"),
 
     /** Two chain links, linking something. */
-    LINK("M7 9a2.5 2.5 0 0 0 3.5 0l2-2a2.5 2.5 0 0 0-3.5-3.5l-.75.75M9 7a2.5 2.5 0 0 0-3.5 0l-2 2"
-            + "a2.5 2.5 0 0 0 3.5 3.5l.75-.75"),
+    LINK("M7 9a2.5 2.5 0 0 0 3.5 0l2-2a2.5 2.5 0 0 0-3.5-3.5l-.75.75M9 7a2.5 2.5 0 0 0-3.5 0l-2 2a2.5 2.5 0 0 0 3.5 3.5l.75-.75"),
 
     /** Square brackets around dots, standing for a list of values. */
     LIST("M5.5 2.5h-2v11h2M10.5 2.5h2v11h-2M6 8h.01M8 8h.01M10 8h.01"),
 
     /** A map pin, standing for a place, such as an address. */
-    LOCATION("M12.5 6.5c0 3.5-4.5 8-4.5 8s-4.5-4.5-4.5-8a4.5 4.5 0 0 1 9 0zM9.5 6.5a1.5 1.5 0 1 1-3 0"
-            + "a1.5 1.5 0 1 1 3 0z"),
+    LOCATION("M12.5 6.5c0 3.5-4.5 8-4.5 8s-4.5-4.5-4.5-8a4.5 4.5 0 0 1 9 0zM9.5 6.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0z"),
 
     /** A closed padlock, locking something. */
     LOCK("M4.5 7.5h7a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5"),
@@ -258,8 +234,7 @@ public enum Icons implements Icon {
     MORE("M4.5 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM9 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM13.5 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0z"),
 
     /** Braces, standing for an object holding values. */
-    OBJECT("M6 2.5C4.9 2.5 4.5 3.1 4.5 4.2v1.9c0 1.1-.6 1.9-1.6 1.9c1 0 1.6.8 1.6 1.9v1.9c0 1.1.4 1.7 1.5 1.7"
-            + "M10 2.5c1.1 0 1.5.6 1.5 1.7v1.9c0 1.1.6 1.9 1.6 1.9c-1 0-1.6.8-1.6 1.9v1.9c0 1.1-.4 1.7-1.5 1.7"),
+    OBJECT("M6 2.5C4.9 2.5 4.5 3.1 4.5 4.2v1.9c0 1.1-.6 1.9-1.6 1.9c1 0 1.6.8 1.6 1.9v1.9c0 1.1.4 1.7 1.5 1.7M10 2.5c1.1 0 1.5.6 1.5 1.7v1.9c0 1.1.6 1.9 1.6 1.9c-1 0-1.6.8-1.6 1.9v1.9c0 1.1-.4 1.7-1.5 1.7"),
 
     /** An open folder, opening a file. */
     OPEN("M1.5 12.5v-8A1.5 1.5 0 0 1 3 3h3l1.5 1.5h5A1.5 1.5 0 0 1 14 6v1M1.5 12.5l2-5.5h11l-2 5.5z"),
@@ -277,9 +252,7 @@ public enum Icons implements Icon {
     PAUSE("M5.5 3.5v9M10.5 3.5v9"),
 
     /** A payment terminal, standing for a payment at a point of sale. */
-    PAYMENT_TERMINAL("M4.5 4.5h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z"
-            + "M5.5 4.5v-3h5v3M5.5 6.5h5v2h-5z"
-            + "M5.5 10.5h.01M8 10.5h.01M10.5 10.5h.01M5.5 12.5h.01M8 12.5h.01M10.5 12.5h.01"),
+    PAYMENT_TERMINAL("M4.5 4.5h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM5.5 4.5v-3h5v3M5.5 6.5h5v2h-5zM5.5 10.5h.01M8 10.5h.01M10.5 10.5h.01M5.5 12.5h.01M8 12.5h.01M10.5 12.5h.01"),
 
     /** An hourglass, telling that something is pending, such as a payment. */
     PENDING("M4.5 2.5h7M4.5 13.5h7M5.5 2.5v2.5L8 8l-2.5 3v2.5M10.5 2.5v2.5L8 8l2.5 3v2.5"),
@@ -291,8 +264,7 @@ public enum Icons implements Icon {
     PERSON("M10.5 5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM3.5 13.5c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5z"),
 
     /** A telephone handset, calling someone. */
-    PHONE("M2.5 2.5H7A6.5 6.5 0 0 0 7.47 4.93L5.62 5.68A8.5 8.5 0 0 0 10.32 10.38L11.07 8.53A6.5 6.5 0 0 0 13.5 9"
-            + "V13.5A11 11 0 0 1 2.5 2.5z"),
+    PHONE("M2.5 2.5H7A6.5 6.5 0 0 0 7.47 4.93L5.62 5.68A8.5 8.5 0 0 0 10.32 10.38L11.07 8.53A6.5 6.5 0 0 0 13.5 9V13.5A11 11 0 0 1 2.5 2.5z"),
 
     /** A pie with a slice pulled out, showing the shares of a whole. */
     PIE_CHART("M7.5 3.5A5 5 0 1 0 12.5 8.5H7.5zM9.5 1.5A5 5 0 0 1 14.5 6.5H9.5z"),
@@ -301,15 +273,13 @@ public enum Icons implements Icon {
     PIN("M5.5 2.5h5M6.5 2.5v4l-2 3h7l-2-3v-4M8 9.5v4"),
 
     /** A printer, printing something. */
-    PRINT("M4.5 6.5v-4h7v4M4.5 11.5h-1a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1"
-            + "M4.5 9.5h7v4h-7z"),
+    PRINT("M4.5 6.5v-4h7v4M4.5 11.5h-1a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1M4.5 9.5h7v4h-7z"),
 
     /** A dot, standing for a single value. */
     PROPERTY("M10.5 8a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0z"),
 
     /** A QR code, standing for a code to scan, such as the one of a bill. */
-    QR_CODE("M2.5 2.5h4v4h-4zM9.5 2.5h4v4h-4zM2.5 9.5h4v4h-4zM4.5 4.5h.01M11.5 4.5h.01M4.5 11.5h.01"
-            + "M9.5 9.5h2M13.5 9.5h.01M11.5 11.5v2h2M9.5 13.5h.01"),
+    QR_CODE("M2.5 2.5h4v4h-4zM9.5 2.5h4v4h-4zM2.5 9.5h4v4h-4zM4.5 4.5h.01M11.5 4.5h.01M4.5 11.5h.01M9.5 9.5h2M13.5 9.5h.01M11.5 11.5v2h2M9.5 13.5h.01"),
 
     /** A receipt, standing for a proof of payment or a bill. */
     RECEIPT("M3.5 14.5v-13h9v13l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1zM5.5 4.5h5M5.5 7.5h5M5.5 10.5h3"),
@@ -318,8 +288,7 @@ public enum Icons implements Icon {
     RECORD("M4.5 1.5h5l3 3v9a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM9.5 1.5v3h3M5.5 8.5h5M5.5 11.5h5"),
 
     /** A table, standing for the records listed. */
-    RECORDS("M4 2.5h8A1.5 1.5 0 0 1 13.5 4v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 12V4A1.5 1.5 0 0 1 4 2.5z"
-            + "M2.5 6.5h11M2.5 10h11M6.5 6.5v7"),
+    RECORDS("M4 2.5h8A1.5 1.5 0 0 1 13.5 4v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 12V4A1.5 1.5 0 0 1 4 2.5zM2.5 6.5h11M2.5 10h11M6.5 6.5v7"),
 
     /** An arrow turning right, doing again what was undone. */
     REDO("M10.5 3.5l3 3-3 3M13.5 6.5h-7a3.5 3.5 0 0 0 0 7h3"),
@@ -340,15 +309,13 @@ public enum Icons implements Icon {
     RUN("M5 3.5v9l7.5-4.5z"),
 
     /** A safe, standing for safekeeping or custody. */
-    SAFE("M3.5 2.5h9a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z"
-            + "M10.5 7.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM8 7.5h.01M4.5 12.5v2M11.5 12.5v2"),
+    SAFE("M3.5 2.5h9a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM10.5 7.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM8 7.5h.01M4.5 12.5v2M11.5 12.5v2"),
 
     /** A floppy disk, saving something. */
     SAVE("M3.5 2.5h7l3 3v7a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM5.5 2.5v3h4v-3M5 13.5v-4h6v4"),
 
     /** Corners around a line, scanning something, such as a code or a document. */
-    SCAN("M2.5 5.5v-2a1 1 0 0 1 1-1h2M10.5 2.5h2a1 1 0 0 1 1 1v2M13.5 10.5v2a1 1 0 0 1-1 1h-2"
-            + "M5.5 13.5h-2a1 1 0 0 1-1-1v-2M4.5 8h7"),
+    SCAN("M2.5 5.5v-2a1 1 0 0 1 1-1h2M10.5 2.5h2a1 1 0 0 1 1 1v2M13.5 10.5v2a1 1 0 0 1-1 1h-2M5.5 13.5h-2a1 1 0 0 1-1-1v-2M4.5 8h7"),
 
     /** A magnifier, searching something. */
     SEARCH("M10.5 7a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0zM9.5 9.5l4 4"),
@@ -357,19 +324,13 @@ public enum Icons implements Icon {
     SEND("M13.5 2.5L7 9M13.5 2.5l-4 11L7 9 2.5 6.5z"),
 
     /** Two rack units, standing for a server. */
-    SERVER("M3.5 2.5h9a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"
-            + "M3.5 9.5h9a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM5.5 4.5h2"
-            + "M10.5 4.5h.01M5.5 11.5h2M10.5 11.5h.01"),
+    SERVER("M3.5 2.5h9a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM3.5 9.5h9a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM5.5 4.5h2M10.5 4.5h.01M5.5 11.5h2M10.5 11.5h.01"),
 
     /** A gear, opening the settings. */
-    SETTINGS("M12.76 6.46L14.38 6.76v2.48l-1.62.31A5 5 0 0 1 11.72 11.35l.55 1.56-2.15 1.24-1.08-1.25"
-            + "A5 5 0 0 1 6.96 12.89l-1.08 1.25-2.15-1.24.55-1.56A5 5 0 0 1 3.24 9.55L1.62 9.24V6.76l1.62-.31"
-            + "A5 5 0 0 1 4.28 4.65l-.55-1.56 2.15-1.24 1.08 1.25A5 5 0 0 1 9.04 3.11l1.08-1.25 2.15 1.24-.55 1.56"
-            + "A5 5 0 0 1 12.76 6.46zM10 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0z"),
+    SETTINGS("M12.76 6.46L14.38 6.76v2.48l-1.62.31A5 5 0 0 1 11.72 11.35l.55 1.56-2.15 1.24-1.08-1.25A5 5 0 0 1 6.96 12.89l-1.08 1.25-2.15-1.24.55-1.56A5 5 0 0 1 3.24 9.55L1.62 9.24V6.76l1.62-.31A5 5 0 0 1 4.28 4.65l-.55-1.56 2.15-1.24 1.08 1.25A5 5 0 0 1 9.04 3.11l1.08-1.25 2.15 1.24-.55 1.56A5 5 0 0 1 12.76 6.46zM10 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0z"),
 
     /** Three linked dots, sharing something. */
-    SHARE("M13.5 3.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM6.5 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0z"
-            + "M13.5 12.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM6.18 6.92l3.64-2.34M6.18 9.08l3.64 2.34"),
+    SHARE("M13.5 3.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM6.5 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM13.5 12.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM6.18 6.92l3.64-2.34M6.18 9.08l3.64 2.34"),
 
     /** A shield, standing for protection, such as against fraud. */
     SHIELD("M8 1.5l5.5 2v4.5c0 3-2.5 5.3-5.5 6.5c-3-1.2-5.5-3.5-5.5-6.5V3.5z"),
@@ -378,8 +339,7 @@ public enum Icons implements Icon {
     SORT("M5 13V3M2.5 5.5L5 3l2.5 2.5M11 3v10M8.5 10.5L11 13l2.5-2.5"),
 
     /** Two sparkles, standing for something generated, such as a suggestion. */
-    SPARKLES("M6.5 4.5C6.5 7.5 8.5 9.5 11.5 9.5C8.5 9.5 6.5 11.5 6.5 14.5C6.5 11.5 4.5 9.5 1.5 9.5"
-            + "C4.5 9.5 6.5 7.5 6.5 4.5zM12 1.5C12 3 13 4 14.5 4C13 4 12 5 12 6.5C12 5 11 4 9.5 4C11 4 12 3 12 1.5z"),
+    SPARKLES("M6.5 4.5C6.5 7.5 8.5 9.5 11.5 9.5C8.5 9.5 6.5 11.5 6.5 14.5C6.5 11.5 4.5 9.5 1.5 9.5C4.5 9.5 6.5 7.5 6.5 4.5zM12 1.5C12 3 13 4 14.5 4C13 4 12 5 12 6.5C12 5 11 4 9.5 4C11 4 12 3 12 1.5z"),
 
     /** A star, marking something as a favorite. */
     STAR("M8 2.3L9.53 6.2L13.71 6.45L10.47 9.1L11.53 13.15L8 10.9L4.47 13.15L5.53 9.1L2.29 6.45L6.47 6.2z"),
@@ -388,19 +348,16 @@ public enum Icons implements Icon {
     STOP("M5 4h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"),
 
     /** A shop with an awning, standing for a merchant. */
-    STORE("M2.5 6.5L4 2.5h8l1.5 4M2.5 6.5a1.83 1.83 0 0 0 3.67 0a1.83 1.83 0 0 0 3.67 0a1.83 1.83 0 0 0 3.67 0"
-            + "M3.5 9v4.5h9V9M6.5 13.5v-3h3v3"),
+    STORE("M2.5 6.5L4 2.5h8l1.5 4M2.5 6.5a1.83 1.83 0 0 0 3.67 0a1.83 1.83 0 0 0 3.67 0a1.83 1.83 0 0 0 3.67 0M3.5 9v4.5h9V9M6.5 13.5v-3h3v3"),
 
     /** A tick in a circle, telling a success. */
     SUCCESS("M14 8a6 6 0 1 1-12 0a6 6 0 1 1 12 0zM5.5 8.25l1.75 1.75l3.25-3.5"),
 
     /** A sun, standing for the day, such as the light theme. */
-    SUN("M11 8a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06"
-            + "M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"),
+    SUN("M11 8a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"),
 
     /** A tag, labelling something. */
-    TAG("M2.5 3.5v4.09a1 1 0 0 0 .29.7l5.92 5.92a1 1 0 0 0 1.41 0l4.09-4.09a1 1 0 0 0 0-1.41L8.29 2.79"
-            + "a1 1 0 0 0-.7-.29H3.5a1 1 0 0 0-1 1zM6.5 5.5a1 1 0 1 1-2 0a1 1 0 1 1 2 0z"),
+    TAG("M2.5 3.5v4.09a1 1 0 0 0 .29.7l5.92 5.92a1 1 0 0 0 1.41 0l4.09-4.09a1 1 0 0 0 0-1.41L8.29 2.79a1 1 0 0 0-.7-.29H3.5a1 1 0 0 0-1 1zM6.5 5.5a1 1 0 1 1-2 0a1 1 0 1 1 2 0z"),
 
     /** A prompt in a window, standing for a terminal or a console. */
     TERMINAL("M3.5 2.5h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM5.5 6l2 2-2 2M8.5 10h2"),
@@ -412,26 +369,22 @@ public enum Icons implements Icon {
     TREND_UP("M1.5 11.5l4-4 3 3 6-6M10.5 4.5h4v4"),
 
     /** A truck, standing for a delivery or a shipment. */
-    TRUCK("M9.5 11.5V3.5h-8v8H3M6 11.5h4M13 11.5h1.5V9L12 6.5H9.5M6 12a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0z"
-            + "M13 12a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0z"),
+    TRUCK("M9.5 11.5V3.5h-8v8H3M6 11.5h4M13 11.5h1.5V9L12 6.5H9.5M6 12a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0zM13 12a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0z"),
 
     /** An arrow turning left, undoing the last change. */
     UNDO("M5.5 3.5L2.5 6.5l3 3M2.5 6.5h7a3.5 3.5 0 0 1 0 7h-3"),
 
     /** An open padlock, unlocking something. */
-    UNLOCK("M4.5 7.5h7a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zM5.5 7.5V5"
-            + "a2.5 2.5 0 0 1 4.67-1.25"),
+    UNLOCK("M4.5 7.5h7a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zM5.5 7.5V5a2.5 2.5 0 0 1 4.67-1.25"),
 
     /** An eye, viewing something. */
     VIEW("M1.5 8s2.5-4.5 6.5-4.5s6.5 4.5 6.5 4.5s-2.5 4.5-6.5 4.5S1.5 8 1.5 8zM10 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0z"),
 
     /** An eye crossed out, standing for something hidden. */
-    VIEW_OFF("M1.5 8s2.5-4.5 6.5-4.5s6.5 4.5 6.5 4.5s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z"
-            + "M10 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM2.5 2.5l11 11"),
+    VIEW_OFF("M1.5 8s2.5-4.5 6.5-4.5s6.5 4.5 6.5 4.5s-2.5 4.5-6.5 4.5S1.5 8 1.5 8zM10 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM2.5 2.5l11 11"),
 
     /** A wallet, standing for a balance or an electronic wallet. */
-    WALLET("M12.5 6.5v-2a1 1 0 0 0-1-1h-8a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3"
-            + "M14.5 6.5h-4a1.5 1.5 0 0 0 0 3h4zM10.5 8h.01"),
+    WALLET("M12.5 6.5v-2a1 1 0 0 0-1-1h-8a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3M14.5 6.5h-4a1.5 1.5 0 0 0 0 3h4zM10.5 8h.01"),
 
     /** An exclamation mark in a triangle, warning about something. */
     WARNING("M8 2.5l6 10.5H2zM8 6.5v3M8 11.5h.01"),
