@@ -26,9 +26,9 @@ properties on the right and a log below, two notifications over the bottom right
   that follow whether it is enabled or selected. A registry knows them by identifier: their shortcuts work wherever
   the focus stands in the window, a part of the window can have actions of its own, and the user changes their
   shortcuts in an editor.
-- **Controls**: a badge, a banner, an empty state, a search field, a switch, segmented buttons, a popover and a
-  dropdown button, the rows of tables tinted after a tone, the inputs failing validation marked, and style classes for
-  the texts.
+- **Controls**: a badge, a banner, breadcrumbs, an empty state, a search field, a time field, a switch, segmented
+  buttons, a popover, a toast, dropdown and split buttons, the rows of tables tinted after a tone, the inputs failing
+  validation marked, and style classes for the texts.
 - **Icons**: outlines drawn on a grid of 16 pixels and colored by the theme, to which an application adds its own.
 
 It is not a framework: an application keeps its own structure, controllers and FXML, and builds its main window from
