@@ -101,7 +101,8 @@ class ShortcutEditorTest {
         press(list, KeyCode.K, true, true);
         assertThat(refresh.getAccelerator()).isEqualTo(keyCombination("Shortcut+Shift+K"));
         assertThat(cells(editor).get("Refresh").getPseudoClassStates()).doesNotContain(RECORDING);
-        assertThat(shortcut(editor, "Refresh").getText()).isEqualTo(keyCombination("Shortcut+Shift+K").getDisplayText());
+        assertThat(shortcut(editor, "Refresh").getText())
+                .isEqualTo(keyCombination("Shortcut+Shift+K").getDisplayText());
         assertThat(shortcut(editor, "Refresh").getPseudoClassStates()).contains(MODIFIED);
         assertThat(button(editor).isDisable()).isFalse();
 
