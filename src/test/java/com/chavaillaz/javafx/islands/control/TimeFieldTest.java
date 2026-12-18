@@ -97,6 +97,26 @@ class TimeFieldTest {
     }
 
     @Test
+    @DisplayName("Keeps the seconds of its time until another time is typed")
+    void keepsSecondsUntilTyped() {
+        field.setValue(LocalTime.of(9, 30, 45));
+        int[] changes = new int[1];
+        field.valueProperty().addListener((observable, previous, time) -> changes[0]++);
+
+        field.fireEvent(key(KeyCode.ENTER));
+        assertThat(field.getValue()).isEqualTo(LocalTime.of(9, 30, 45));
+        assertThat(changes[0]).isZero();
+
+        field.positionCaret(1);
+        field.fireEvent(key(KeyCode.UP));
+        assertThat(field.getValue()).isEqualTo(LocalTime.of(10, 30, 45));
+
+        field.setText("1115");
+        field.fireEvent(key(KeyCode.ENTER));
+        assertThat(field.getValue()).isEqualTo(LocalTime.of(11, 15));
+    }
+
+    @Test
     @DisplayName("Empties its time along with its text, and writes the time it is given")
     void emptiesAndWritesTime() {
         field.setText(" ");

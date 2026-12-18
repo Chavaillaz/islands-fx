@@ -24,8 +24,9 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * The time is read on the enter key or once the field loses the focus, typed in many ways such as {@code 930},
  * {@code 9:30} or {@code 9h30}, and written back through the {@link #converterProperty() converter}. Text that is not
- * a time gives way to the time held. The up and down arrow keys move the hour or the minute the caret stands in. The
- * escape key restores the time held, and goes on to the window once nothing was typed, such as closing a dialog.
+ * a time gives way to the time held. Text left as written is not read again, so the time keeps the seconds the text
+ * does not show. The up and down arrow keys move the hour or the minute the caret stands in. The escape key restores
+ * the time held, and goes on to the window once nothing was typed, such as closing a dialog.
  * <p>
  * It carries the style classes {@code text-field} and {@code time-field}, and its clock {@code time-field-icon}.
  */
@@ -166,13 +167,16 @@ public final class TimeField extends TextField {
     }
 
     /**
-     * Reads the time typed, keeping the one held when the text is not a time, then writes it back.
+     * Reads the time typed and writes it back, keeping the one held when the text is left as written or not a time.
      */
     private void commit() {
-        try {
-            setValue(getConverter().fromString(getText()));
-        } catch (RuntimeException unreadable) {
-            // The time held stays, its text written back below
+        String text = requireNonNullElse(getText(), "");
+        if (!text.equals(written())) {
+            try {
+                setValue(getConverter().fromString(text));
+            } catch (RuntimeException unreadable) {
+                // The time held stays, its text written back below
+            }
         }
         write();
     }
