@@ -6,6 +6,8 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.event.ActionEvent;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -205,6 +207,26 @@ class TimeFieldTest {
 
         assertThat(field.getValue()).isEqualTo(HELD);
         assertThat(field.getText()).isEqualTo("10:00");
+    }
+
+    @Test
+    @DisplayName("Leaves a bound time alone, and changes one bound both ways")
+    void leavesBoundTimeAlone() {
+        ObjectProperty<LocalTime> model = new SimpleObjectProperty<>(LocalTime.of(8, 0));
+        field.valueProperty().bind(model);
+        field.positionCaret(1);
+        field.fireEvent(key(KeyCode.UP));
+        field.setText("1115");
+        field.fireEvent(key(KeyCode.ENTER));
+        assertThat(field.getValue()).isEqualTo(LocalTime.of(8, 0));
+        assertThat(field.getText()).isEqualTo("08:00");
+
+        field.valueProperty().unbind();
+        field.valueProperty().bindBidirectional(model);
+        field.setText("1115");
+        field.fireEvent(key(KeyCode.ENTER));
+        field.fireEvent(key(KeyCode.UP));
+        assertThat(model.get()).isEqualTo(LocalTime.of(11, 16));
     }
 
     @Test

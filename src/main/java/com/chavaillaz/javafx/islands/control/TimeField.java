@@ -65,7 +65,8 @@ public final class TimeField extends TextField {
     }
 
     /**
-     * Gives the time the field holds.
+     * Gives the time the field holds. Bound one way, the time is only shown: the arrow keys leave it alone, and the
+     * text typed gives way to it. Bound both ways, it takes the time typed.
      *
      * @return the property of the time, holding {@code null} for none
      */
@@ -134,7 +135,7 @@ public final class TimeField extends TextField {
             default -> 0;
         };
         boolean modified = event.isShiftDown() || event.isControlDown() || event.isAltDown() || event.isMetaDown();
-        if (amount != 0 && !modified) {
+        if (amount != 0 && !modified && !value.isBound()) {
             step(amount);
             event.consume();
         } else if (event.getCode() == KeyCode.ESCAPE && !written().equals(requireNonNullElse(getText(), ""))) {
@@ -167,11 +168,12 @@ public final class TimeField extends TextField {
     }
 
     /**
-     * Reads the time typed and writes it back, keeping the one held when the text is left as written or not a time.
+     * Reads the time typed and writes it back, keeping the one held while bound, or when the text is left as written
+     * or is not a time.
      */
     private void commit() {
         String text = requireNonNullElse(getText(), "");
-        if (!text.equals(written())) {
+        if (!value.isBound() && !text.equals(written())) {
             try {
                 setValue(getConverter().fromString(text));
             } catch (RuntimeException unreadable) {
