@@ -387,8 +387,8 @@ class ContentTabsTest {
             return saving.get();
         });
         assertThat(first.getStyleClass()).contains("modified");
-        List<ContentTabs.SaveChoice> answers = new ArrayList<>(List.of(ContentTabs.SaveChoice.CANCEL,
-                ContentTabs.SaveChoice.SAVE, ContentTabs.SaveChoice.DISCARD, ContentTabs.SaveChoice.SAVE));
+        List<SaveChoice> answers = new ArrayList<>(List.of(SaveChoice.CANCEL,
+                SaveChoice.SAVE, SaveChoice.DISCARD, SaveChoice.SAVE));
         List<Tab> asked = new ArrayList<>();
         tabs.setSavePrompt(tab -> {
             asked.add(tab);
@@ -415,7 +415,7 @@ class ContentTabsTest {
     @DisplayName("Keeps open a tab told to save its changes without a saver, and asks nothing out of content tabs")
     void keepsTabWithoutSaverOpen() {
         first.setModified(true);
-        tabs.setSavePrompt(tab -> ContentTabs.SaveChoice.SAVE);
+        tabs.setSavePrompt(tab -> SaveChoice.SAVE);
         assertThat(tabs.close(first)).isFalse();
 
         EditorTab elsewhere = new EditorTab("SO-10044");
@@ -488,7 +488,7 @@ class ContentTabsTest {
     @DisplayName("Closes a tab without asking once its changes are saved")
     void closesTabsSaved() {
         first.setModified(true);
-        tabs.setSavePrompt(tab -> ContentTabs.SaveChoice.CANCEL);
+        tabs.setSavePrompt(tab -> SaveChoice.CANCEL);
         assertThat(tabs.close(first)).isFalse();
 
         first.setModified(false);

@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import javafx.application.Platform;
@@ -15,9 +14,6 @@ import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.Event;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonBar.ButtonData;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Skin;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
@@ -247,24 +243,9 @@ public final class ContentTabs extends TabPane {
     }
 
     private SaveChoice askToSave(EditorTab tab) {
-        ButtonType save = new ButtonType(Texts.get("tabs.save"), ButtonData.YES);
-        ButtonType discard = new ButtonType(Texts.get("tabs.discard"), ButtonData.NO);
-        ButtonType cancel = new ButtonType(Texts.get("cancel"), ButtonData.CANCEL_CLOSE);
-        // Without a saver, the user chooses between losing the changes and keeping the tab open
-        ButtonType[] choices = tab.getSaver() == null
-                ? new ButtonType[] {discard, cancel}
-                : new ButtonType[] {save, discard, cancel};
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, Texts.get("tabs.unsaved"), choices);
-        alert.setHeaderText(Texts.format("tabs.saveChanges", tab.getText()));
         Scene scene = getScene();
-        if (scene != null && scene.getWindow() != null) {
-            alert.initOwner(scene.getWindow());
-        }
-        Optional<ButtonType> answer = alert.showAndWait();
-        if (answer.isEmpty() || answer.get() == cancel) {
-            return SaveChoice.CANCEL;
-        }
-        return answer.get() == save ? SaveChoice.SAVE : SaveChoice.DISCARD;
+        return SaveChoice.ask(scene == null ? null : scene.getWindow(), Texts.format("tabs.saveChanges", tab.getText()),
+                Texts.get("tabs.unsaved"), tab.getSaver() != null);
     }
 
     /**
@@ -313,20 +294,5 @@ public final class ContentTabs extends TabPane {
      * The tooltip given to a tab, and what shows it while the tab has a title.
      */
     private record Titling(Tooltip tooltip, Subscription showing) {
-    }
-
-    /**
-     * What the user chooses to do of the changes of a tab closing.
-     */
-    enum SaveChoice {
-
-        /** Saves the changes, then closes the tab. */
-        SAVE,
-
-        /** Closes the tab, the changes lost. */
-        DISCARD,
-
-        /** Keeps the tab open. */
-        CANCEL
     }
 }

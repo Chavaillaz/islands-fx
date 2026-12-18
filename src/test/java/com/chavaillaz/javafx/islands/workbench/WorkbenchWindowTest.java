@@ -34,7 +34,6 @@ import com.chavaillaz.javafx.islands.icon.Icons;
 import com.chavaillaz.javafx.islands.theme.Theme;
 import com.chavaillaz.javafx.islands.theme.ThemeManager;
 import com.chavaillaz.javafx.islands.theme.ThemeMode;
-import com.chavaillaz.javafx.islands.workbench.ContentTabs.SaveChoice;
 
 @ExtendWith(JavaFxExtension.class)
 @DisplayName("WorkbenchWindow")

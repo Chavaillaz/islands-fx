@@ -4,14 +4,10 @@ import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.joining;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Function;
 import javafx.application.Platform;
 import javafx.event.Event;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonBar.ButtonData;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Tab;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
@@ -21,7 +17,6 @@ import org.jspecify.annotations.Nullable;
 import com.chavaillaz.javafx.islands.action.Action;
 import com.chavaillaz.javafx.islands.internal.Texts;
 import com.chavaillaz.javafx.islands.theme.ThemeManager;
-import com.chavaillaz.javafx.islands.workbench.ContentTabs.SaveChoice;
 
 /**
  * The main window of an application, showing a {@link Workbench}, wired in the order its parts need: the scene made
@@ -220,24 +215,11 @@ public final class WorkbenchWindow {
     }
 
     private SaveChoice askToSave(List<EditorTab> modified) {
-        ButtonType save = new ButtonType(Texts.get("tabs.save"), ButtonData.YES);
-        ButtonType discard = new ButtonType(Texts.get("tabs.discard"), ButtonData.NO);
-        ButtonType cancel = new ButtonType(Texts.get("cancel"), ButtonData.CANCEL_CLOSE);
-        // Without a saver for each tab, the user chooses between losing the changes and keeping the window open
-        ButtonType[] choices = modified.stream().allMatch(tab -> tab.getSaver() != null)
-                ? new ButtonType[] {save, discard, cancel}
-                : new ButtonType[] {discard, cancel};
         String titles = modified.size() == 1 ? "" : modified.stream()
                 .map(Tab::getText)
                 .collect(joining("\n", "", "\n\n"));
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, titles + Texts.get("tabs.unsaved"), choices);
-        alert.setHeaderText(Texts.format("window.saveChanges", modified.size(), modified.getFirst().getText()));
-        alert.initOwner(stage);
-        Optional<ButtonType> answer = alert.showAndWait();
-        if (answer.isEmpty() || answer.get() == cancel) {
-            return SaveChoice.CANCEL;
-        }
-        return answer.get() == save ? SaveChoice.SAVE : SaveChoice.DISCARD;
+        return SaveChoice.ask(stage, Texts.format("window.saveChanges", modified.size(), modified.getFirst().getText()),
+                titles + Texts.get("tabs.unsaved"), modified.stream().allMatch(tab -> tab.getSaver() != null));
     }
 
     /**
