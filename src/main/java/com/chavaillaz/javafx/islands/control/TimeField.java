@@ -20,7 +20,7 @@ import javafx.util.StringConverter;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A text field taking a time of day after a clock, such as the hour of a meeting.
+ * A text field after a clock, taking a time of day such as the hour of a meeting.
  * <p>
  * The time is read on the enter key or once the field loses the focus, typed in many ways such as {@code 930},
  * {@code 9:30} or {@code 9h30}, and written back through the {@link #converterProperty() converter}. Text that is not

@@ -374,7 +374,7 @@ A few controls complete those of JavaFX:
   short of room. The status bar shows its path with them.
 - `EmptyState`: what an area shows while it has nothing to show, with links to the actions filling it.
 - `SearchField`: a text field between a magnifier and a button clearing it, as the escape key does.
-- `TimeField`: a text field taking a time of day after a clock, typed as `930`, `9:30` or `9h30`, the arrow keys
+- `TimeField`: a text field after a clock, taking a time of day typed as `930`, `9:30` or `9h30`, the arrow keys
   moving its hour or minute.
 - `ToggleSwitch`: a switch turning something on or off, its text before its track.
 - `SegmentedButton`: toggle buttons joined in a row, one of them selected.

@@ -804,7 +804,7 @@
     -fx-stroke: -icon-default;
 }
 
-/* A text field taking a time of day after a clock (see TimeField) */
+/* A text field after a clock, taking a time of day (see TimeField) */
 .time-field {
     -fx-padding: 4px 8px 4px 6px;
 }
