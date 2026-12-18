@@ -47,7 +47,7 @@ class NotificationTest {
                 .actions(Action.builder("test.retry", "Retry").handler(() -> retried.set(true)).build())
                 .build());
 
-        NotificationLayer.Balloon balloon = (NotificationLayer.Balloon) layer.getChildren().getFirst();
+        NotificationBalloon balloon = (NotificationBalloon) layer.getChildren().getFirst();
         assertThat(balloon.getStyleClass()).contains("notification");
         assertThat(balloon.getPseudoClassStates()).contains(PseudoClass.getPseudoClass("danger"));
         assertThat(balloon.getTimer()).isNull();
@@ -71,7 +71,7 @@ class NotificationTest {
 
         saved.unsubscribe();
         assertThat(layer.getChildren()).hasSize(1);
-        descendants((NotificationLayer.Balloon) layer.getChildren().getFirst())
+        descendants((NotificationBalloon) layer.getChildren().getFirst())
                 .filter(ButtonBase.class::isInstance).map(ButtonBase.class::cast).findFirst().orElseThrow().fire();
         assertThat(layer.getChildren()).isEmpty();
         assertThat(layer.isPickOnBounds()).isFalse();
@@ -81,7 +81,7 @@ class NotificationTest {
     @DisplayName("Lets a notification go away by itself after its timeout, held back while the mouse rests on it")
     void goesAwayAfterTimeout() {
         workbench.showNotification(Notification.builder(Tone.INFO, "Records loaded").build());
-        NotificationLayer.Balloon balloon = (NotificationLayer.Balloon) layer.getChildren().getFirst();
+        NotificationBalloon balloon = (NotificationBalloon) layer.getChildren().getFirst();
         Animation timer = balloon.getTimer();
 
         assertThat(timer).isNotNull();
@@ -108,7 +108,7 @@ class NotificationTest {
                 .text(new IllegalStateException().getMessage())
                 .build());
 
-        NotificationLayer.Balloon balloon = (NotificationLayer.Balloon) layer.getChildren().getFirst();
+        NotificationBalloon balloon = (NotificationBalloon) layer.getChildren().getFirst();
         assertThat(texts(balloon)).containsExactly("Could not load the records");
     }
 
@@ -119,7 +119,7 @@ class NotificationTest {
                 .timeout(Duration.INDEFINITE)
                 .build();
         workbench.showNotification(export);
-        NotificationLayer.Balloon balloon = (NotificationLayer.Balloon) layer.getChildren().getFirst();
+        NotificationBalloon balloon = (NotificationBalloon) layer.getChildren().getFirst();
         assertThat(balloon.getTimer()).isNull();
 
         export.setText("Order 4 of 20");
@@ -149,13 +149,13 @@ class NotificationTest {
     void stopsFollowingOnceClosed() {
         Notification saved = Notification.builder(Tone.SUCCESS, "Saved").build();
         Subscription shown = workbench.showNotification(saved);
-        NotificationLayer.Balloon balloon = (NotificationLayer.Balloon) layer.getChildren().getFirst();
+        NotificationBalloon balloon = (NotificationBalloon) layer.getChildren().getFirst();
         shown.unsubscribe();
 
         saved.setTitle("Saved again");
         assertThat(texts(balloon)).containsExactly("Saved");
         workbench.showNotification(saved);
-        assertThat(texts((NotificationLayer.Balloon) layer.getChildren().getFirst())).containsExactly("Saved again");
+        assertThat(texts((NotificationBalloon) layer.getChildren().getFirst())).containsExactly("Saved again");
     }
 
     @Test
