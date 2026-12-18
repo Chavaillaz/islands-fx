@@ -183,6 +183,7 @@ public final class Toast extends PopupControl {
      * @param owner the window, showing
      * @throws IllegalStateException when the window is not showing
      */
+    @Override
     public void show(Window owner) {
         Scene scene = requireNonNull(owner, "owner").getScene();
         if (!owner.isShowing() || scene == null) {
