@@ -156,13 +156,13 @@ public final class ActionButtons {
 
     /**
      * Creates a toolbar button performing an action, joined to an arrow opening the menu of a group below them, such as
-     * the other ways to run an application. The arrow opens the menu while the action is disabled, its tooltip giving
-     * the text of the group.
+     * the other ways to run an application. The arrow opens the menu even while the action is disabled, and its
+     * tooltip gives the text of the group.
      *
      * @param action the action the button performs
      * @param group  the group, whose elements the menu shows
      * @return the button of the action then the arrow, in a row carrying the style class {@code split-button}, the
-     * arrow carrying the style classes {@code action-button} and {@code split-arrow}
+     *         arrow carrying the style classes {@code action-button} and {@code split-arrow}
      */
     public static HBox createSplit(Action action, ActionGroup group) {
         ContextMenu menu = ActionMenus.createContextMenu(group);
