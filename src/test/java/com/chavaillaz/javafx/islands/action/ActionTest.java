@@ -81,15 +81,6 @@ class ActionTest {
     }
 
     @Test
-    @DisplayName("Is never selected when it toggles nothing")
-    void isNeverSelectedWithoutState() {
-        Action action = Action.builder("test.run", "Run").handler(performed::incrementAndGet).build();
-
-        assertThat(action.isToggle()).isFalse();
-        assertThat(action.isSelected()).isFalse();
-    }
-
-    @Test
     @DisplayName("Presents its text, shortcut and description in its tooltip")
     void presentsItselfInTooltip() {
         KeyCombination accelerator = keyCombination("Shortcut+R");

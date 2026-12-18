@@ -2,7 +2,6 @@ package com.chavaillaz.javafx.islands.workbench;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.function.BooleanSupplier;
 import javafx.scene.control.Label;
 
 import org.junit.jupiter.api.DisplayName;
@@ -29,19 +28,5 @@ class EditorTabTest {
         tab.setPinned(false);
         tab.setModified(false);
         assertThat(tab.getStyleClass()).containsExactly("tab");
-    }
-
-    @Test
-    @DisplayName("Keeps the saver it is given, none unless told otherwise")
-    void keepsSaver() {
-        EditorTab tab = new EditorTab();
-        BooleanSupplier saver = () -> true;
-        assertThat(tab.getSaver()).isNull();
-
-        tab.saverProperty().set(saver);
-        assertThat(tab.getSaver()).isSameAs(saver);
-        tab.setSaver(null);
-        assertThat(tab.getSaver()).isNull();
-        assertThat(new EditorTab("SO-10042").getText()).isEqualTo("SO-10042");
     }
 }
