@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.css.PseudoClass;
+import javafx.event.EventType;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -26,7 +28,9 @@ import javafx.scene.control.Menu;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.Mnemonic;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import org.junit.jupiter.api.AfterEach;
@@ -155,6 +159,43 @@ class ShortcutEditorTest {
         press(list, KeyCode.R, false, true);
         assertThat(workbench.getSearchAction().getAccelerator()).isEqualTo(keyCombination("Shortcut+R"));
         assertThat(refreshed.get()).isZero();
+    }
+
+    @Test
+    @DisplayName("Keeps the keys recorded from the mnemonics of the window, until they are let go")
+    void keepsKeysFromMnemonics() {
+        ShortcutEditor editor = new ShortcutEditor(workbench.getActionRegistry());
+        SimpleIntegerProperty saved = new SimpleIntegerProperty();
+        Button saveButton = new Button("Save");
+        saveButton.setOnAction(event -> saved.set(saved.get() + 1));
+        show(new VBox(saveButton, editor));
+        // The mnemonics take the meta key on macOS, and the alt key elsewhere
+        boolean mac = System.getProperty("os.name").startsWith("Mac");
+        KeyCode modifier = mac ? KeyCode.META : KeyCode.ALT;
+        Scene scene = stage.getScene();
+        scene.addMnemonic(new Mnemonic(saveButton, keyCombination(mac ? "Meta+S" : "Alt+S")));
+        ListView<?> list = list(editor);
+        select(editor, "Refresh");
+        press(list, KeyCode.ENTER);
+        List<String> seen = new ArrayList<>();
+        scene.addEventFilter(KeyEvent.ANY, event -> seen.add(event.getEventType() + " " + event.getCode()));
+
+        // The modifier let go alone, then the shortcut typed and repeated, the modifier repeated, and all let go
+        list.fireEvent(mnemonic(KeyEvent.KEY_PRESSED, modifier, mac));
+        list.fireEvent(mnemonic(KeyEvent.KEY_RELEASED, modifier, mac));
+        list.fireEvent(mnemonic(KeyEvent.KEY_PRESSED, modifier, mac));
+        list.fireEvent(mnemonic(KeyEvent.KEY_PRESSED, KeyCode.S, mac));
+        list.fireEvent(mnemonic(KeyEvent.KEY_TYPED, KeyCode.UNDEFINED, mac));
+        list.fireEvent(mnemonic(KeyEvent.KEY_PRESSED, KeyCode.S, mac));
+        list.fireEvent(mnemonic(KeyEvent.KEY_RELEASED, KeyCode.S, mac));
+        list.fireEvent(mnemonic(KeyEvent.KEY_PRESSED, modifier, mac));
+        list.fireEvent(mnemonic(KeyEvent.KEY_RELEASED, modifier, mac));
+        assertThat(refresh.getAccelerator()).isEqualTo(keyCombination(mac ? "Shortcut+S" : "Alt+S"));
+        assertThat(saved.get()).isZero();
+        assertThat(seen).isEmpty();
+
+        list.fireEvent(mnemonic(KeyEvent.KEY_PRESSED, KeyCode.S, mac));
+        assertThat(saved.get()).isOne();
     }
 
     @Test
@@ -312,6 +353,16 @@ class ShortcutEditorTest {
 
     private static void press(Node target, KeyCode code, boolean shift, boolean shortcut) {
         target.fireEvent(key(code, shift, shortcut));
+    }
+
+    /**
+     * Creates a key event of the letter S or of the modifier of the mnemonics, held until released: the meta key on
+     * macOS, and the alt key elsewhere.
+     */
+    private static KeyEvent mnemonic(EventType<KeyEvent> type, KeyCode code, boolean mac) {
+        String character = type == KeyEvent.KEY_TYPED ? "s" : KeyEvent.CHAR_UNDEFINED;
+        boolean held = type != KeyEvent.KEY_RELEASED || !code.isModifierKey();
+        return new KeyEvent(type, character, "", code, false, false, held && !mac, held && mac);
     }
 
     /**

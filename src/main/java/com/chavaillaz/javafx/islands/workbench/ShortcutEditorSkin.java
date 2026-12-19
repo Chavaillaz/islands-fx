@@ -13,6 +13,7 @@ import javafx.beans.InvalidationListener;
 import javafx.beans.WeakInvalidationListener;
 import javafx.collections.transformation.FilteredList;
 import javafx.css.PseudoClass;
+import javafx.event.EventHandler;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -30,6 +31,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.Window;
 import javafx.util.Subscription;
 
 import org.jspecify.annotations.Nullable;
@@ -42,7 +44,7 @@ import com.chavaillaz.javafx.islands.internal.Texts;
 
 /**
  * The skin of a {@link ShortcutEditor}: its field and the button resetting the shortcuts in a row, above the list of
- * the actions, which takes the keys pressed while recording a shortcut, before the shortcuts of the window do.
+ * the actions. While recording a shortcut, it takes the keys of the window before its mnemonics and shortcuts do.
  */
 final class ShortcutEditorSkin extends FillingSkin<ShortcutEditor> {
 
@@ -65,9 +67,12 @@ final class ShortcutEditorSkin extends FillingSkin<ShortcutEditor> {
     private final InvalidationListener onShortcutChanged = observable -> update();
     private final WeakInvalidationListener weakOnShortcutChanged = new WeakInvalidationListener(onShortcutChanged);
     private final List<Action> followed = new ArrayList<>();
+    private final EventHandler<KeyEvent> onWindowKey = this::takeKey;
     private final Subscription subscriptions;
     private Map<String, List<Action>> sharing = Map.of();
     private @Nullable Action recording;
+    private @Nullable Window keyWindow;
+    private @Nullable KeyCode held;
 
     ShortcutEditorSkin(ShortcutEditor editor) {
         super(editor);
@@ -119,6 +124,7 @@ final class ShortcutEditorSkin extends FillingSkin<ShortcutEditor> {
     @Override
     public void dispose() {
         subscriptions.unsubscribe();
+        giveKeysBack();
         followed.forEach(action -> action.acceleratorProperty().removeListener(weakOnShortcutChanged));
         followed.clear();
         getChildren().remove(box);
@@ -173,21 +179,7 @@ final class ShortcutEditorSkin extends FillingSkin<ShortcutEditor> {
 
     private void onKeyPressed(KeyEvent event) {
         Action selected = list.getSelectionModel().getSelectedItem();
-        if (recording != null) {
-            // The keys go to the shortcut recorded, rather than to the actions of the window
-            event.consume();
-            if (event.getCode() == KeyCode.ESCAPE && !event.isShortcutDown() && !event.isControlDown()
-                    && !event.isAltDown() && !event.isMetaDown() && !event.isShiftDown()) {
-                stopRecording();
-                return;
-            }
-            KeyCombination shortcut = ShortcutEditor.shortcutOf(event);
-            if (shortcut != null) {
-                Action recorded = recording;
-                stopRecording();
-                recorded.setAccelerator(shortcut);
-            }
-        } else if (selected != null && event.getCode() == KeyCode.ENTER) {
+        if (selected != null && event.getCode() == KeyCode.ENTER) {
             event.consume();
             record(selected);
         } else if (selected != null && (event.getCode() == KeyCode.DELETE || event.getCode() == KeyCode.BACK_SPACE)) {
@@ -203,13 +195,75 @@ final class ShortcutEditorSkin extends FillingSkin<ShortcutEditor> {
         list.getSelectionModel().select(action);
         list.requestFocus();
         recording = action;
+        takeKeys();
         list.refresh();
     }
 
     private void stopRecording() {
+        giveKeysBack();
         if (recording != null) {
             recording = null;
             list.refresh();
+        }
+    }
+
+    /**
+     * Takes the keys of the window before its scene, which holds its mnemonics and shortcuts.
+     */
+    private void takeKeys() {
+        giveKeysBack();
+        Window window = list.getScene().getWindow();
+        window.addEventFilter(KeyEvent.ANY, onWindowKey);
+        keyWindow = window;
+    }
+
+    private void giveKeysBack() {
+        if (keyWindow != null) {
+            keyWindow.removeEventFilter(KeyEvent.ANY, onWindowKey);
+            keyWindow = null;
+        }
+    }
+
+    /**
+     * Takes a key of the window while recording a shortcut, then the keys held once it is recorded, until they are let
+     * go or another key is pressed.
+     */
+    private void takeKey(KeyEvent event) {
+        Action recorded = recording;
+        KeyCode code = event.getCode();
+        boolean pressed = event.getEventType() == KeyEvent.KEY_PRESSED;
+        if (recorded == null && pressed && !code.isModifierKey() && code != held) {
+            giveKeysBack();
+            return;
+        }
+        event.consume();
+        if (recorded != null && pressed) {
+            recordKey(recorded, event);
+        } else if (recorded == null && event.getEventType() == KeyEvent.KEY_RELEASED) {
+            if (code == held) {
+                held = null;
+            }
+            if (held == null && !event.isShiftDown() && !event.isControlDown() && !event.isAltDown()
+                    && !event.isMetaDown()) {
+                giveKeysBack();
+            }
+        }
+    }
+
+    /**
+     * Records the shortcut a key pressed stands for, or gives up on the escape key alone, ignoring the other keys.
+     */
+    private void recordKey(Action action, KeyEvent event) {
+        KeyCombination shortcut = ShortcutEditor.shortcutOf(event);
+        boolean escape = event.getCode() == KeyCode.ESCAPE && !event.isShortcutDown() && !event.isControlDown()
+                && !event.isAltDown() && !event.isMetaDown() && !event.isShiftDown();
+        if (shortcut != null || escape) {
+            recording = null;
+            held = event.getCode();
+            list.refresh();
+            if (shortcut != null) {
+                action.setAccelerator(shortcut);
+            }
         }
     }
 
