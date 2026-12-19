@@ -47,7 +47,7 @@ The dependency is available in Maven Central, along with JavaFX, which the appli
 <dependency>
     <groupId>com.chavaillaz</groupId>
     <artifactId>islands-fx</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
 </dependency>
 <dependency>
     <groupId>org.openjfx</groupId>
